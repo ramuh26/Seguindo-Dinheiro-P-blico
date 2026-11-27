@@ -1,0 +1,25 @@
+{
+  "_instrucoes": "Copie este arquivo para 'config_cidade.json' e preencha os dados da sua cidade. CNPJs apenas com dígitos. Se a cidade não usar portal Contass, deixe 'portal_prefeitura_base' e 'portal_camara_base' vazios (\"\") para consultar as fontes nacionais (PNCP, TransfereGov Emendas Pix e Querido Diário).",
+  "city_name": "Sua Cidade",
+  "city_uf": "UF",
+  "city_ibge": "0000000",
+  "subtitulo_app": "Auditoria cívica independente, folha de servidores, emendas e rastreamento do dinheiro público",
+  "portal_type": "contass",
+  "prefeitura_nome": "Prefeitura Municipal de Sua Cidade",
+  "prefeitura_cnpj": "00000000000100",
+  "portal_prefeitura_base": "https://transparencia.pmsuacidade.contassconsultoria.com.br",
+  "camara_nome": "Câmara Municipal de Sua Cidade",
+  "camara_cnpj": "00000000000200",
+  "portal_camara_base": "",
+  "url_camara_site": "",
+  "amm_entidade_prefeitura": "",
+  "url_amm_pesquisa": "https://www.diariomunicipal.com.br/amm-mg/pesquisar",
+  "url_atricon_prefeitura": "https://radardatransparencia.atricon.org.br/",
+  "url_atricon_camara": "https://radardatransparencia.atricon.org.br/",
+  "emendas_estaduais_csv_url": "",
+  "microrregiao": [
+    "sua cidade"
+  ],
+  "ad_agencies": [],
+  "ad_vehicle_rules": []
+}

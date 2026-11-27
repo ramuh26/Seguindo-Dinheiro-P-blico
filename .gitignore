@@ -1,0 +1,30 @@
+# Bancos de dados locais e logs
+*.db
+*.db-wal
+*.db-shm
+*.log
+app_settings.json
+
+# Builds, executáveis e pastas temporárias
+build/
+dist/
+__pycache__/
+*.pyc
+*.pyo
+mockups/
+python
+Aliases
+
+# Backups e scripts legados de migração
+*.backup_*
+apply_layout_modelo3.py
+make_step3_themes.py
+patch_full_themes.py
+patch_step4_ui.py
+patch_step5_banners_and_clean_colors.py
+
+# Ambiente virtual
+.venv/
+venv/
+env/
+.env

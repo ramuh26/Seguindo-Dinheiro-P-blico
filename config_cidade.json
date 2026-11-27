@@ -1,0 +1,51 @@
+{
+  "city_name": "Pirapora",
+  "city_uf": "MG",
+  "city_ibge": "3151206",
+  "subtitulo_app": "Auditoria cívica independente, folha de servidores, emendas e rastreamento do dinheiro público",
+  "portal_type": "contass",
+  "prefeitura_nome": "Prefeitura Municipal de Pirapora",
+  "prefeitura_cnpj": "23539463000121",
+  "portal_prefeitura_base": "https://transparencia.pmpirapora.contassconsultoria.com.br",
+  "camara_nome": "Câmara Municipal de Pirapora",
+  "camara_cnpj": "25213679000128",
+  "portal_camara_base": "https://transparencia.cmpirapora.contassconsultoria.com.br",
+  "url_camara_site": "https://www.camarapirapora.mg.gov.br",
+  "amm_entidade_prefeitura": "7881",
+  "url_amm_pesquisa": "https://www.diariomunicipal.com.br/amm-mg/pesquisar",
+  "url_atricon_prefeitura": "https://radardatransparencia.atricon.org.br/painel-6/#uf=MG&q=Prefeitura%20municipal%20de%20Pirapora&mun=Pirapora",
+  "url_atricon_camara": "https://radardatransparencia.atricon.org.br/painel-6/#uf=MG&q=Camara%20municipal%20de%20Pirapora&mun=Pirapora&e=9415",
+  "emendas_estaduais_csv_url": "https://dados.mg.gov.br/dataset/715a1617-078b-4c07-8657-fe16894b62c2/resource/d85d9a92-dd8e-473d-bcb4-a4f3d13309b1/download/vw_sg_v2_ep_indic_recursos_tw.csv",
+  "microrregiao": [
+    "pirapora",
+    "buritizeiro",
+    "lagoa dos patos",
+    "varzea da palma",
+    "sao francisco",
+    "lassance",
+    "ibiai",
+    "ponto chique",
+    "santa fe de minas",
+    "sao goncalo do abaete",
+    "jequitai",
+    "francisco dumont"
+  ],
+  "ad_agencies": [
+    "BRASIL84",
+    "POSITIVA COMUNICA",
+    "POWER SOM",
+    "PEQUI MIDIA"
+  ],
+  "ad_vehicle_rules": [
+    ["aqui\\s+(?:pirapora\\s+)?acontece", "Portal Aqui Pirapora Acontece", "Portal de Notícias Local"],
+    ["peixe\\s+piraporense", "Portal Peixe Piraporense", "Portal de Notícias Local"],
+    ["radio\\s+clube", "Rádio Clube FM", "Radiodifusão"],
+    ["radio\\s+cidade|cidade\\s+fm", "Rádio Cidade FM", "Radiodifusão"],
+    ["belrio|bel\\s+rio", "Rádio Belrio FM", "Radiodifusão"],
+    ["rede\\s+mais", "Rede Mais (TV)", "Televisão"],
+    ["jornal\\s+a\\s+semana", "Jornal A Semana", "Mídia Impressa"],
+    ["pequi", "Pequi Mídia (painel de LED)", "Mídia Exterior"],
+    ["ivan\\s+rodrigues", "Ivan Rodrigues (cobertura fotográfica)", "Produção de Conteúdo / Imagem"],
+    ["infocus", "Infocus (cobertura fotográfica)", "Produção de Conteúdo / Imagem"]
+  ]
+}

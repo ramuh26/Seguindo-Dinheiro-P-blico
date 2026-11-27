@@ -1,0 +1,551 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>S.D.P — Seguindo Dinheiro Público ({{ city.city_name }}/{{ city.city_uf }})</title>
+  <link rel="icon" type="image/png" href="/icon.png" />
+  <style>
+    :root {
+      --bg: #f4f6f9;
+      --surface: #ffffff;
+      --header: #0c326f;
+      --header-fg: #ffffff;
+      --text: #111827;
+      --muted: #64748b;
+      --border: #cbd5e1;
+      --primary: #1d4ed8;
+      --primary-soft: #dbeafe;
+      --danger: #dc2626;
+      --danger-soft: #fee2e2;
+      --success: #16a34a;
+      --row-alt: #f8fafc;
+    }
+    body.dark {
+      --bg: #0b1120;
+      --surface: #1e293b;
+      --header: #0f172a;
+      --header-fg: #f8fafc;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --border: #334155;
+      --primary: #3b82f6;
+      --primary-soft: #1e3a8a;
+      --danger: #f87171;
+      --danger-soft: #450a0a;
+      --success: #4ade80;
+      --row-alt: #172033;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      transition: background 0.2s, color 0.2s;
+    }
+    header {
+      background: var(--header);
+      color: var(--header-fg);
+      padding: 14px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand img { width: 44px; height: 44px; border-radius: 10px; }
+    .brand h1 { margin: 0; font-size: 1.2rem; letter-spacing: 0.3px; }
+    .brand p { margin: 2px 0 0; font-size: 0.84rem; opacity: 0.85; }
+    .header-actions { display: flex; gap: 8px; align-items: center; }
+    .btn {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      padding: 7px 14px;
+      border-radius: 999px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 0.85rem;
+      transition: transform 0.12s, background 0.15s;
+    }
+    .btn:hover { transform: translateY(-1px); }
+    .btn-primary { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .container { max-width: 1400px; margin: 0 auto; padding: 14px 16px 28px; }
+    .kpis {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .kpi {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      border-left: 4px solid var(--primary);
+    }
+    .kpi span { display: block; font-size: 0.74rem; color: var(--muted); font-weight: 700; text-transform: uppercase; }
+    .kpi strong { font-size: 1.08rem; margin-top: 4px; display: block; }
+    .tabs {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+    .tab-btn {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+      padding: 8px 16px;
+      border-radius: 999px;
+      cursor: pointer;
+      font-weight: 700;
+      font-size: 0.88rem;
+      transition: all 0.18s ease;
+    }
+    .tab-btn.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+      box-shadow: 0 3px 10px rgba(29, 78, 216, 0.22);
+    }
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      overflow: hidden;
+    }
+    .toolbar {
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .filters { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; flex: 1; }
+    input, select {
+      padding: 7px 11px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 0.88rem;
+    }
+    input[type="search"] { min-width: 240px; flex: 1; max-width: 420px; }
+    .table-wrap { overflow-x: auto; max-height: 64vh; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.87rem; }
+    th, td { padding: 10px 12px; text-align: left; border-bottom: 1px solid var(--border); white-space: nowrap; max-width: 360px; overflow: hidden; text-overflow: ellipsis; }
+    th {
+      position: sticky;
+      top: 0;
+      background: var(--header);
+      color: #fff;
+      cursor: pointer;
+      user-select: none;
+      font-size: 0.82rem;
+    }
+    tbody tr:nth-child(even) { background: var(--row-alt); }
+    tbody tr:hover { background: var(--primary-soft); cursor: pointer; }
+    .badge-alert {
+      background: var(--danger-soft);
+      color: var(--danger);
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 0.78rem;
+    }
+    .pager {
+      padding: 10px 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.84rem;
+      color: var(--muted);
+      border-top: 1px solid var(--border);
+    }
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(15, 23, 42, 0.65);
+      display: none; align-items: center; justify-content: center; padding: 16px; z-index: 50;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: var(--surface); color: var(--text); border-radius: 14px;
+      max-width: 780px; width: 100%; max-height: 85vh; display: flex; flex-direction: column;
+      border: 1px solid var(--border); overflow: hidden;
+    }
+    .modal-head {
+      background: var(--header); color: #fff; padding: 14px 18px;
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    .modal-body { padding: 16px 18px; overflow-y: auto; line-height: 1.5; font-size: 0.92rem; }
+    .kv { margin-bottom: 8px; }
+    .kv b { color: var(--primary); }
+    .modal-foot { padding: 12px 18px; border-top: 1px solid var(--border); display: flex; gap: 10px; justify-content: flex-end; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <img src="/icon.png" alt="S.D.P" />
+      <div>
+        <h1>S.D.P — SEGUINDO DINHEIRO PÚBLICO</h1>
+        <p>{{ city.city_name }}/{{ city.city_uf }} • {{ city.subtitulo_app }}</p>
+      </div>
+    </div>
+    <div class="header-actions">
+      <button class="btn" onclick="openCityInfo()">🏙️ Outras Cidades</button>
+      <button class="btn" id="themeBtn" onclick="toggleTheme()">🌙 Modo Escuro</button>
+    </div>
+  </header>
+
+  <div class="container">
+    <div class="kpis" id="kpis">
+      <div class="kpi"><span>Contratos Mapeados</span><strong id="kpi-contratos">...</strong></div>
+      <div class="kpi"><span>Empenhos / Despesas</span><strong id="kpi-despesas">...</strong></div>
+      <div class="kpi"><span>Emendas Parlamentares</span><strong id="kpi-emendas">...</strong></div>
+      <div class="kpi"><span>Servidores &amp; Diárias</span><strong id="kpi-pessoal">...</strong></div>
+      <div class="kpi"><span>Publicidade Rastreada</span><strong id="kpi-pub">...</strong></div>
+    </div>
+
+    <div class="tabs" id="tabs">
+      <button class="tab-btn active" data-tab="emendas">🏛️ Emendas &amp; Pix</button>
+      <button class="tab-btn" data-tab="contratos">📋 Contratos</button>
+      <button class="tab-btn" data-tab="despesas">💰 Despesas &amp; Empenhos</button>
+      <button class="tab-btn" data-tab="publicidade">🕵️‍♂️ Publicidade &amp; Mídia</button>
+      <button class="tab-btn" data-tab="servidores">👥 Servidores</button>
+      <button class="tab-btn" data-tab="diarias">✈️ Diárias</button>
+      <button class="tab-btn" data-tab="obras">🏗️ Obras</button>
+      <button class="tab-btn" data-tab="veiculos">🚗 Veículos</button>
+      <button class="tab-btn" data-tab="diarios">📰 Diários Oficiais</button>
+      <button class="tab-btn" data-tab="alertas">🚨 Sinais de Atenção</button>
+    </div>
+
+    <div class="panel">
+      <div class="toolbar">
+        <div class="filters">
+          <input type="search" id="searchInput" placeholder="Buscar por nome, CNPJ, objeto, parlamentar..." />
+          <select id="extraFilter" style="display:none;"></select>
+          <button class="btn btn-primary" onclick="loadCurrentTab(1)">Buscar</button>
+          <button class="btn" onclick="clearSearch()">Limpar</button>
+        </div>
+        <button class="btn" onclick="exportCurrentCSV()">⬇️ Exportar CSV</button>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead id="thead"></thead>
+          <tbody id="tbody"></tbody>
+        </table>
+      </div>
+
+      <div class="pager">
+        <span id="pagerInfo">Carregando...</span>
+        <div style="display:flex; gap:6px;">
+          <button class="btn" onclick="changePage(-1)">◀ Anterior</button>
+          <button class="btn" onclick="changePage(1)">Próxima ▶</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="modalBackdrop" onclick="if(event.target===this) closeModal()">
+    <div class="modal">
+      <div class="modal-head">
+        <strong id="modalTitle">Detalhes do Registro</strong>
+        <button class="btn" onclick="closeModal()">✕</button>
+      </div>
+      <div class="modal-body" id="modalBody"></div>
+      <div class="modal-foot" id="modalFoot"></div>
+    </div>
+  </div>
+
+  <script>
+    let currentTab = "emendas";
+    let currentPage = 1;
+    let totalItems = 0;
+    let perPage = 50;
+    let sortCol = "";
+    let sortDir = "desc";
+    let currentItems = [];
+    let yearsList = [];
+
+    const fmtBRL = (v) => {
+      if (v === null || v === undefined || v === "") return "—";
+      const n = Number(v);
+      if (isNaN(n)) return String(v);
+      return n.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+    };
+
+    const TAB_META = {
+      emendas: {
+        endpoint: "/api/emendas",
+        defaultSort: "valor",
+        filterOptions: [
+          ["", "Todas as esferas"],
+          ["nivel:Municipal", "Municipal (Vereadores)"],
+          ["nivel:Estadual", "Estadual (Deputados)"],
+          ["nivel:Federal", "Federal / Pix (TransfereGov)"],
+          ["alerta:1", "🚨 Apenas com alerta (Shows/Festas)"]
+        ],
+        cols: [
+          ["ano", "Ano"], ["nivel", "Esfera"], ["parlamentar", "Parlamentar"], ["partido", "Partido"],
+          ["tipo_emenda", "Modalidade"], ["valor", "Valor Indicado", fmtBRL], ["recebido", "Recebido", fmtBRL],
+          ["sinal", "Sinal", (v) => v ? `<span class="badge-alert">${v}</span>` : "—"],
+          ["objeto", "Objeto"], ["fonte", "Fonte"]
+        ]
+      },
+      contratos: {
+        endpoint: "/api/contratos",
+        defaultSort: "amount",
+        cols: [
+          ["year", "Ano"], ["number", "Nº Contrato"], ["supplier", "Fornecedor"], ["cnpj", "CNPJ/CPF"],
+          ["modality", "Modalidade"], ["amount", "Valor", fmtBRL], ["date_text", "Data"], ["organ_name", "Órgão"], ["object_text", "Objeto"]
+        ]
+      },
+      despesas: {
+        endpoint: "/api/despesas",
+        defaultSort: "amount_pago",
+        filterOptions: [["", "Todos os órgãos"], ["orgao:Prefeitura", "Prefeitura"], ["orgao:Câmara", "Câmara Municipal"]],
+        cols: [
+          ["year", "Ano"], ["number", "Empenho"], ["creditor", "Credor / Favorecido"], ["quem_destinou", "Quem Destinou"],
+          ["date_text", "Emissão"], ["amount_empenhado", "Empenhado", fmtBRL], ["amount_liquidado", "Liquidado", fmtBRL], ["amount_pago", "Pago", fmtBRL]
+        ]
+      },
+      publicidade: {
+        endpoint: "/api/publicidade",
+        defaultSort: "valor_pago",
+        cols: [
+          ["data_emiss", "Data"], ["empenho", "Empenho"], ["nota_fiscal", "NF"], ["destinacao", "Destinação Final (Canal/Veículo)"],
+          ["tipo_midia", "Mídia"], ["valor_pago", "Valor Pago", fmtBRL], ["quem_destinou", "Quem Destinou"], ["credor", "Agência"]
+        ]
+      },
+      servidores: {
+        endpoint: "/api/servidores",
+        defaultSort: "nome",
+        filterOptions: [["", "Todos os órgãos"], ["orgao:Prefeitura", "Prefeitura"], ["orgao:Câmara", "Câmara Municipal"]],
+        cols: [
+          ["matricula", "Matrícula"], ["nome", "Nome"], ["cargo", "Cargo"], ["lotacao", "Lotação"],
+          ["tipocontrato", "Vínculo"], ["admissao", "Admissão"], ["orgao", "Órgão"]
+        ]
+      },
+      diarias: {
+        endpoint: "/api/diarias",
+        defaultSort: "valorpago",
+        cols: [
+          ["periodo", "Período"], ["beneficiario", "Beneficiário"], ["cargofuncao", "Cargo"], ["destino", "Destino"],
+          ["quantidade", "Qtd"], ["valorpago", "Valor Pago", fmtBRL], ["objetivo", "Objetivo"]
+        ]
+      },
+      obras: {
+        endpoint: "/api/obras",
+        defaultSort: "valor",
+        cols: [
+          ["numeroobra", "Nº Obra"], ["processo", "Processo"], ["contratado", "Contratado"], ["valor", "Valor", fmtBRL],
+          ["valormedicao", "Medido", fmtBRL], ["percentual", "% Exec."], ["situacao", "Situação"], ["objeto", "Objeto"]
+        ]
+      },
+      veiculos: {
+        endpoint: "/api/veiculos",
+        defaultSort: "codigo",
+        cols: [
+          ["codigo", "Código"], ["placa", "Placa"], ["descricao", "Tipo"], ["marca", "Marca"], ["modelo", "Modelo"], ["central", "Secretaria / Lotação"]
+        ]
+      },
+      diarios: {
+        endpoint: "/api/diarios",
+        defaultSort: "published",
+        cols: [
+          ["published", "Data"], ["term", "Termo"], ["title", "Título"], ["organ", "Órgão"], ["code", "Código"], ["source", "Fonte"]
+        ]
+      },
+      alertas: {
+        endpoint: "/api/alertas",
+        defaultSort: "level",
+        filterOptions: [["", "Todos os níveis"], ["nivel:Conferência prioritária", "Conferência prioritária"], ["nivel:Conferência", "Conferência"], ["nivel:Revisar", "Revisar"]],
+        cols: [
+          ["level", "Nível"], ["alert_type", "Sinal Identificado"], ["entity", "Fornecedor / Tema"], ["rule", "Regra Aplicada"], ["reason", "Motivo"]
+        ]
+      }
+    };
+
+    function toggleTheme() {
+      document.body.classList.toggle("dark");
+      document.getElementById("themeBtn").textContent = document.body.classList.contains("dark") ? "☀️ Modo Claro" : "🌙 Modo Escuro";
+    }
+
+    async function loadResumo() {
+      const res = await fetch("/api/resumo");
+      const data = await res.json();
+      yearsList = data.years || [];
+      document.getElementById("kpi-contratos").textContent = `${data.counts.contracts || 0} (${fmtBRL(data.totals.contratos)})`;
+      document.getElementById("kpi-despesas").textContent = `${data.counts.public_expenses || 0} (${fmtBRL(data.totals.despesas_pagas)})`;
+      document.getElementById("kpi-emendas").textContent = `${data.counts.emendas || 0} (${fmtBRL(data.totals.emendas)})`;
+      document.getElementById("kpi-pessoal").textContent = `${data.counts.servants || 0} serv. • ${data.counts.diarias || 0} diárias`;
+      document.getElementById("kpi-pub").textContent = `${data.counts.advertising_expenses || 0} (${fmtBRL(data.totals.publicidade)})`;
+    }
+
+    function setupExtraFilter(tab) {
+      const sel = document.getElementById("extraFilter");
+      const meta = TAB_META[tab];
+      if (meta.filterOptions) {
+        sel.style.display = "inline-block";
+        sel.innerHTML = meta.filterOptions.map(([v, l]) => `<option value="${v}">${l}</option>`).join("");
+      } else if (tab === "contratos" && yearsList.length) {
+        sel.style.display = "inline-block";
+        sel.innerHTML = `<option value="">Todos os anos</option>` + yearsList.map(y => `<option value="ano:${y}">${y}</option>`).join("");
+      } else {
+        sel.style.display = "none";
+        sel.innerHTML = "";
+      }
+    }
+
+    async function loadCurrentTab(page = 1) {
+      currentPage = page;
+      const meta = TAB_META[currentTab];
+      if (!sortCol) sortCol = meta.defaultSort;
+
+      const params = new URLSearchParams({
+        q: document.getElementById("searchInput").value.trim(),
+        sort: sortCol,
+        dir: sortDir,
+        page: currentPage,
+        per_page: perPage
+      });
+
+      const extraVal = document.getElementById("extraFilter").value;
+      if (extraVal && extraVal.includes(":")) {
+        const [k, v] = extraVal.split(":", 2);
+        params.set(k, v);
+      }
+
+      const res = await fetch(`${meta.endpoint}?${params.toString()}`);
+      const data = await res.json();
+      currentItems = data.items || [];
+      totalItems = data.total || 0;
+
+      renderTable(meta);
+    }
+
+    function renderTable(meta) {
+      const thead = document.getElementById("thead");
+      const tbody = document.getElementById("tbody");
+
+      thead.innerHTML = "<tr>" + meta.cols.map(([k, label]) => {
+        const arrow = sortCol === k ? (sortDir === "asc" ? " ▲" : " ▼") : "";
+        return `<th onclick="onSort('${k}')">${label}${arrow}</th>`;
+      }).join("") + "</tr>";
+
+      if (!currentItems.length) {
+        tbody.innerHTML = `<tr><td colspan="${meta.cols.length}" style="text-align:center;padding:24px;color:var(--muted);">Nenhum registro encontrado.</td></tr>`;
+      } else {
+        tbody.innerHTML = currentItems.map((item, idx) => {
+          const tds = meta.cols.map(([k, _, fmt]) => {
+            const raw = item[k];
+            const val = fmt ? fmt(raw, item) : (raw ?? "—");
+            return `<td title="${String(raw ?? "").replace(/"/g, "&quot;")}">${val}</td>`;
+          }).join("");
+          return `<tr onclick="openDetail(${idx})">${tds}</tr>`;
+        }).join("");
+      }
+
+      const start = totalItems ? (currentPage - 1) * perPage + 1 : 0;
+      const end = Math.min(currentPage * perPage, totalItems);
+      document.getElementById("pagerInfo").textContent = `Exibindo ${start}–${end} de ${totalItems} registros (clique em qualquer linha para ver o dossiê)`;
+    }
+
+    function onSort(col) {
+      if (sortCol === col) sortDir = sortDir === "asc" ? "desc" : "asc";
+      else { sortCol = col; sortDir = "desc"; }
+      loadCurrentTab(1);
+    }
+
+    function changePage(delta) {
+      const maxPage = Math.max(1, Math.ceil(totalItems / perPage));
+      const next = currentPage + delta;
+      if (next >= 1 && next <= maxPage) loadCurrentTab(next);
+    }
+
+    function clearSearch() {
+      document.getElementById("searchInput").value = "";
+      if (document.getElementById("extraFilter").options.length) document.getElementById("extraFilter").selectedIndex = 0;
+      loadCurrentTab(1);
+    }
+
+    function openDetail(idx) {
+      const item = currentItems[idx];
+      if (!item) return;
+      document.getElementById("modalTitle").textContent = "Dossiê Completo do Registro";
+      const html = Object.entries(item)
+        .filter(([k, v]) => v !== null && v !== "" && k !== "id" && k !== "record_key")
+        .map(([k, v]) => `<div class="kv"><b>${k}:</b> ${String(v).replace(/</g, "&lt;")}</div>`)
+        .join("");
+      document.getElementById("modalBody").innerHTML = html;
+      const url = item.url || item.url2 || "";
+      document.getElementById("modalFoot").innerHTML =
+        (url && url.startsWith("http") ? `<a class="btn btn-primary" style="text-decoration:none;" href="${url}" target="_blank" rel="noopener">🌐 Abrir Fonte Oficial</a>` : "") +
+        `<button class="btn" onclick="closeModal()">Fechar</button>`;
+      document.getElementById("modalBackdrop").classList.add("open");
+    }
+
+    function openCityInfo() {
+      document.getElementById("modalTitle").textContent = "Usar o S.D.P em Outras Cidades do Brasil";
+      document.getElementById("modalBody").innerHTML = `
+        <p>O <b>S.D.P — Seguindo Dinheiro Público</b> é um projeto de código aberto preparado para qualquer município brasileiro.</p>
+        <p><b>Como adaptar para outra cidade:</b></p>
+        <ol>
+          <li>Baixe o projeto no GitHub e copie <code>config_cidade.exemplo.json</code> para <code>config_cidade.json</code>.</li>
+          <li>Preencha o <b>Nome da Cidade, UF, Código IBGE e CNPJ</b> da Prefeitura/Câmara.</li>
+          <li>Se o município usar portal Contass, informe as URLs da Prefeitura e da Câmara; caso contrário, deixe em branco para consultar automaticamente as bases nacionais (<b>PNCP</b>, <b>TransfereGov / Emendas Pix</b> e <b>Querido Diário</b>).</li>
+          <li>Execute a coleta e inicie o site com <code>py web_app.py</code> ou gere o executável Windows.</li>
+        </ol>
+      `;
+      document.getElementById("modalFoot").innerHTML = `<button class="btn btn-primary" onclick="closeModal()">Entendi</button>`;
+      document.getElementById("modalBackdrop").classList.add("open");
+    }
+
+    function closeModal() {
+      document.getElementById("modalBackdrop").classList.remove("open");
+    }
+
+    function exportCurrentCSV() {
+      if (!currentItems.length) return;
+      const keys = Object.keys(currentItems[0]);
+      const lines = [keys.join(";")].concat(
+        currentItems.map(r => keys.map(k => `"${String(r[k] ?? "").replace(/"/g, '""')}"`).join(";"))
+      );
+      const blob = new Blob(["\uFEFF" + lines.join("\n")], { type: "text/csv;charset=utf-8;" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = `sdp_${currentTab}_pagina_${currentPage}.csv`;
+      a.click();
+    }
+
+    document.querySelectorAll(".tab-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        currentTab = btn.dataset.tab;
+        sortCol = TAB_META[currentTab].defaultSort;
+        sortDir = "desc";
+        setupExtraFilter(currentTab);
+        loadCurrentTab(1);
+      });
+    });
+
+    document.getElementById("searchInput").addEventListener("keydown", (e) => {
+      if (e.key === "Enter") loadCurrentTab(1);
+    });
+    document.getElementById("extraFilter").addEventListener("change", () => loadCurrentTab(1));
+
+    (async () => {
+      await loadResumo();
+      setupExtraFilter(currentTab);
+      await loadCurrentTab(1);
+    })();
+  </script>
+</body>
+</html>
