@@ -75,6 +75,14 @@ class TestAuditoriaValoresEImpostometro(unittest.TestCase):
         self.assertIn("https://www.diariomunicipal.com.br/amm-mg/materia/B79A008E", res["evidence"])
         self.assertEqual(res["counts"]["prestacoes"], 1)
 
+    def test_destino_impostos_web(self):
+        client = web_app.app.test_client()
+        r = client.get("/api/destino-impostos")
+        self.assertEqual(r.status_code, 200)
+        data = r.get_json()
+        self.assertIn("areas", data)
+        self.assertIn("total_pago", data)
+
 
 if __name__ == "__main__":
     unittest.main()

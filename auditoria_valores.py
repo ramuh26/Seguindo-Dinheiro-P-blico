@@ -473,3 +473,109 @@ def build_entity_cross_audit_evidence(
         },
     }
 
+
+def _classify_spending_area(orgao, descricao, subelemento, creditor="", historico=""):
+    """Classifica empenho/órgão/credor em área temática de retorno ao cidadão."""
+    blob = _norm(f"{orgao} {creditor} {descricao} {subelemento} {historico}")
+    if any(k in blob for k in ("saude", "hospital", "hospitalar", "sus", "medicamento", "farmac", "ubs", "fms", "clinica", "epidemi", "odonto", "moises magalhaes")):
+        return "Saúde e Hospitalar"
+    if any(k in blob for k in ("educac", "escola", "creche", "fundeb", "merenda", "ensino", "magisterio", "universidade", "faculdade")):
+        return "Educação e Merenda"
+    if any(k in blob for k in ("obra", "infraestrutura", "paviment", "urban", "saneamento", "saae", "copasa", "agua", "esgoto", "limpeza urbana", "construtora", "engenharia", "cemig", "energia eletrica")):
+        return "Obras, Saneamento e Energia"
+    if any(k in blob for k in ("assistencia social", "cras", "creas", "fmas", "crianca", "idoso", "habitac", "acao social")):
+        return "Assistência Social e Habitação"
+    if any(k in blob for k in ("camara municipal", "legislativo", "vereador")):
+        return "Poder Legislativo (Câmara)"
+    if any(k in blob for k in ("previdencia", "ipsemg", "inss", "pasep", "aposentad", "pensao", "rpps", "receita federal", "fgts")):
+        return "Previdência e Encargos Sociais"
+    if any(k in blob for k in ("folha", "servidor", "vencimento", "salario", "remunerac", "banco do brasil", "caixa economica", "itau", "bradesco", "santander", "sicoob")):
+        return "Folha de Pessoal e Bancos"
+    if any(k in blob for k in ("cultura", "esporte", "lazer", "turismo", "evento", "festa", "emutur")):
+        return "Cultura, Esporte e Turismo"
+    if any(k in blob for k in ("transporte", "frota", "combustivel", "posto ", "veiculo", "estrada", "auto pecas", "pneu")):
+        return "Transporte, Combustível e Frota"
+    if any(k in blob for k in ("seguranca", "guarda", "defesa civil", "transito", "policia")):
+        return "Segurança e Trânsito"
+    if any(k in blob for k in ("agricultura", "meio ambiente", "rural", "desenvolvimento")):
+        return "Desenvolvimento, Rural e Meio Ambiente"
+    return "Administração, Governo e Outros"
+
+
+def summarize_tax_destination(db_path):
+    """
+    Agrupa os empenhos pagos e empenhados do banco local por área de destinação
+    e órgão, mostrando para onde o dinheiro público está sendo revertido.
+    """
+    import os
+    import sqlite3
+
+    if not db_path or not os.path.exists(db_path):
+        return {"total_empenhado": 0.0, "total_pago": 0.0, "areas": []}
+
+    conn = sqlite3.connect(db_path)
+    conn.row_factory = sqlite3.Row
+    try:
+        rows = conn.execute(
+            "SELECT orgao, creditor, descricao, subelemento, historico, amount_empenhado, amount_pago "
+            "FROM public_expenses"
+        ).fetchall()
+    except Exception:
+        conn.close()
+        return {"total_empenhado": 0.0, "total_pago": 0.0, "areas": []}
+    conn.close()
+
+    groups = defaultdict(lambda: {
+        "area": "",
+        "qtd_empenhos": 0,
+        "empenhado": 0.0,
+        "pago": 0.0,
+        "credores": defaultdict(float),
+    })
+
+    total_emp = 0.0
+    total_pag = 0.0
+    for r in rows:
+        emp = float(r["amount_empenhado"] or 0.0)
+        pag = float(r["amount_pago"] or 0.0)
+        area = _classify_spending_area(
+            r["orgao"] or "",
+            r["descricao"] or "",
+            r["subelemento"] or "",
+            r["creditor"] or "",
+            r["historico"] or "",
+        )
+        g = groups[area]
+        g["area"] = area
+        g["qtd_empenhos"] += 1
+        g["empenhado"] += emp
+        g["pago"] += pag
+        cred = (r["creditor"] or "Não informado").strip()
+        g["credores"][cred] += (pag if pag > 0 else emp)
+        total_emp += emp
+        total_pag += pag
+
+    base_total = total_pag if total_pag > 0 else total_emp
+    areas = []
+    for g in groups.values():
+        val_ref = g["pago"] if total_pag > 0 else g["empenhado"]
+        pct = (val_ref / base_total * 100.0) if base_total > 0 else 0.0
+        top_creds = sorted(g["credores"].items(), key=lambda x: x[1], reverse=True)[:3]
+        top_str = ", ".join(f"{name[:34]} ({_fmt_brl(v)})" for name, v in top_creds)
+        areas.append({
+            "area": g["area"],
+            "qtd_empenhos": g["qtd_empenhos"],
+            "empenhado": g["empenhado"],
+            "pago": g["pago"],
+            "percentual": pct,
+            "principais_destinos": top_str or "Diversos",
+        })
+
+    areas.sort(key=lambda x: x["pago"] if total_pag > 0 else x["empenhado"], reverse=True)
+    return {
+        "total_empenhado": total_emp,
+        "total_pago": total_pag,
+        "areas": areas,
+    }
+
+

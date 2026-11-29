@@ -326,6 +326,12 @@ def api_impostometro():
     return jsonify(auditoria_valores.fetch_impostometro_data(city, uf))
 
 
+@app.route("/api/destino-impostos")
+def api_destino_impostos():
+    import auditoria_valores
+    return jsonify(auditoria_valores.summarize_tax_destination(DB_PATH))
+
+
 if __name__ == "__main__":
     port = int(os.environ.get("PORT", 5000))
     print(f"S.D.P Portal Web rodando em: http://127.0.0.1:{port}")

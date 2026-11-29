@@ -641,6 +641,7 @@
       <button class="nav-tab" data-tab="obras">Obras</button>
       <button class="nav-tab" data-tab="veiculos">Frota</button>
       <button class="nav-tab" data-tab="diarios">Diário Oficial</button>
+      <button class="nav-tab" data-tab="destino">Destino dos impostos</button>
     </nav>
 
     <section class="ledger-panel">
@@ -804,6 +805,17 @@
           { key: "organ", label: "Órgão" },
           { key: "excerpt", label: "Resumo" }
         ]
+      },
+      destino: {
+        endpoint: "/api/destino-impostos",
+        cols: [
+          { key: "area", label: "Área de destinação" },
+          { key: "qtd_empenhos", label: "Empenhos", type: "mono" },
+          { key: "empenhado", label: "Empenhado", type: "money" },
+          { key: "pago", label: "Pago", type: "money" },
+          { key: "percentual", label: "% do total", type: "mono" },
+          { key: "principais_destinos", label: "Principais credores / aplicações" }
+        ]
       }
     };
 
@@ -875,7 +887,7 @@
         const cfg = TAB_CONFIG[tabKey];
         const res = await fetch(cfg.endpoint);
         const data = await res.json();
-        currentRows = Array.isArray(data) ? data : (data.items || data.dados || []);
+        currentRows = Array.isArray(data) ? data : (data.items || data.dados || data.areas || []);
         applyFilter();
       } catch (e) {
         body.innerHTML = '<tr><td class="state-msg" colspan="10">Não foi possível carregar os dados desta seção.</td></tr>';

@@ -6569,24 +6569,24 @@ class MonitoramentoApp:
         # Botões de Exportação (CSV, XLSX e PDF)
         self.btn_exp_contratos = tk.Button(
             self.ctrl_panel,
-            text="Exportar Contratos (CSV)",
+            text="Contratos CSV",
             command=lambda: export_csv(self.get_filtered_contracts(), self.root, "contratos_pirapora.csv"),
             bg=th["card_bg"],
             fg=th["card_title"],
             activebackground=th["window_bg"],
-            font=("Segoe UI", 9, "bold"),
+            font=("Segoe UI", 8, "bold"),
             relief="solid",
             bd=1,
             highlightbackground=th["card_border"],
-            padx=8,
+            padx=6,
             pady=3,
             cursor="hand2",
         )
-        self.btn_exp_contratos.pack(side="right", padx=3)
+        self.btn_exp_contratos.pack(side="right", padx=2)
 
         self.btn_exp_contratos_xlsx = tk.Button(
             self.ctrl_panel,
-            text="Contratos (XLSX)",
+            text="XLSX",
             command=lambda: export_xlsx(
                 self.get_filtered_contracts(),
                 self.root,
@@ -6597,19 +6597,19 @@ class MonitoramentoApp:
             bg=th["card_bg"],
             fg=th["card_title"],
             activebackground=th["window_bg"],
-            font=("Segoe UI", 9, "bold"),
+            font=("Segoe UI", 8, "bold"),
             relief="solid",
             bd=1,
             highlightbackground=th["card_border"],
-            padx=8,
+            padx=6,
             pady=3,
             cursor="hand2",
         )
-        self.btn_exp_contratos_xlsx.pack(side="right", padx=3)
+        self.btn_exp_contratos_xlsx.pack(side="right", padx=2)
 
         self.btn_exp_contratos_pdf = tk.Button(
             self.ctrl_panel,
-            text="Contratos (PDF)",
+            text="PDF",
             command=lambda: export_pdf(
                 self.get_filtered_contracts(),
                 self.root,
@@ -6620,32 +6620,32 @@ class MonitoramentoApp:
             bg=th["card_bg"],
             fg=th["card_title"],
             activebackground=th["window_bg"],
-            font=("Segoe UI", 9, "bold"),
+            font=("Segoe UI", 8, "bold"),
             relief="solid",
             bd=1,
             highlightbackground=th["card_border"],
-            padx=8,
+            padx=6,
             pady=3,
             cursor="hand2",
         )
-        self.btn_exp_contratos_pdf.pack(side="right", padx=3)
+        self.btn_exp_contratos_pdf.pack(side="right", padx=2)
 
         self.btn_exp_alertas = tk.Button(
             self.ctrl_panel,
-            text="Exportar Alertas (CSV)",
+            text="Alertas CSV",
             command=lambda: export_csv(self.alerts, self.root, "sinais_conferencia_pirapora.csv"),
             bg=th["card_bg"],
             fg=th["card_title"],
             activebackground=th["window_bg"],
-            font=("Segoe UI", 9, "bold"),
+            font=("Segoe UI", 8, "bold"),
             relief="solid",
             bd=1,
             highlightbackground=th["card_border"],
-            padx=8,
+            padx=6,
             pady=3,
             cursor="hand2",
         )
-        self.btn_exp_alertas.pack(side="right", padx=3)
+        self.btn_exp_alertas.pack(side="right", padx=2)
 
         self.btn_auditoria_osint = tk.Button(
             self.ctrl_panel,
@@ -6654,16 +6654,16 @@ class MonitoramentoApp:
             bg=th["card_bg"],
             fg=th["card_value"],
             activebackground=th["window_bg"],
-            font=("Segoe UI", 9, "bold"),
+            font=("Segoe UI", 8, "bold"),
             relief="flat",
             bd=0,
             highlightthickness=1,
             highlightbackground=th["card_border"],
-            padx=8,
+            padx=6,
             pady=3,
             cursor="hand2",
         )
-        self.btn_auditoria_osint.pack(side="right", padx=3)
+        self.btn_auditoria_osint.pack(side="right", padx=2)
 
         self.btn_estudio_civico = tk.Button(
             self.ctrl_panel,
@@ -6672,16 +6672,16 @@ class MonitoramentoApp:
             bg=th["card_bg"],
             fg=th["card_value"],
             activebackground=th["window_bg"],
-            font=("Segoe UI", 9, "bold"),
+            font=("Segoe UI", 8, "bold"),
             relief="flat",
             bd=0,
             highlightthickness=1,
             highlightbackground=th["card_border"],
-            padx=8,
+            padx=6,
             pady=3,
             cursor="hand2",
         )
-        self.btn_estudio_civico.pack(side="right", padx=3)
+        self.btn_estudio_civico.pack(side="right", padx=2)
 
         self.btn_busca_fts5 = tk.Button(
             self.ctrl_panel,
@@ -6690,13 +6690,13 @@ class MonitoramentoApp:
             bg=th["btn_primary_bg"],
             fg=th["btn_primary_fg"],
             activebackground=th["btn_primary_bg"],
-            font=("Segoe UI", 9, "bold"),
+            font=("Segoe UI", 8, "bold"),
             relief="flat",
-            padx=10,
+            padx=8,
             pady=4,
             cursor="hand2",
         )
-        self.btn_busca_fts5.pack(side="right", padx=3)
+        self.btn_busca_fts5.pack(side="right", padx=2)
 
         # Barra de Progresso e Tempo de Carregamento
         self.progress_frame = tk.Frame(self.root, bg=th["window_bg"], padx=12, pady=2)
@@ -6741,49 +6741,49 @@ class MonitoramentoApp:
         self.lbl_filtros_tag.pack(side="left", padx=(0, 8))
 
         # Fornecedor
-        tk.Label(self.filter_frame, text="Fornecedor:", bg=th["card_bg"], font=("Segoe UI", 9), fg=th["card_value"]).pack(side="left", padx=(4, 2))
-        self.filtro_fornecedor = tk.Entry(self.filter_frame, width=18, font=("Segoe UI", 9), bg=th["window_bg"], fg=th["card_value"], relief="solid", bd=1, highlightbackground=th["card_border"])
-        self.filtro_fornecedor.pack(side="left", padx=(0, 8))
+        tk.Label(self.filter_frame, text="Fornecedor:", bg=th["card_bg"], font=("Segoe UI", 9), fg=th["card_value"]).pack(side="left", padx=(2, 2))
+        self.filtro_fornecedor = tk.Entry(self.filter_frame, width=13, font=("Segoe UI", 9), bg=th["window_bg"], fg=th["card_value"], relief="solid", bd=1, highlightbackground=th["card_border"])
+        self.filtro_fornecedor.pack(side="left", padx=(0, 6))
         self.filtro_fornecedor.bind("<KeyRelease>", lambda e: self.apply_filters())
         self.filtro_fornecedor.bind("<Return>", lambda e: self.apply_filters())
 
         # CNPJ
-        tk.Label(self.filter_frame, text="CNPJ:", bg=th["card_bg"], font=("Segoe UI", 9), fg=th["card_value"]).pack(side="left", padx=(4, 2))
-        self.filtro_cnpj = tk.Entry(self.filter_frame, width=14, font=("Segoe UI", 9), bg=th["window_bg"], fg=th["card_value"], relief="solid", bd=1, highlightbackground=th["card_border"])
-        self.filtro_cnpj.pack(side="left", padx=(0, 8))
+        tk.Label(self.filter_frame, text="CNPJ:", bg=th["card_bg"], font=("Segoe UI", 9), fg=th["card_value"]).pack(side="left", padx=(2, 2))
+        self.filtro_cnpj = tk.Entry(self.filter_frame, width=11, font=("Segoe UI", 9), bg=th["window_bg"], fg=th["card_value"], relief="solid", bd=1, highlightbackground=th["card_border"])
+        self.filtro_cnpj.pack(side="left", padx=(0, 6))
         self.filtro_cnpj.bind("<KeyRelease>", lambda e: self.apply_filters())
         self.filtro_cnpj.bind("<Return>", lambda e: self.apply_filters())
 
         # Modalidade
-        tk.Label(self.filter_frame, text="Modalidade:", bg=th["card_bg"], font=("Segoe UI", 9), fg=th["card_value"]).pack(side="left", padx=(4, 2))
+        tk.Label(self.filter_frame, text="Modalidade:", bg=th["card_bg"], font=("Segoe UI", 9), fg=th["card_value"]).pack(side="left", padx=(2, 2))
         self.filtro_modalidade = ttk.Combobox(
             self.filter_frame,
             values=["Todas", "Pregão Eletrônico", "Dispensa", "Inexigibilidade", "Concorrência", "Contrato Inicial"],
-            width=16,
+            width=13,
             state="readonly",
             font=("Segoe UI", 9),
         )
         self.filtro_modalidade.set("Todas")
-        self.filtro_modalidade.pack(side="left", padx=(0, 8))
+        self.filtro_modalidade.pack(side="left", padx=(0, 6))
         self.filtro_modalidade.bind("<<ComboboxSelected>>", lambda e: self.apply_filters())
 
         # Situação
-        tk.Label(self.filter_frame, text="Situação:", bg=th["card_bg"], font=("Segoe UI", 9), fg=th["card_value"]).pack(side="left", padx=(4, 2))
+        tk.Label(self.filter_frame, text="Situação:", bg=th["card_bg"], font=("Segoe UI", 9), fg=th["card_value"]).pack(side="left", padx=(2, 2))
         self.filtro_situacao = ttk.Combobox(
             self.filter_frame,
             values=["Todas", "Homologado", "Ativo", "Encerrado", "Vigente"],
-            width=12,
+            width=10,
             state="readonly",
             font=("Segoe UI", 9),
         )
         self.filtro_situacao.set("Todas")
-        self.filtro_situacao.pack(side="left", padx=(0, 8))
+        self.filtro_situacao.pack(side="left", padx=(0, 6))
         self.filtro_situacao.bind("<<ComboboxSelected>>", lambda e: self.apply_filters())
 
         # Objeto
-        tk.Label(self.filter_frame, text="Objeto:", bg=th["card_bg"], font=("Segoe UI", 9), fg=th["card_value"]).pack(side="left", padx=(4, 2))
-        self.filtro_objeto = tk.Entry(self.filter_frame, width=20, font=("Segoe UI", 9), bg=th["window_bg"], fg=th["card_value"], relief="solid", bd=1, highlightbackground=th["card_border"])
-        self.filtro_objeto.pack(side="left", padx=(0, 8))
+        tk.Label(self.filter_frame, text="Objeto:", bg=th["card_bg"], font=("Segoe UI", 9), fg=th["card_value"]).pack(side="left", padx=(2, 2))
+        self.filtro_objeto = tk.Entry(self.filter_frame, width=13, font=("Segoe UI", 9), bg=th["window_bg"], fg=th["card_value"], relief="solid", bd=1, highlightbackground=th["card_border"])
+        self.filtro_objeto.pack(side="left", padx=(0, 6))
         self.filtro_objeto.bind("<KeyRelease>", lambda e: self.apply_filters())
         self.filtro_objeto.bind("<Return>", lambda e: self.apply_filters())
 
@@ -6791,7 +6791,7 @@ class MonitoramentoApp:
 
         self.btn_filtrar_contratos = tk.Button(
             self.filter_frame,
-            text="🔍 Filtrar [Enter]",
+            text="Filtrar",
             command=self.apply_filters,
             bg=th["btn_primary_bg"],
             fg=th["btn_primary_fg"],
@@ -6888,6 +6888,10 @@ class MonitoramentoApp:
         self.nb_emendas.add(self.tab_emendas_estaduais, text="  Estaduais (MG)  ")
         self.nb_emendas.add(self.tab_emendas_federais, text="  Federais & Pix  ")
         self.tab_emendas = self.tab_emendas_todas
+
+        # GUIA DEDICADA: IMPOSTÔMETRO & DESTINO DOS IMPOSTOS
+        self.tab_impostometro = ttk.Frame(self.notebook)
+        self.notebook.add(self.tab_impostometro, text="  Impostômetro & Destino  ")
 
         # EIXO 5: AUDITORIA & CONTROLE
         self.tab_eixo_auditoria = ttk.Frame(self.notebook)
@@ -7011,7 +7015,7 @@ class MonitoramentoApp:
                 ("type", "Sinal Identificado", 240),
                 ("entity", "Fornecedor / Tema", 250),
                 ("rule", "Regra Técnica Aplicada", 350),
-                ("limitations", "Limitação da Análise", 320),
+                ("limitations", "Limitação da Análise", 540),
             ],
             sort_callback=self.on_sort_alerts,
         )
@@ -7102,7 +7106,7 @@ class MonitoramentoApp:
                 ("type", "Sinal Identificado", 240),
                 ("entity", "Fornecedor / Tema", 250),
                 ("rule", "Regra Técnica Aplicada", 350),
-                ("limitations", "Limitação da Análise", 320),
+                ("limitations", "Limitação da Análise", 540),
             ],
             sort_callback=self.on_sort_alerts,
         )
@@ -7181,7 +7185,7 @@ class MonitoramentoApp:
                 ("type", "Sinal Identificado", 240),
                 ("entity", "Fornecedor / Tema", 250),
                 ("rule", "Regra Técnica Aplicada", 350),
-                ("limitations", "Limitação da Análise", 320),
+                ("limitations", "Limitação da Análise", 540),
             ],
             sort_callback=self.on_sort_alerts,
         )
@@ -7229,6 +7233,7 @@ class MonitoramentoApp:
         self.build_obras_convenios_tab()
         self.build_veiculos_tab()
         self.build_emendas_tab()
+        self.build_impostometro_tab()
 
         # Rodapé Explicativo (Discreto e Neutro)
         self.footer = tk.Frame(self.root, bg=th["footer_bg"], padx=12, pady=4)
@@ -7262,14 +7267,15 @@ class MonitoramentoApp:
             self.all_treeviews.append(tree)
 
         headers_dict = {}
+        base_widths = {}
         for key, title, width in columns:
             headers_dict[key] = title
+            base_widths[key] = max(int(width), 60)
             if sort_callback:
                 tree.heading(key, text=title, command=lambda k=key: sort_callback(k))
             else:
                 tree.heading(key, text=title)
-            # stretch=False e minwidth garantem que as colunas não sejam espremidas e ativam a barra horizontal
-            tree.column(key, width=width, minwidth=width, stretch=False, anchor="w")
+            tree.column(key, width=width, minwidth=min(width, 90), stretch=True, anchor="w")
 
         ybar = ttk.Scrollbar(frame, orient="vertical", command=tree.yview)
         xbar = ttk.Scrollbar(frame, orient="horizontal", command=tree.xview)
@@ -7281,6 +7287,81 @@ class MonitoramentoApp:
 
         frame.grid_rowconfigure(0, weight=1)
         frame.grid_columnconfigure(0, weight=1)
+
+        # Ajuste proporcional das colunas ao Maximizar / Restaurar janela
+        total_base = max(sum(base_widths.values()), 1)
+        tree._last_resize_w = 0
+
+        def _on_tree_configure(event):
+            avail = int(getattr(event, "width", 0) or 0) - 4
+            if avail <= 120 or abs(avail - tree._last_resize_w) < 8:
+                return
+            tree._last_resize_w = avail
+            if avail > total_base:
+                scale = avail / total_base
+                for key, bw in base_widths.items():
+                    tree.column(key, width=int(bw * scale), stretch=True)
+            else:
+                for key, bw in base_widths.items():
+                    tree.column(key, width=bw, stretch=False)
+
+        tree.bind("<Configure>", _on_tree_configure)
+
+        # Tooltip automático para leitura completa de células longas (ex.: Limitação da Análise)
+        tooltip_state = {"win": None, "cell": None}
+
+        def _hide_tooltip(_event=None):
+            if tooltip_state["win"] is not None:
+                try:
+                    tooltip_state["win"].destroy()
+                except Exception:
+                    pass
+                tooltip_state["win"] = None
+            tooltip_state["cell"] = None
+
+        def _on_motion(event):
+            row_id = tree.identify_row(event.y)
+            col_id = tree.identify_column(event.x)
+            if not row_id or not col_id:
+                _hide_tooltip()
+                return
+            cell = (row_id, col_id)
+            if cell == tooltip_state["cell"]:
+                return
+            _hide_tooltip()
+            try:
+                col_idx = int(col_id.replace("#", "")) - 1
+                vals = tree.item(row_id, "values")
+                if not vals or col_idx < 0 or col_idx >= len(vals):
+                    return
+                txt = str(vals[col_idx] or "").strip()
+                if len(txt) < 34:
+                    return
+                tooltip_state["cell"] = cell
+                tw = tk.Toplevel(tree)
+                tw.wm_overrideredirect(True)
+                tw.wm_geometry(f"+{event.x_root + 14}+{event.y_root + 14}")
+                lbl = tk.Label(
+                    tw,
+                    text=txt,
+                    justify="left",
+                    wraplength=560,
+                    background="#111827",
+                    foreground="#F9FAFB",
+                    relief="solid",
+                    borderwidth=1,
+                    padx=10,
+                    pady=6,
+                    font=("Segoe UI", 9),
+                )
+                lbl.pack()
+                tooltip_state["win"] = tw
+            except Exception:
+                _hide_tooltip()
+
+        tree.bind("<Motion>", _on_motion)
+        tree.bind("<Leave>", _hide_tooltip)
+        tree.bind("<ButtonPress-1>", _hide_tooltip)
 
         # Suporte a rolagem horizontal suave com Shift + Rodinha do mouse
         def on_shift_scroll(event):
@@ -8127,6 +8208,151 @@ class MonitoramentoApp:
 
         # Painel de Fontes Consultadas & Impostômetro
         self.build_impostometro_panel_impl = None
+
+    def build_impostometro_tab(self):
+        th = getattr(self, "theme", THEMES["clean_neutro"])
+        top_card = tk.Frame(
+            self.tab_impostometro,
+            bg=th["card_bg"],
+            highlightbackground=th["card_border"],
+            highlightthickness=1,
+            padx=16,
+            pady=12,
+        )
+        top_card.pack(fill="x", padx=8, pady=(8, 6))
+
+        hdr = tk.Frame(top_card, bg=th["card_bg"])
+        hdr.pack(fill="x")
+
+        tk.Label(
+            hdr,
+            text=f"Impostômetro e Destinação dos Recursos — {CITY_NAME}/{CITY_UF}",
+            bg=th["card_bg"],
+            fg=th["card_value"],
+            font=("Segoe UI", 11, "bold"),
+        ).pack(side="left")
+
+        tk.Button(
+            hdr,
+            text="Abrir impostometro.com.br",
+            command=lambda: webbrowser.open("https://impostometro.com.br/"),
+            bg=th["card_bg"],
+            fg=th["btn_primary_bg"],
+            relief="flat",
+            font=("Segoe UI", 9, "underline"),
+            cursor="hand2",
+        ).pack(side="right", padx=(10, 0))
+
+        tk.Button(
+            hdr,
+            text="Atualizar Dados",
+            command=self.refresh_impostometro_tab,
+            bg=th["btn_primary_bg"],
+            fg=th["btn_primary_fg"],
+            relief="flat",
+            font=("Segoe UI", 9, "bold"),
+            padx=12,
+            pady=3,
+            cursor="hand2",
+        ).pack(side="right")
+
+        self.imp_tab_status_var = tk.StringVar(
+            value=f"Consultando arrecadação estimada de {CITY_NAME}/{CITY_UF} no Impostômetro..."
+        )
+        tk.Label(
+            top_card,
+            textvariable=self.imp_tab_status_var,
+            bg=th["card_bg"],
+            fg=th["card_value"],
+            font=("Segoe UI", 10, "bold"),
+            anchor="w",
+        ).pack(fill="x", pady=(8, 2))
+
+        self.imp_tab_note_var = tk.StringVar(
+            value=(
+                "Nota: O Impostômetro estima o total de tributos (federais, estaduais e municipais) pagos no município. "
+                "A tabela abaixo mostra para onde o orçamento municipal apurado na base local está sendo revertido."
+            )
+        )
+        tk.Label(
+            top_card,
+            textvariable=self.imp_tab_note_var,
+            bg=th["card_bg"],
+            fg=th["card_title"],
+            font=("Segoe UI", 9),
+            anchor="w",
+            justify="left",
+        ).pack(fill="x")
+
+        self.tree_destino_impostos, self.destino_headers = self.create_treeview(
+            self.tab_impostometro,
+            [
+                ("area", "Área de Destinação (Retorno ao Cidadão)", 260),
+                ("qtd", "Qtd. Empenhos", 120),
+                ("empenhado", "Valor Empenhado", 150),
+                ("pago", "Valor Pago", 150),
+                ("pct", "% do Total Pago", 120),
+                ("principais", "Principais Credores / Aplicações", 460),
+            ],
+        )
+
+        self.refresh_impostometro_tab()
+
+    def refresh_impostometro_tab(self):
+        # 1. Atualizar tabela de destinação a partir da base local SQLite
+        try:
+            import auditoria_valores
+            summary = auditoria_valores.summarize_tax_destination(DATABASE_PATH)
+            for item in self.tree_destino_impostos.get_children():
+                self.tree_destino_impostos.delete(item)
+            for idx, row in enumerate(summary.get("areas", [])):
+                tag = "evenrow" if idx % 2 == 0 else "oddrow"
+                self.tree_destino_impostos.insert(
+                    "",
+                    "end",
+                    values=(
+                        row["area"],
+                        str(row["qtd_empenhos"]),
+                        format_amount(row["empenhado"]),
+                        format_amount(row["pago"]),
+                        f"{row['percentual']:.1f}%",
+                        row["principais_destinos"],
+                    ),
+                    tags=(tag,),
+                )
+            tot_pag = format_amount(summary.get("total_pago"))
+            tot_emp = format_amount(summary.get("total_empenhado"))
+            self.imp_tab_note_var.set(
+                f"Base local apurada — Total Empenhado: {tot_emp} | Total Pago: {tot_pag}. "
+                "O Impostômetro soma tributos federais, estaduais e municipais; parte retorna ao município via FPM, ICMS, FUNDEB e SUS."
+            )
+        except Exception as exc:
+            logger.warning(f"Falha ao resumir destinação de impostos: {exc}")
+
+        # 2. Atualizar contador do Impostômetro em segundo plano
+        def _worker():
+            try:
+                import auditoria_valores
+                data = auditoria_valores.fetch_impostometro_data(CITY_NAME, CITY_UF)
+                if data.get("ok"):
+                    mun_txt = format_amount(data.get("municipio_valor"))
+                    inc_mun = format_amount(data.get("municipio_incremento_seg"))
+                    est_txt = format_amount(data.get("estado_valor"))
+                    ref = data.get("data_referencia") or "agora"
+                    msg = (
+                        f"Arrecadação acumulada no ano em {CITY_NAME}/{CITY_UF}: {mun_txt} "
+                        f"(ritmo: +{inc_mun}/seg)  |  Estado ({CITY_UF}): {est_txt}  |  Ref.: {ref}"
+                    )
+                else:
+                    msg = f"Impostômetro indisponível no momento: {data.get('erro') or 'sem resposta'}"
+            except Exception as exc:
+                msg = f"Não foi possível consultar o Impostômetro: {exc}"
+            try:
+                self.root.after(0, lambda m=msg: self.imp_tab_status_var.set(m))
+            except Exception:
+                pass
+
+        threading.Thread(target=_worker, daemon=True).start()
 
     def build_impostometro_panel(self, parent):
         th = getattr(self, "theme", THEMES["clean_neutro"])
