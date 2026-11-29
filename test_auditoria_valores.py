@@ -1,0 +1,51 @@
+import unittest
+import auditoria_valores
+import monitoramento_app
+import web_app
+
+
+class TestAuditoriaValoresEImpostometro(unittest.TestCase):
+    def test_outlier_muito_acima_da_media(self):
+        contracts = [
+            {"number": "01/2026", "year": "2026", "modality": "Pregão Eletrônico", "object_text": "Aquisição de medicamentos básicos", "supplier": "Farmácia A", "amount": 40000.0, "url": "https://exemplo/1"},
+            {"number": "02/2026", "year": "2026", "modality": "Pregão Eletrônico", "object_text": "Aquisição de medicamentos hospitalares", "supplier": "Farmácia B", "amount": 45000.0, "url": "https://exemplo/2"},
+            {"number": "03/2026", "year": "2026", "modality": "Pregão Eletrônico", "object_text": "Compra de medicamentos para UBS", "supplier": "Farmácia C", "amount": 50000.0, "url": "https://exemplo/3"},
+            {"number": "04/2026", "year": "2026", "modality": "Pregão Eletrônico", "object_text": "Fornecimento de medicamentos diversos", "supplier": "Farmácia Outlier", "amount": 420000.0, "url": "https://exemplo/4"},
+        ]
+        alerts = auditoria_valores.analyze_contract_price_outliers(contracts)
+        outliers = [a for a in alerts if a["alert_type"] == "Valor muito acima da média"]
+        self.assertEqual(len(outliers), 1)
+        self.assertEqual(outliers[0]["entity"], "Farmácia Outlier")
+        self.assertIn("Média dos pares", outliers[0]["evidence"])
+        self.assertIn("Mediana dos pares", outliers[0]["evidence"])
+
+    def test_dispensa_acima_do_teto_art75(self):
+        contracts = [
+            {"number": "10/2026", "year": "2026", "modality": "Dispensa de Licitação", "object_text": "Compra de material de escritório", "supplier": "Papelaria X", "amount": 85000.0, "url": "https://exemplo/10"},
+            {"number": "11/2026", "year": "2026", "modality": "Dispensa de Licitação", "object_text": "Compra de café e açúcar", "supplier": "Mercado Y", "amount": 12000.0, "url": "https://exemplo/11"},
+            {"number": "12/2026", "year": "2026", "modality": "Dispensa de Licitação", "object_text": "Reforma e obra de cobertura escolar", "supplier": "Construtora Z", "amount": 160000.0, "url": "https://exemplo/12"},
+        ]
+        alerts = auditoria_valores.analyze_contract_price_outliers(contracts)
+        tetos = [a for a in alerts if a["alert_type"] == "Dispensa acima do teto legal (Art. 75)"]
+        entities = {a["entity"] for a in tetos}
+        self.assertEqual(entities, {"Papelaria X", "Construtora Z"})
+
+    def test_integracao_generate_explainable_alerts(self):
+        contracts = [
+            {"number": "01", "year": "2026", "modality": "Dispensa", "object_text": "Serviço de limpeza predial", "supplier": "Limpa Tudo", "amount": 90000.0, "cnpj": "12345678000199", "url": "https://exemplo/1"},
+        ]
+        alerts = monitoramento_app.generate_explainable_alerts(contracts, [])
+        types = {a["alert_type"] for a in alerts}
+        self.assertIn("Dispensa acima do teto legal (Art. 75)", types)
+
+    def test_endpoint_impostometro_web(self):
+        client = web_app.app.test_client()
+        r = client.get("/api/impostometro")
+        self.assertEqual(r.status_code, 200)
+        data = r.get_json()
+        self.assertIn("cidade", data)
+        self.assertIn("ok", data)
+
+
+if __name__ == "__main__":
+    unittest.main()

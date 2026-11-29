@@ -59,51 +59,51 @@ SETTINGS_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "app_se
 
 THEMES = {
     "clean_neutro": {
-        "name": "☀️ Modo Claro (Clean Neutro)",
-        "desc": "Visual claro com tons neutros em ardósia e cinza suave. Elimina cores berrantes e fadiga visual durante o dia.",
-        "window_bg": "#F8FAFC",
-        "header_bg": "#1E293B",
+        "name": "Claro Neutro (Editorial)",
+        "desc": "Visual claro com papel mineral e azul institucional sóbrio. Prioriza leitura prolongada de tabelas e contraste nítido.",
+        "window_bg": "#F5F6F8",
+        "header_bg": "#142133",
         "header_fg": "#F8FAFC",
-        "header_sub_fg": "#94A3B8",
+        "header_sub_fg": "#9CA8B8",
         "card_bg": "#FFFFFF",
-        "card_border": "#E2E8F0",
+        "card_border": "#E2E6EC",
         "card_title": "#64748B",
-        "card_value": "#0F172A",
-        "btn_primary_bg": "#2563EB",
+        "card_value": "#111827",
+        "btn_primary_bg": "#0F3D6E",
         "btn_primary_fg": "#FFFFFF",
         "btn_cancel_bg": "#64748B",
         "btn_cancel_fg": "#FFFFFF",
-        "badge_bg": "#334155",
-        "badge_fg": "#E2E8F0",
+        "badge_bg": "#1F3047",
+        "badge_fg": "#D5DFEB",
         "filter_bar_bg": "#FFFFFF",
-        "filter_bar_border": "#CBD5E1",
-        "tab_master_bg": "#0F172A",
-        "tab_master_tab_bg": "#1E293B",
-        "tab_master_tab_fg": "#94A3B8",
-        "tab_master_tab_sel_bg": "#2563EB",
+        "filter_bar_border": "#CBD2DC",
+        "tab_master_bg": "#142133",
+        "tab_master_tab_bg": "#1E2F45",
+        "tab_master_tab_fg": "#A8B5C5",
+        "tab_master_tab_sel_bg": "#0F3D6E",
         "tab_master_tab_sel_fg": "#FFFFFF",
-        "tab_sub_bg": "#F8FAFC",
-        "tab_sub_tab_bg": "#E2E8F0",
+        "tab_sub_bg": "#F5F6F8",
+        "tab_sub_tab_bg": "#E6EAF0",
         "tab_sub_tab_fg": "#475569",
         "tab_sub_tab_sel_bg": "#FFFFFF",
-        "tab_sub_tab_sel_fg": "#2563EB",
-        "banner_bg": "#1E293B",
+        "tab_sub_tab_sel_fg": "#0F3D6E",
+        "banner_bg": "#142133",
         "banner_fg": "#F8FAFC",
-        "banner_sub_fg": "#93C5FD",
+        "banner_sub_fg": "#B8CDE5",
         "tree_bg": "#FFFFFF",
-        "tree_fg": "#1E293B",
-        "tree_odd_bg": "#F8FAFC",
-        "tree_head_bg": "#334155",
+        "tree_fg": "#111827",
+        "tree_odd_bg": "#F9FAFB",
+        "tree_head_bg": "#243447",
         "tree_head_fg": "#FFFFFF",
-        "tree_sel_bg": "#E0E7FF",
-        "tree_sel_fg": "#1E1B4B",
-        "footer_bg": "#F1F5F9",
+        "tree_sel_bg": "#E3ECF7",
+        "tree_sel_fg": "#0F3D6E",
+        "footer_bg": "#EDF0F4",
         "footer_fg": "#64748B",
     },
     "modo_escuro": {
-        "name": "🌙 Modo Escuro (Noturno)",
-        "desc": "Fundo escuro suave (Slate 900) com alto contraste de leitura. Ideal para ambientes de baixa luminosidade e uso noturno prolongado.",
-        "window_bg": "#0F172A",
+        "name": "Noturno (Ardósia)",
+        "desc": "Fundo escuro suave com alto contraste de leitura. Ideal para ambientes de baixa luminosidade.",
+        "window_bg": "#0D1117",
         "header_bg": "#0B1120",
         "header_fg": "#F8FAFC",
         "header_sub_fg": "#94A3B8",
@@ -143,7 +143,7 @@ THEMES = {
         "footer_fg": "#64748B",
     },
     "auditoria_tce": {
-        "name": "🏛️ Modo Auditoria (TCE / Azul Institucional)",
+        "name": "Auditoria Institucional (TCE)",
         "desc": "Visual clássico em azul marinho e cinzas nobres, no padrão de relatórios técnicos de órgãos de fiscalização e controle público.",
         "window_bg": "#F1F5F9",
         "header_bg": "#1E3A8A",
@@ -185,7 +185,7 @@ THEMES = {
         "footer_fg": "#475569",
     },
     "pje_tjmg": {
-        "name": "⚖️ Modo PJe TJMG (Processo Judicial Eletrônico)",
+        "name": "PJe TJMG (Judicial)",
         "desc": "Inspirado na identidade visual do PJe TJMG: azul marinho institucional (#0C326F), cinza claro neutro (#F1F5F9), cartões nítidos (#FFFFFF) com bordas ardósia (#CBD5E1) e cabeçalhos judiciais sóbrios.",
         "window_bg": "#F4F6F9",
         "header_bg": "#0C326F",
@@ -4053,6 +4053,13 @@ def generate_explainable_alerts(contracts, gazettes):
             "url": chosen_url,
         })
 
+    # 8. Conferência de Contratos Muito Acima dos Valores Médios e Limites Legais (Lei 14.133/2021)
+    try:
+        import auditoria_valores
+        alerts.extend(auditoria_valores.analyze_contract_price_outliers(contracts))
+    except Exception as exc:
+        logger.warning(f"Falha ao executar análise de valores médios: {exc}")
+
     return alerts
 
 
@@ -4063,6 +4070,25 @@ def generate_explainable_alerts(contracts, gazettes):
 
 def get_didactic_audit_guide(alert_type, entity, rule, reason, evidence):
     norm_type = normalize(alert_type)
+
+    if "acima da media" in norm_type or "acima do teto" in norm_type:
+        conceito = (
+            "CONFERÊNCIA DE PREÇO MÉDIO E TETOS DA LEI Nº 14.133/2021: O Art. 23 da Nova Lei de Licitações exige que o valor "
+            "estimado da contratação seja compatível com os valores praticados pelo mercado, mediante pesquisa prévia em portais "
+            "oficiais (PNCP, Painel de Preços, contratos similares e bancos de preços). Além disso, o Art. 75 (atualizado pelo "
+            "Decreto nº 12.807/2025) fixa tetos anuais para dispensa por valor (R$ 130.984,20 para obras/engenharia e R$ 65.492,11 "
+            "para demais compras e serviços)."
+        )
+        por_que = (
+            "POR QUE ESTE ALERTA FOI ACIONADO?\n"
+            "O valor global deste contrato destacou-se significativamente acima da média e da mediana dos contratos comparáveis "
+            "registrados na base local, ou superou o teto padrão de dispensa por baixo valor.\n\n"
+            "COMO CONFERIR NA PRÁTICA:\n"
+            "1. Verifique a planilha de quantitativos e preços unitários no portal da transparência ou no PNCP.\n"
+            "2. Confira se o contrato abrange vários meses, lotes aglutinados ou obra complexa (o que pode explicar um valor global maior).\n"
+            "3. No caso de dispensa, confirme qual inciso do Art. 75 fundamentou a contratação direta e se há pesquisa de preços formal."
+        )
+        return f"{conceito}\n\n{por_que}"
 
     if "inexigibilidade" in norm_type:
         conceito = (
@@ -4467,10 +4493,18 @@ def export_csv(records, parent, default_name):
 
     try:
         keys = list(records[0].keys())
+        try:
+            from civic_studio import sanitize_csv_cell as _san_csv
+        except Exception:
+            _san_csv = lambda v: "" if v is None else str(v)
+        safe_records = [
+            {k: _san_csv(row.get(k)) for k in keys}
+            for row in records
+        ]
         with open(path, "w", newline="", encoding="utf-8-sig") as file:
             writer = csv.DictWriter(file, fieldnames=keys)
             writer.writeheader()
-            writer.writerows(records)
+            writer.writerows(safe_records)
         messagebox.showinfo("Exportação concluída", f"Arquivo CSV gerado com sucesso:\n{path}", parent=parent)
     except Exception as exc:
         tb_str = traceback.format_exc()
@@ -6093,19 +6127,26 @@ class MonitoramentoApp:
             self.lbl_badge.configure(bg=th["badge_bg"], fg=th["badge_fg"])
         if hasattr(self, "btn_theme_toggle"):
             self.btn_theme_toggle.configure(
-                text="☀️ Modo Claro" if self.current_theme_key == "modo_escuro" else "🌙 Modo Escuro",
+                text="Modo Claro" if self.current_theme_key == "modo_escuro" else "Modo Escuro",
                 bg=th["badge_bg"],
                 fg=th["badge_fg"]
             )
         if hasattr(self, "btn_settings"):
             self.btn_settings.configure(bg=th["badge_bg"], fg=th["badge_fg"])
 
-        # 5. Re-estilizar Cartões de Indicadores (KPIs)
+        # 5. Re-estilizar Faixa Única de Indicadores (Ledger Strip)
         if hasattr(self, "kpi_container"):
             self.kpi_container.configure(bg=th["window_bg"])
+        if hasattr(self, "kpi_strip"):
+            self.kpi_strip.configure(bg=th["card_bg"], highlightbackground=th["card_border"])
+        for div in getattr(self, "theme_kpi_dividers", []):
+            try:
+                div.configure(bg=th["card_border"])
+            except Exception:
+                pass
         for card, c_inner, lbl_t, lbl_v in getattr(self, "theme_kpi_cards", []):
             try:
-                card.configure(bg=th["card_bg"], highlightbackground=th["card_border"])
+                card.configure(bg=th["card_bg"])
                 c_inner.configure(bg=th["card_bg"])
                 lbl_t.configure(bg=th["card_bg"], fg=th["card_title"])
                 lbl_v.configure(bg=th["card_bg"], fg=th["card_value"])
@@ -6133,6 +6174,8 @@ class MonitoramentoApp:
             self.btn_busca_fts5.configure(bg=th["btn_primary_bg"], fg=th["btn_primary_fg"])
         if hasattr(self, "btn_auditoria_osint"):
             self.btn_auditoria_osint.configure(bg=th["card_bg"], fg=th["card_value"], highlightbackground=th["card_border"])
+        if hasattr(self, "btn_estudio_civico"):
+            self.btn_estudio_civico.configure(bg=th["card_bg"], fg=th["card_value"], highlightbackground=th["card_border"])
         if hasattr(self, "progress_frame"):
             self.progress_frame.configure(bg=th["window_bg"])
         if hasattr(self, "status_label"):
@@ -6197,6 +6240,29 @@ class MonitoramentoApp:
             ui_intel_modals.open_osint_audit_modal(self)
         except Exception as exc:
             messagebox.showerror("Auditoria OSINT", f"Não foi possível abrir o painel OSINT:\n{exc}")
+
+    def generate_civic_studio_reel(self):
+        """Gera boletim/vídeo 9:16 HTML5 (padrão HyperFrames) com dados reais do banco local."""
+        try:
+            import civic_studio
+            selected_year = self.year_var.get() if hasattr(self, "year_var") else None
+            if selected_year == ALL_YEARS:
+                selected_year = None
+            conn = db_connection()
+            try:
+                out_dir = Path(os.path.dirname(os.path.abspath(__file__))) / "boletins_civicos"
+                res = civic_studio.export_civic_bulletin(conn, out_dir, year=selected_year)
+            finally:
+                conn.close()
+            html_path = res["html_path"]
+            webbrowser.open(Path(html_path).as_uri())
+            messagebox.showinfo(
+                "Estúdio Cívico (9:16)",
+                f"Boletim Cívico 9:16 gerado e aberto no navegador:\n{html_path}\n\n"
+                f"Para renderizar em vídeo MP4 (HyperFrames):\n{res['hyperframes_hint']}",
+            )
+        except Exception as exc:
+            messagebox.showerror("Estúdio Cívico", f"Não foi possível gerar o boletim cívico:\n{exc}")
 
     def open_settings_modal(self):
         """Abre janela de configurações e seleção de temas visuais."""
@@ -6331,10 +6397,10 @@ class MonitoramentoApp:
 
         self.lbl_title = tk.Label(
             self.title_box,
-            text="S.D.P — SEGUINDO DINHEIRO PÚBLICO",
+            text="S.D.P — Seguindo Dinheiro Público",
             bg=th["header_bg"],
             fg=th["header_fg"],
-            font=("Segoe UI", 16, "bold"),
+            font=("Segoe UI", 15, "bold"),
         )
         self.lbl_title.pack(anchor="w")
 
@@ -6347,28 +6413,28 @@ class MonitoramentoApp:
         )
         self.lbl_subtitle.pack(anchor="w", pady=(2, 0))
 
-        # Controles do Topo (Direita): Badge + Botões de Configurações e Tema Rápido
+        # Controles do Topo (Direita): Indicador discreto + Configurações e Tema Rápido
         self.badge_frame = tk.Frame(self.header_frame, bg=th["badge_bg"], padx=10, pady=5)
         self.badge_frame.pack(side="right", padx=4)
         self.lbl_badge = tk.Label(
             self.badge_frame,
-            text="★ FISCALIZAÇÃO ATIVA",
+            text="Base Local",
             bg=th["badge_bg"],
             fg=th["badge_fg"],
-            font=("Segoe UI", 9, "bold"),
+            font=("Segoe UI", 9),
         )
         self.lbl_badge.pack()
 
         # Botão Configurações & Temas
         self.btn_settings = tk.Button(
             self.header_frame,
-            text="⚙️ Configurações & Temas",
+            text="Configurações e Temas",
             command=self.open_settings_modal,
             bg=th["badge_bg"],
             fg=th["badge_fg"],
             activebackground=th["header_bg"],
             activeforeground="#FFFFFF",
-            font=("Segoe UI", 9, "bold"),
+            font=("Segoe UI", 9),
             relief="flat",
             padx=10,
             pady=4,
@@ -6377,7 +6443,7 @@ class MonitoramentoApp:
         self.btn_settings.pack(side="right", padx=6)
 
         # Botão Alternância Rápida Claro / Escuro
-        toggle_text = "☀️ Modo Claro" if self.current_theme_key == "modo_escuro" else "🌙 Modo Escuro"
+        toggle_text = "Modo Claro" if self.current_theme_key == "modo_escuro" else "Modo Escuro"
         self.btn_theme_toggle = tk.Button(
             self.header_frame,
             text=toggle_text,
@@ -6386,7 +6452,7 @@ class MonitoramentoApp:
             fg=th["badge_fg"],
             activebackground=th["header_bg"],
             activeforeground="#FFFFFF",
-            font=("Segoe UI", 9, "bold"),
+            font=("Segoe UI", 9),
             relief="flat",
             padx=10,
             pady=4,
@@ -6394,37 +6460,50 @@ class MonitoramentoApp:
         )
         self.btn_theme_toggle.pack(side="right", padx=4)
 
-        # 2. Faixa de KPIs (Cartões de Indicadores com Cores Calmas e Neutras)
+        # 2. Faixa Única de Indicadores (Ledger Strip sem listras arco-íris)
         self.kpi_container = tk.Frame(self.root, bg=th["window_bg"], padx=12, pady=6)
         self.kpi_container.pack(fill="x")
 
+        self.kpi_strip = tk.Frame(
+            self.kpi_container,
+            bg=th["card_bg"],
+            relief="flat",
+            bd=0,
+            highlightbackground=th["card_border"],
+            highlightthickness=1,
+        )
+        self.kpi_strip.pack(fill="x")
+        self.theme_kpi_dividers = []
+
         kpi_defs = [
-            ("TOTAL CONTRATOS", self.kpi_contratos_var, "#3B82F6"),
-            ("VALOR NA AMOSTRA", self.kpi_valor_var, "#10B981"),
-            ("SINAIS DE ATENÇÃO", self.kpi_alertas_var, "#F59E0B"),
-            ("ÓRGÃOS AUDITADOS", self.kpi_orgaos_var, "#6366F1"),
-            ("ÍNDICE ATRICON", self.kpi_atricon_var, "#0EA5E9"),
+            ("CONTRATOS NA BASE", self.kpi_contratos_var),
+            ("VALOR NA AMOSTRA", self.kpi_valor_var),
+            ("SINAIS DE ATENÇÃO", self.kpi_alertas_var),
+            ("ÓRGÃOS AUDITADOS", self.kpi_orgaos_var),
+            ("ÍNDICE ATRICON", self.kpi_atricon_var),
         ]
 
-        for lbl, var, bar_col in kpi_defs:
-            card = tk.Frame(self.kpi_container, bg=th["card_bg"], relief="solid", bd=1, highlightbackground=th["card_border"], highlightthickness=1)
-            card.pack(side="left", fill="both", expand=True, padx=4)
+        for idx_k, (lbl, var) in enumerate(kpi_defs):
+            if idx_k > 0:
+                div = tk.Frame(self.kpi_strip, bg=th["card_border"], width=1)
+                div.pack(side="left", fill="y", pady=8)
+                self.theme_kpi_dividers.append(div)
 
-            bar = tk.Frame(card, bg=bar_col, width=4)
-            bar.pack(side="left", fill="y")
+            card = tk.Frame(self.kpi_strip, bg=th["card_bg"], bd=0)
+            card.pack(side="left", fill="both", expand=True)
 
-            c_inner = tk.Frame(card, bg=th["card_bg"], padx=8, pady=4)
+            c_inner = tk.Frame(card, bg=th["card_bg"], padx=14, pady=8)
             c_inner.pack(side="left", fill="both", expand=True)
 
-            lbl_t = tk.Label(c_inner, text=lbl, bg=th["card_bg"], fg=th["card_title"], font=("Segoe UI", 8))
+            lbl_t = tk.Label(c_inner, text=lbl, bg=th["card_bg"], fg=th["card_title"], font=("Segoe UI", 8, "bold"))
             lbl_t.pack(anchor="w")
-            lbl_v = tk.Label(c_inner, textvariable=var, bg=th["card_bg"], fg=th["card_value"], font=("Segoe UI", 10, "bold"))
-            lbl_v.pack(anchor="w")
+            lbl_v = tk.Label(c_inner, textvariable=var, bg=th["card_bg"], fg=th["card_value"], font=("Segoe UI", 12, "bold"))
+            lbl_v.pack(anchor="w", pady=(2, 0))
 
             self.theme_kpi_cards.append((card, c_inner, lbl_t, lbl_v))
 
         # 3. Painel de Controle e Coleta
-        self.ctrl_panel = tk.Frame(self.root, bg=th["card_bg"], padx=16, pady=8, relief="solid", bd=1, highlightbackground=th["card_border"], highlightthickness=1)
+        self.ctrl_panel = tk.Frame(self.root, bg=th["card_bg"], padx=16, pady=8, relief="flat", bd=0, highlightbackground=th["card_border"], highlightthickness=1)
         self.ctrl_panel.pack(fill="x", padx=12, pady=(4, 6))
 
         # Seletor de Período
@@ -6491,7 +6570,7 @@ class MonitoramentoApp:
 
         self.btn_exp_contratos_xlsx = tk.Button(
             self.ctrl_panel,
-            text="📊 Contratos (XLSX)",
+            text="Contratos (XLSX)",
             command=lambda: export_xlsx(
                 self.get_filtered_contracts(),
                 self.root,
@@ -6514,7 +6593,7 @@ class MonitoramentoApp:
 
         self.btn_exp_contratos_pdf = tk.Button(
             self.ctrl_panel,
-            text="📄 Contratos (PDF)",
+            text="Contratos (PDF)",
             command=lambda: export_pdf(
                 self.get_filtered_contracts(),
                 self.root,
@@ -6554,14 +6633,15 @@ class MonitoramentoApp:
 
         self.btn_auditoria_osint = tk.Button(
             self.ctrl_panel,
-            text="🕵️ OSINT BR",
+            text="OSINT BR",
             command=self.open_osint_audit_panel,
             bg=th["card_bg"],
             fg=th["card_value"],
             activebackground=th["window_bg"],
             font=("Segoe UI", 9, "bold"),
-            relief="solid",
-            bd=1,
+            relief="flat",
+            bd=0,
+            highlightthickness=1,
             highlightbackground=th["card_border"],
             padx=8,
             pady=3,
@@ -6569,9 +6649,27 @@ class MonitoramentoApp:
         )
         self.btn_auditoria_osint.pack(side="right", padx=3)
 
+        self.btn_estudio_civico = tk.Button(
+            self.ctrl_panel,
+            text="Estúdio Cívico",
+            command=self.generate_civic_studio_reel,
+            bg=th["card_bg"],
+            fg=th["card_value"],
+            activebackground=th["window_bg"],
+            font=("Segoe UI", 9, "bold"),
+            relief="flat",
+            bd=0,
+            highlightthickness=1,
+            highlightbackground=th["card_border"],
+            padx=8,
+            pady=3,
+            cursor="hand2",
+        )
+        self.btn_estudio_civico.pack(side="right", padx=3)
+
         self.btn_busca_fts5 = tk.Button(
             self.ctrl_panel,
-            text="🔍 Busca FTS5",
+            text="Busca Global",
             command=self.open_global_fts5_search,
             bg=th["btn_primary_bg"],
             fg=th["btn_primary_fg"],
@@ -6599,7 +6697,7 @@ class MonitoramentoApp:
         )
         self.status_label.pack(side="left", fill="x", expand=True)
 
-        self.timer_var = tk.StringVar(value="⏱️ Tempo: 0.0s")
+        self.timer_var = tk.StringVar(value="Tempo: 0.0s")
         self.timer_label = tk.Label(
             self.progress_frame,
             textvariable=self.timer_var,
@@ -6720,31 +6818,31 @@ class MonitoramentoApp:
 
         # EIXO 1: GESTÃO & ATOS OFICIAIS
         self.tab_eixo_gestao = ttk.Frame(self.notebook)
-        self.notebook.add(self.tab_eixo_gestao, text="  🏛️ EIXO 1: Gestão & Atos Oficiais  ")
+        self.notebook.add(self.tab_eixo_gestao, text="  Gestão & Atos Oficiais  ")
         self.nb_gestao = FluidRoundedNotebook(self.tab_eixo_gestao, style="Sub.TNotebook", theme=self.theme, app_ref=self)
         self.nb_gestao.pack(fill="both", expand=True, padx=4, pady=4)
 
         self.tab_prefeitura = ttk.Frame(self.nb_gestao)
         self.tab_camara = ttk.Frame(self.nb_gestao)
         self.tab_diarios = ttk.Frame(self.nb_gestao)
-        self.nb_gestao.add(self.tab_prefeitura, text="  🏛️ Prefeitura Municipal (Executivo)  ")
-        self.nb_gestao.add(self.tab_camara, text="  ⚖️ Câmara Municipal (Legislativo)  ")
-        self.nb_gestao.add(self.tab_diarios, text="  📰 Diários Oficiais do Município  ")
+        self.nb_gestao.add(self.tab_prefeitura, text="  Prefeitura (Executivo)  ")
+        self.nb_gestao.add(self.tab_camara, text="  Câmara (Legislativo)  ")
+        self.nb_gestao.add(self.tab_diarios, text="  Diários Oficiais  ")
 
         # EIXO 2: PESSOAL & VIAGENS
         self.tab_eixo_pessoal = ttk.Frame(self.notebook)
-        self.notebook.add(self.tab_eixo_pessoal, text="  👥 EIXO 2: Pessoal & Viagens  ")
+        self.notebook.add(self.tab_eixo_pessoal, text="  Pessoal & Viagens  ")
         self.nb_pessoal = FluidRoundedNotebook(self.tab_eixo_pessoal, style="Sub.TNotebook", theme=self.theme, app_ref=self)
         self.nb_pessoal.pack(fill="both", expand=True, padx=4, pady=4)
 
         self.tab_servidores = ttk.Frame(self.nb_pessoal)
         self.tab_diarias = ttk.Frame(self.nb_pessoal)
-        self.nb_pessoal.add(self.tab_servidores, text="  👥 Servidores & Folha de Pagamento  ")
-        self.nb_pessoal.add(self.tab_diarias, text="  ✈️ Diárias & Viagens  ")
+        self.nb_pessoal.add(self.tab_servidores, text="  Servidores & Folha  ")
+        self.nb_pessoal.add(self.tab_diarias, text="  Diárias & Viagens  ")
 
         # EIXO 3: FINANÇAS & RASTREAMENTO
         self.tab_eixo_financas = ttk.Frame(self.notebook)
-        self.notebook.add(self.tab_eixo_financas, text="  💰 EIXO 3: Finanças & Rastreamento  ")
+        self.notebook.add(self.tab_eixo_financas, text="  Finanças & Contratos  ")
         self.nb_financas = FluidRoundedNotebook(self.tab_eixo_financas, style="Sub.TNotebook", theme=self.theme, app_ref=self)
         self.nb_financas.pack(fill="both", expand=True, padx=4, pady=4)
 
@@ -6754,14 +6852,14 @@ class MonitoramentoApp:
         self.tab_veiculos = ttk.Frame(self.nb_financas)
         self.tab_midia = self.tab_publicidade
 
-        self.nb_financas.add(self.tab_publicidade, text="  🕵️‍♂️ Rastro de Publicidade & Influencers  ")
-        self.nb_financas.add(self.tab_despesas, text="  💰 Destinação de Recursos (Empenhos)  ")
-        self.nb_financas.add(self.tab_obras_convenios, text="  🏗️ Obras & Convênios  ")
-        self.nb_financas.add(self.tab_veiculos, text="  🚗 Frota de Veículos  ")
+        self.nb_financas.add(self.tab_publicidade, text="  Publicidade & Mídia  ")
+        self.nb_financas.add(self.tab_despesas, text="  Empenhos & Despesas  ")
+        self.nb_financas.add(self.tab_obras_convenios, text="  Obras & Convênios  ")
+        self.nb_financas.add(self.tab_veiculos, text="  Frota de Veículos  ")
 
         # EIXO 4: EMENDAS IMPOSITIVAS & TRANSFEREGOV
         self.tab_eixo_emendas = ttk.Frame(self.notebook)
-        self.notebook.add(self.tab_eixo_emendas, text="  🏛️ EIXO 4: Emendas Impositivas & TransfereGov  ")
+        self.notebook.add(self.tab_eixo_emendas, text="  Emendas & TransfereGov  ")
         self.nb_emendas = FluidRoundedNotebook(self.tab_eixo_emendas, style="Sub.TNotebook", theme=self.theme, app_ref=self)
         self.nb_emendas.pack(fill="both", expand=True, padx=4, pady=4)
 
@@ -6769,22 +6867,22 @@ class MonitoramentoApp:
         self.tab_emendas_municipais = ttk.Frame(self.nb_emendas)
         self.tab_emendas_estaduais = ttk.Frame(self.nb_emendas)
         self.tab_emendas_federais = ttk.Frame(self.nb_emendas)
-        self.nb_emendas.add(self.tab_emendas_todas, text="  📊 Todas as Emendas (Consolidado)  ")
-        self.nb_emendas.add(self.tab_emendas_municipais, text="  🏛️ Emendas Municipais (Vereadores)  ")
-        self.nb_emendas.add(self.tab_emendas_estaduais, text="  🌲 Emendas Estaduais (Deputados MG)  ")
-        self.nb_emendas.add(self.tab_emendas_federais, text="  🇧🇷 Emendas Federais & Pix (TransfereGov)  ")
+        self.nb_emendas.add(self.tab_emendas_todas, text="  Todas as Emendas  ")
+        self.nb_emendas.add(self.tab_emendas_municipais, text="  Municipais (Vereadores)  ")
+        self.nb_emendas.add(self.tab_emendas_estaduais, text="  Estaduais (MG)  ")
+        self.nb_emendas.add(self.tab_emendas_federais, text="  Federais & Pix  ")
         self.tab_emendas = self.tab_emendas_todas
 
         # EIXO 5: AUDITORIA & CONTROLE
         self.tab_eixo_auditoria = ttk.Frame(self.notebook)
-        self.notebook.add(self.tab_eixo_auditoria, text="  🚨 EIXO 5: Auditoria & Controle  ")
+        self.notebook.add(self.tab_eixo_auditoria, text="  Auditoria & Fontes  ")
         self.nb_auditoria = FluidRoundedNotebook(self.tab_eixo_auditoria, style="Sub.TNotebook", theme=self.theme, app_ref=self)
         self.nb_auditoria.pack(fill="both", expand=True, padx=4, pady=4)
 
         self.tab_alertas = ttk.Frame(self.nb_auditoria)
         self.tab_fontes = ttk.Frame(self.nb_auditoria)
-        self.nb_auditoria.add(self.tab_alertas, text="  🚨 Sinais para Conferir (Alertas de Auditoria)  ")
-        self.nb_auditoria.add(self.tab_fontes, text="  🌐 Fontes & Diagnóstico ATRICON  ")
+        self.nb_auditoria.add(self.tab_alertas, text="  Sinais de Atenção  ")
+        self.nb_auditoria.add(self.tab_fontes, text="  Fontes & ATRICON  ")
 
         # Compatibilidade inteligente: interceptar select() para navegar entre eixos automaticamente
         orig_select = self.notebook.select
@@ -6860,9 +6958,9 @@ class MonitoramentoApp:
         self.subtab_pref_alertas = ttk.Frame(self.nb_prefeitura)
         self.subtab_pref_despesas = ttk.Frame(self.nb_prefeitura)
 
-        self.nb_prefeitura.add(self.subtab_pref_contratos, text="  📋 Contratos e Licitações (Executivo)  ")
-        self.nb_prefeitura.add(self.subtab_pref_alertas, text="  🚨 Sinais & Alertas (Executivo)  ")
-        self.nb_prefeitura.add(self.subtab_pref_despesas, text="  💰 Destinação de Recursos (Empenhos)  ")
+        self.nb_prefeitura.add(self.subtab_pref_contratos, text="  Contratos e Licitações  ")
+        self.nb_prefeitura.add(self.subtab_pref_alertas, text="  Sinais e Alertas  ")
+        self.nb_prefeitura.add(self.subtab_pref_despesas, text="  Empenhos (Executivo)  ")
 
         # Treeview Contratos da Prefeitura
         self.tree_contratos_pref, self.contract_headers = self.create_treeview(
@@ -6953,9 +7051,9 @@ class MonitoramentoApp:
         self.subtab_cam_alertas = ttk.Frame(self.nb_camara)
         self.subtab_cam_diarios = ttk.Frame(self.nb_camara)
 
-        self.nb_camara.add(self.subtab_cam_contratos, text="  📋 Contratos e Licitações (Legislativo)  ")
-        self.nb_camara.add(self.subtab_cam_alertas, text="  🚨 Sinais & Alertas (Legislativo)  ")
-        self.nb_camara.add(self.subtab_cam_diarios, text="  📰 Publicações no Diário Oficial (Legislativo)  ")
+        self.nb_camara.add(self.subtab_cam_contratos, text="  Contratos e Licitações  ")
+        self.nb_camara.add(self.subtab_cam_alertas, text="  Sinais e Alertas  ")
+        self.nb_camara.add(self.subtab_cam_diarios, text="  Diário Oficial (Legislativo)  ")
 
         # Treeview Contratos da Câmara
         self.tree_contratos_camara, _ = self.create_treeview(
@@ -7093,6 +7191,9 @@ class MonitoramentoApp:
 
         # Bloco Superior: Diagnóstico de Transparência ATRICON / PNTP (Tribunais de Contas)
         self.build_atricon_panel(self.tab_fontes)
+
+        # Bloco Fiscal: Impostômetro do Município (impostometro.com.br)
+        self.build_impostometro_panel(self.tab_fontes)
 
         # Treeview Fontes
         self.tree_fontes, self.fonte_headers = self.create_treeview(
@@ -8007,6 +8108,98 @@ class MonitoramentoApp:
             "Os registros já armazenados foram preservados."
         )
         show_error_log_dialog(self.root, "Falha na Coleta de Dados", summary, report)
+
+        # Painel de Fontes Consultadas & Impostômetro
+        self.build_impostometro_panel_impl = None
+
+    def build_impostometro_panel(self, parent):
+        th = getattr(self, "theme", THEMES["clean_neutro"])
+        box = tk.Frame(
+            parent,
+            bg=th["card_bg"],
+            highlightbackground=th["card_border"],
+            highlightthickness=1,
+            padx=14,
+            pady=10,
+        )
+        box.pack(fill="x", padx=8, pady=(0, 8))
+
+        top = tk.Frame(box, bg=th["card_bg"])
+        top.pack(fill="x")
+
+        tk.Label(
+            top,
+            text=f"Impostômetro Municipal — {CITY_NAME}/{CITY_UF} (impostometro.com.br)",
+            bg=th["card_bg"],
+            fg=th["card_value"],
+            font=("Segoe UI", 10, "bold"),
+        ).pack(side="left")
+
+        btn_open = tk.Button(
+            top,
+            text="Abrir impostometro.com.br",
+            command=lambda: webbrowser.open("https://impostometro.com.br/"),
+            bg=th["card_bg"],
+            fg=th["btn_primary_bg"],
+            relief="flat",
+            font=("Segoe UI", 9, "underline"),
+            cursor="hand2",
+        )
+        btn_open.pack(side="right", padx=(8, 0))
+
+        btn_refresh = tk.Button(
+            top,
+            text="Atualizar",
+            command=self.refresh_impostometro_async,
+            bg=th["btn_primary_bg"],
+            fg=th["btn_primary_fg"],
+            relief="flat",
+            font=("Segoe UI", 8, "bold"),
+            padx=10,
+            pady=2,
+            cursor="hand2",
+        )
+        btn_refresh.pack(side="right")
+
+        self.impostometro_var = tk.StringVar(
+            value=f"Consultando arrecadação estimada de {CITY_NAME}/{CITY_UF} e {CITY_UF} no Impostômetro..."
+        )
+        tk.Label(
+            box,
+            textvariable=self.impostometro_var,
+            bg=th["card_bg"],
+            fg=th["card_title"],
+            font=("Segoe UI", 9),
+            anchor="w",
+            justify="left",
+        ).pack(fill="x", pady=(6, 0))
+
+        self.refresh_impostometro_async()
+
+    def refresh_impostometro_async(self):
+        def _worker():
+            try:
+                import auditoria_valores
+                data = auditoria_valores.fetch_impostometro_data(CITY_NAME, CITY_UF)
+                if data.get("ok"):
+                    mun_txt = format_amount(data.get("municipio_valor"))
+                    inc_mun = format_amount(data.get("municipio_incremento_seg"))
+                    est_txt = format_amount(data.get("estado_valor"))
+                    ref = data.get("data_referencia") or "agora"
+                    msg = (
+                        f"Arrecadação acumulada no ano em {CITY_NAME}/{CITY_UF}: {mun_txt} "
+                        f"(ritmo: {inc_mun}/seg)  |  Estado ({CITY_UF}): {est_txt}  |  Referência: {ref}"
+                    )
+                else:
+                    msg = f"Impostômetro indisponível no momento: {data.get('erro') or 'sem resposta'}"
+            except Exception as exc:
+                msg = f"Não foi possível consultar o Impostômetro: {exc}"
+            try:
+                self.root.after(0, lambda m=msg: self.impostometro_var.set(m))
+            except Exception:
+                pass
+
+        threading.Thread(target=_worker, daemon=True).start()
 
     def build_atricon_panel(self, parent):
         atricon_frame = tk.LabelFrame(
@@ -10064,8 +10257,8 @@ class MonitoramentoApp:
         tab_relatorio = ttk.Frame(nb)
         tab_anotacoes = ttk.Frame(nb)
 
-        nb.add(tab_relatorio, text="  📋 Relatório & Motivo Didático do Alerta  ")
-        nb.add(tab_anotacoes, text="  📝 Meu Caderno de Anotações e Situação  ")
+        nb.add(tab_relatorio, text="  Relatório do Alerta  ")
+        nb.add(tab_anotacoes, text="  Anotações e Situação  ")
 
         # --- ABA 1: RELATÓRIO DIDÁTICO ---
         txt_frame = tk.Frame(tab_relatorio, bg="#FFFFFF")

@@ -317,6 +317,15 @@ def api_alertas():
     ))
 
 
+@app.route("/api/impostometro")
+def api_impostometro():
+    import auditoria_valores
+    cfg = load_city_info()
+    city = cfg.get("city_name") or "Pirapora"
+    uf = cfg.get("city_uf") or "MG"
+    return jsonify(auditoria_valores.fetch_impostometro_data(city, uf))
+
+
 if __name__ == "__main__":
     port = int(os.environ.get("PORT", 5000))
     print(f"S.D.P Portal Web rodando em: http://127.0.0.1:{port}")

@@ -1,551 +1,1047 @@
 <!DOCTYPE html>
-<html lang="pt-BR">
+<html lang="pt-BR" data-theme="light">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>S.D.P — Seguindo Dinheiro Público ({{ city.city_name }}/{{ city.city_uf }})</title>
-  <link rel="icon" type="image/png" href="/icon.png" />
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>S.D.P — Seguindo Dinheiro Público</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,600&display=swap" rel="stylesheet">
   <style>
+    /* Sistema Editorial Cívico (inspirado em Hallmark Editorial + Impeccable) */
     :root {
-      --bg: #f4f6f9;
-      --surface: #ffffff;
-      --header: #0c326f;
-      --header-fg: #ffffff;
-      --text: #111827;
-      --muted: #64748b;
-      --border: #cbd5e1;
-      --primary: #1d4ed8;
-      --primary-soft: #dbeafe;
-      --danger: #dc2626;
-      --danger-soft: #fee2e2;
-      --success: #16a34a;
-      --row-alt: #f8fafc;
+      --bg: #F5F6F8;
+      --surface: #FFFFFF;
+      --surface-subtle: #F9FAFB;
+      --surface-hover: #F1F4F8;
+      --ink: #111827;
+      --ink-secondary: #4B5563;
+      --ink-muted: #6B7280;
+      --border: #E2E6EC;
+      --border-strong: #CBD2DC;
+      --accent: #0F3D6E;
+      --accent-hover: #0B2D52;
+      --accent-soft: #EEF4FA;
+      --positive: #0F766E;
+      --warning: #B45309;
+      --warning-soft: #FEF3C7;
+      --danger: #991B1B;
+      --danger-soft: #FEE2E2;
+      --font-sans: "IBM Plex Sans", "Segoe UI", -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-serif: "Newsreader", Georgia, Cambria, serif;
+      --font-mono: "IBM Plex Mono", "Cascadia Mono", Consolas, monospace;
+      --radius: 6px;
     }
-    body.dark {
-      --bg: #0b1120;
-      --surface: #1e293b;
-      --header: #0f172a;
-      --header-fg: #f8fafc;
-      --text: #f1f5f9;
-      --muted: #94a3b8;
-      --border: #334155;
-      --primary: #3b82f6;
-      --primary-soft: #1e3a8a;
-      --danger: #f87171;
-      --danger-soft: #450a0a;
-      --success: #4ade80;
-      --row-alt: #172033;
+
+    [data-theme="dark"] {
+      --bg: #0D1117;
+      --surface: #151B23;
+      --surface-subtle: #1A212B;
+      --surface-hover: #1F2835;
+      --ink: #E6EDF3;
+      --ink-secondary: #9CA8B8;
+      --ink-muted: #7D8898;
+      --border: #26303D;
+      --border-strong: #374454;
+      --accent: #58A6FF;
+      --accent-hover: #79B8FF;
+      --accent-soft: rgba(88, 166, 255, 0.12);
+      --positive: #3FB998;
+      --warning: #E3A038;
+      --warning-soft: rgba(227, 160, 56, 0.14);
+      --danger: #F87171;
+      --danger-soft: rgba(248, 113, 113, 0.14);
     }
-    * { box-sizing: border-box; }
-    body {
+
+    * {
+      box-sizing: border-box;
       margin: 0;
-      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      transition: background 0.2s, color 0.2s;
+      padding: 0;
     }
-    header {
-      background: var(--header);
-      color: var(--header-fg);
-      padding: 14px 20px;
+
+    body {
+      font-family: var(--font-sans);
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Cabeçalho Institucional Sóbrio (sem gradientes artificiais ou badges neon) */
+    .topbar {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .topbar-inner {
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 14px 24px;
       display: flex;
-      align-items: center;
       justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: baseline;
       gap: 12px;
       flex-wrap: wrap;
     }
-    .brand { display: flex; align-items: center; gap: 12px; }
-    .brand img { width: 44px; height: 44px; border-radius: 10px; }
-    .brand h1 { margin: 0; font-size: 1.2rem; letter-spacing: 0.3px; }
-    .brand p { margin: 2px 0 0; font-size: 0.84rem; opacity: 0.85; }
-    .header-actions { display: flex; gap: 8px; align-items: center; }
-    .btn {
-      border: 1px solid var(--border);
-      background: var(--surface);
-      color: var(--text);
-      padding: 7px 14px;
-      border-radius: 999px;
-      cursor: pointer;
+
+    .brand-mark {
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
       font-weight: 600;
-      font-size: 0.85rem;
-      transition: transform 0.12s, background 0.15s;
-    }
-    .btn:hover { transform: translateY(-1px); }
-    .btn-primary { background: var(--primary); color: #fff; border-color: var(--primary); }
-    .container { max-width: 1400px; margin: 0 auto; padding: 14px 16px 28px; }
-    .kpis {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
-      gap: 10px;
-      margin-bottom: 14px;
-    }
-    .kpi {
-      background: var(--surface);
+      letter-spacing: 0.08em;
+      color: var(--accent);
+      background: var(--accent-soft);
+      padding: 3px 8px;
+      border-radius: 4px;
       border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 12px 14px;
-      border-left: 4px solid var(--primary);
     }
-    .kpi span { display: block; font-size: 0.74rem; color: var(--muted); font-weight: 700; text-transform: uppercase; }
-    .kpi strong { font-size: 1.08rem; margin-top: 4px; display: block; }
-    .tabs {
+
+    .brand h1 {
+      font-family: var(--font-serif);
+      font-size: 1.45rem;
+      font-weight: 600;
+      letter-spacing: -0.015em;
+      color: var(--ink);
+    }
+
+    .brand-city {
+      font-size: 0.875rem;
+      color: var(--ink-secondary);
+      padding-left: 12px;
+      border-left: 1px solid var(--border-strong);
+    }
+
+    .topbar-actions {
       display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
-      margin-bottom: 12px;
+      align-items: center;
+      gap: 12px;
     }
-    .tab-btn {
-      border: 1px solid var(--border);
-      background: var(--surface);
-      color: var(--muted);
-      padding: 8px 16px;
-      border-radius: 999px;
+
+    .status-line {
+      font-size: 0.8rem;
+      color: var(--ink-muted);
+      font-family: var(--font-mono);
+    }
+
+    .btn-ghost {
+      background: transparent;
+      color: var(--ink-secondary);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius);
+      padding: 6px 12px;
+      font-family: var(--font-sans);
+      font-size: 0.82rem;
+      font-weight: 500;
       cursor: pointer;
-      font-weight: 700;
-      font-size: 0.88rem;
-      transition: all 0.18s ease;
+      transition: background 0.15s, color 0.15s, border-color 0.15s;
     }
-    .tab-btn.active {
-      background: var(--primary);
-      color: #fff;
-      border-color: var(--primary);
-      box-shadow: 0 3px 10px rgba(29, 78, 216, 0.22);
+
+    .btn-ghost:hover {
+      background: var(--surface-hover);
+      color: var(--ink);
+      border-color: var(--ink-muted);
     }
-    .panel {
+
+    /* Container Principal */
+    .container {
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 20px 24px 36px;
+    }
+
+    /* Faixa Única de Indicadores (Ledger Strip — substitui os 5 cartões arco-íris) */
+    .metrics-strip {
+      display: grid;
+      grid-template-columns: repeat(6, minmax(0, 1fr));
       background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 14px;
+      border-radius: var(--radius);
+      margin-bottom: 20px;
+    }
+
+    .metric-cell {
+      padding: 16px 20px;
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .metric-cell:last-child {
+      border-right: none;
+    }
+
+    .metric-label {
+      font-size: 0.72rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--ink-muted);
+    }
+
+    .metric-value {
+      font-family: var(--font-sans);
+      font-variant-numeric: tabular-nums;
+      font-size: 1.45rem;
+      font-weight: 700;
+      color: var(--ink);
+      letter-spacing: -0.02em;
+    }
+
+    .metric-value.is-money {
+      color: var(--positive);
+    }
+
+    .metric-value.is-alert {
+      color: var(--warning);
+    }
+
+    .metric-note {
+      font-size: 0.76rem;
+      color: var(--ink-muted);
+    }
+
+    /* Navegação por Abas com Sublinhado Institucional */
+    .nav-strip {
+      display: flex;
+      gap: 4px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 16px;
+      overflow-x: auto;
+      scrollbar-width: thin;
+    }
+
+    .nav-tab {
+      background: transparent;
+      border: none;
+      border-bottom: 2px solid transparent;
+      padding: 10px 14px;
+      font-family: var(--font-sans);
+      font-size: 0.86rem;
+      font-weight: 500;
+      color: var(--ink-secondary);
+      cursor: pointer;
+      white-space: nowrap;
+      transition: color 0.15s, border-color 0.15s;
+    }
+
+    .nav-tab:hover {
+      color: var(--ink);
+    }
+
+    .nav-tab.active {
+      color: var(--accent);
+      font-weight: 600;
+      border-bottom-color: var(--accent);
+    }
+
+    /* Superfície da Tabela e Controles */
+    .ledger-panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
       overflow: hidden;
     }
+
     .toolbar {
-      padding: 12px 14px;
-      border-bottom: 1px solid var(--border);
       display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
-      align-items: center;
       justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding: 14px 18px;
+      border-bottom: 1px solid var(--border);
+      background: var(--surface-subtle);
+      flex-wrap: wrap;
     }
-    .filters { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; flex: 1; }
-    input, select {
-      padding: 7px 11px;
-      border-radius: 8px;
-      border: 1px solid var(--border);
-      background: var(--bg);
-      color: var(--text);
-      font-size: 0.88rem;
+
+    .toolbar-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex: 1;
+      min-width: 240px;
     }
-    input[type="search"] { min-width: 240px; flex: 1; max-width: 420px; }
-    .table-wrap { overflow-x: auto; max-height: 64vh; }
-    table { width: 100%; border-collapse: collapse; font-size: 0.87rem; }
-    th, td { padding: 10px 12px; text-align: left; border-bottom: 1px solid var(--border); white-space: nowrap; max-width: 360px; overflow: hidden; text-overflow: ellipsis; }
-    th {
+
+    .search-input {
+      width: 100%;
+      max-width: 420px;
+      padding: 8px 12px;
+      font-family: var(--font-sans);
+      font-size: 0.875rem;
+      color: var(--ink);
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius);
+      outline: none;
+      transition: border-color 0.15s;
+    }
+
+    .search-input:focus {
+      border-color: var(--accent);
+    }
+
+    .search-input::placeholder {
+      color: var(--ink-muted);
+    }
+
+    .toolbar-right {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .record-count {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      font-size: 0.8rem;
+      color: var(--ink-secondary);
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #FFFFFF;
+      border: 1px solid var(--accent);
+      border-radius: var(--radius);
+      padding: 7px 14px;
+      font-family: var(--font-sans);
+      font-size: 0.84rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-hover);
+    }
+
+    [data-theme="dark"] .btn-primary {
+      color: #0D1117;
+      font-weight: 600;
+    }
+
+    /* Tabela de Dados Tabulares */
+    .table-wrap {
+      overflow-x: auto;
+      max-height: 66vh;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.86rem;
+      font-variant-numeric: tabular-nums;
+    }
+
+    thead th {
       position: sticky;
       top: 0;
-      background: var(--header);
-      color: #fff;
+      z-index: 2;
+      background: var(--surface-subtle);
+      color: var(--ink-secondary);
+      font-size: 0.74rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      text-align: left;
+      padding: 11px 16px;
+      border-bottom: 1px solid var(--border-strong);
+      white-space: nowrap;
       cursor: pointer;
       user-select: none;
-      font-size: 0.82rem;
     }
-    tbody tr:nth-child(even) { background: var(--row-alt); }
-    tbody tr:hover { background: var(--primary-soft); cursor: pointer; }
-    .badge-alert {
+
+    thead th:hover {
+      color: var(--ink);
+    }
+
+    thead th.sort-asc::after {
+      content: " ↑";
+      color: var(--accent);
+    }
+
+    thead th.sort-desc::after {
+      content: " ↓";
+      color: var(--accent);
+    }
+
+    tbody tr {
+      border-bottom: 1px solid var(--border);
+      cursor: pointer;
+      transition: background 0.1s;
+    }
+
+    tbody tr:last-child {
+      border-bottom: none;
+    }
+
+    tbody tr:hover {
+      background: var(--surface-hover);
+    }
+
+    tbody td {
+      padding: 10px 16px;
+      color: var(--ink);
+      vertical-align: top;
+      max-width: 340px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    td.col-mono {
+      font-family: var(--font-mono);
+      font-size: 0.81rem;
+      color: var(--ink-secondary);
+    }
+
+    td.col-money {
+      font-family: var(--font-mono);
+      font-weight: 500;
+      text-align: right;
+      white-space: nowrap;
+    }
+
+    .tag {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 4px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      letter-spacing: 0.01em;
+    }
+
+    .tag-alta {
       background: var(--danger-soft);
       color: var(--danger);
-      padding: 2px 8px;
-      border-radius: 999px;
-      font-weight: 700;
-      font-size: 0.78rem;
     }
-    .pager {
-      padding: 10px 14px;
+
+    .tag-media {
+      background: var(--warning-soft);
+      color: var(--warning);
+    }
+
+    .tag-baixa {
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .state-msg {
+      padding: 48px 24px;
+      text-align: center;
+      color: var(--ink-muted);
+      font-size: 0.9rem;
+    }
+
+    /* Rodapé Discreto */
+    .footer {
+      margin-top: 18px;
       display: flex;
       justify-content: space-between;
       align-items: center;
-      font-size: 0.84rem;
-      color: var(--muted);
-      border-top: 1px solid var(--border);
+      font-size: 0.78rem;
+      color: var(--ink-muted);
+      flex-wrap: wrap;
+      gap: 8px;
     }
+
+    /* Modal de Detalhamento (Largura Editorial <= 72ch) */
     .modal-backdrop {
-      position: fixed; inset: 0; background: rgba(15, 23, 42, 0.65);
-      display: none; align-items: center; justify-content: center; padding: 16px; z-index: 50;
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 50;
     }
-    .modal-backdrop.open { display: flex; }
-    .modal {
-      background: var(--surface); color: var(--text); border-radius: 14px;
-      max-width: 780px; width: 100%; max-height: 85vh; display: flex; flex-direction: column;
-      border: 1px solid var(--border); overflow: hidden;
+
+    .modal-backdrop.open {
+      display: flex;
     }
-    .modal-head {
-      background: var(--header); color: #fff; padding: 14px 18px;
-      display: flex; justify-content: space-between; align-items: center;
+
+    .modal-dialog {
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius);
+      width: 100%;
+      max-width: 720px;
+      max-height: 86vh;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.22);
     }
-    .modal-body { padding: 16px 18px; overflow-y: auto; line-height: 1.5; font-size: 0.92rem; }
-    .kv { margin-bottom: 8px; }
-    .kv b { color: var(--primary); }
-    .modal-foot { padding: 12px 18px; border-top: 1px solid var(--border); display: flex; gap: 10px; justify-content: flex-end; }
+
+    .modal-header {
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .modal-header h2 {
+      font-family: var(--font-serif);
+      font-size: 1.2rem;
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    .modal-close {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--ink-secondary);
+      width: 30px;
+      height: 30px;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 1rem;
+      line-height: 1;
+    }
+
+    .modal-close:hover {
+      background: var(--surface-hover);
+      color: var(--ink);
+    }
+
+    .modal-body {
+      padding: 18px 20px;
+      overflow-y: auto;
+      display: grid;
+      gap: 12px;
+    }
+
+    .detail-row {
+      display: grid;
+      grid-template-columns: 165px 1fr;
+      gap: 12px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.875rem;
+    }
+
+    .detail-row:last-child {
+      border-bottom: none;
+      padding-bottom: 0;
+    }
+
+    .detail-key {
+      font-size: 0.76rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--ink-muted);
+      padding-top: 2px;
+    }
+
+    .detail-val {
+      color: var(--ink);
+      word-break: break-word;
+      max-width: 65ch;
+    }
+
+    .detail-val a {
+      color: var(--accent);
+      text-decoration: underline;
+      text-underline-offset: 2px;
+    }
+
+    @media (max-width: 1024px) {
+      .metrics-strip {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .metric-cell {
+        border-bottom: 1px solid var(--border);
+      }
+    }
+
+    @media (max-width: 640px) {
+      .topbar-inner, .container {
+        padding-left: 16px;
+        padding-right: 16px;
+      }
+      .metrics-strip {
+        grid-template-columns: 1fr;
+      }
+      .metric-cell {
+        border-right: none;
+      }
+      .detail-row {
+        grid-template-columns: 1fr;
+        gap: 4px;
+      }
+    }
   </style>
 </head>
 <body>
-  <header>
-    <div class="brand">
-      <img src="/icon.png" alt="S.D.P" />
-      <div>
-        <h1>S.D.P — SEGUINDO DINHEIRO PÚBLICO</h1>
-        <p>{{ city.city_name }}/{{ city.city_uf }} • {{ city.subtitulo_app }}</p>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <span class="brand-mark">S.D.P</span>
+        <h1>Seguindo Dinheiro Público</h1>
+        <span class="brand-city" id="city-label">Carregando município...</span>
       </div>
-    </div>
-    <div class="header-actions">
-      <button class="btn" onclick="openCityInfo()">🏙️ Outras Cidades</button>
-      <button class="btn" id="themeBtn" onclick="toggleTheme()">🌙 Modo Escuro</button>
+      <div class="topbar-actions">
+        <span class="status-line" id="sync-status">Base local SQLite</span>
+        <button class="btn-ghost" id="btn-theme" type="button" onclick="toggleTheme()">Modo escuro</button>
+      </div>
     </div>
   </header>
 
-  <div class="container">
-    <div class="kpis" id="kpis">
-      <div class="kpi"><span>Contratos Mapeados</span><strong id="kpi-contratos">...</strong></div>
-      <div class="kpi"><span>Empenhos / Despesas</span><strong id="kpi-despesas">...</strong></div>
-      <div class="kpi"><span>Emendas Parlamentares</span><strong id="kpi-emendas">...</strong></div>
-      <div class="kpi"><span>Servidores &amp; Diárias</span><strong id="kpi-pessoal">...</strong></div>
-      <div class="kpi"><span>Publicidade Rastreada</span><strong id="kpi-pub">...</strong></div>
-    </div>
+  <main class="container">
+    <section class="metrics-strip" aria-label="Resumo da base fiscalizada">
+      <div class="metric-cell">
+        <span class="metric-label">Contratos na base</span>
+        <span class="metric-value" id="kpi-contratos">—</span>
+        <span class="metric-note">Prefeitura e Câmara</span>
+      </div>
+      <div class="metric-cell">
+        <span class="metric-label">Valor contratado</span>
+        <span class="metric-value is-money" id="kpi-valor">—</span>
+        <span class="metric-note">Montante consolidado</span>
+      </div>
+      <div class="metric-cell">
+        <span class="metric-label">Sinais de atenção</span>
+        <span class="metric-value is-alert" id="kpi-alertas">—</span>
+        <span class="metric-note">Conferência automatizada</span>
+      </div>
+      <div class="metric-cell">
+        <span class="metric-label">Emendas mapeadas</span>
+        <span class="metric-value" id="kpi-emendas">—</span>
+        <span class="metric-note">Municipais, MG e União</span>
+      </div>
+      <div class="metric-cell">
+        <span class="metric-label">Servidores e diárias</span>
+        <span class="metric-value" id="kpi-pessoal">—</span>
+        <span class="metric-note">Folha e deslocamentos</span>
+      </div>
+      <div class="metric-cell">
+        <span class="metric-label">Impostômetro (ano)</span>
+        <span class="metric-value is-money" id="kpi-impostometro">—</span>
+        <span class="metric-note" id="kpi-impostometro-note"><a href="https://impostometro.com.br/" target="_blank" rel="noopener noreferrer" style="color:inherit;text-decoration:underline;text-underline-offset:2px;">impostometro.com.br</a></span>
+      </div>
+    </section>
 
-    <div class="tabs" id="tabs">
-      <button class="tab-btn active" data-tab="emendas">🏛️ Emendas &amp; Pix</button>
-      <button class="tab-btn" data-tab="contratos">📋 Contratos</button>
-      <button class="tab-btn" data-tab="despesas">💰 Despesas &amp; Empenhos</button>
-      <button class="tab-btn" data-tab="publicidade">🕵️‍♂️ Publicidade &amp; Mídia</button>
-      <button class="tab-btn" data-tab="servidores">👥 Servidores</button>
-      <button class="tab-btn" data-tab="diarias">✈️ Diárias</button>
-      <button class="tab-btn" data-tab="obras">🏗️ Obras</button>
-      <button class="tab-btn" data-tab="veiculos">🚗 Veículos</button>
-      <button class="tab-btn" data-tab="diarios">📰 Diários Oficiais</button>
-      <button class="tab-btn" data-tab="alertas">🚨 Sinais de Atenção</button>
-    </div>
+    <nav class="nav-strip" aria-label="Eixos de consulta">
+      <button class="nav-tab active" data-tab="contratos">Contratos</button>
+      <button class="nav-tab" data-tab="alertas">Sinais de atenção</button>
+      <button class="nav-tab" data-tab="despesas">Empenhos e pagamentos</button>
+      <button class="nav-tab" data-tab="emendas">Emendas e Pix</button>
+      <button class="nav-tab" data-tab="servidores">Servidores</button>
+      <button class="nav-tab" data-tab="diarias">Diárias</button>
+      <button class="nav-tab" data-tab="publicidade">Publicidade</button>
+      <button class="nav-tab" data-tab="obras">Obras</button>
+      <button class="nav-tab" data-tab="veiculos">Frota</button>
+      <button class="nav-tab" data-tab="diarios">Diário Oficial</button>
+    </nav>
 
-    <div class="panel">
+    <section class="ledger-panel">
       <div class="toolbar">
-        <div class="filters">
-          <input type="search" id="searchInput" placeholder="Buscar por nome, CNPJ, objeto, parlamentar..." />
-          <select id="extraFilter" style="display:none;"></select>
-          <button class="btn btn-primary" onclick="loadCurrentTab(1)">Buscar</button>
-          <button class="btn" onclick="clearSearch()">Limpar</button>
+        <div class="toolbar-left">
+          <input
+            type="search"
+            id="search-box"
+            class="search-input"
+            placeholder="Filtrar por nome, CPF/CNPJ, órgão, objeto ou valor..."
+            aria-label="Filtrar registros"
+          >
         </div>
-        <button class="btn" onclick="exportCurrentCSV()">⬇️ Exportar CSV</button>
+        <div class="toolbar-right">
+          <span class="record-count" id="record-count">0 registros</span>
+          <button class="btn-primary" type="button" onclick="exportCurrentCsv()">Exportar CSV</button>
+        </div>
       </div>
 
       <div class="table-wrap">
-        <table>
-          <thead id="thead"></thead>
-          <tbody id="tbody"></tbody>
+        <table id="data-table">
+          <thead id="table-head"></thead>
+          <tbody id="table-body">
+            <tr><td class="state-msg">Carregando registros...</td></tr>
+          </tbody>
         </table>
       </div>
-
-      <div class="pager">
-        <span id="pagerInfo">Carregando...</span>
-        <div style="display:flex; gap:6px;">
-          <button class="btn" onclick="changePage(-1)">◀ Anterior</button>
-          <button class="btn" onclick="changePage(1)">Próxima ▶</button>
-        </div>
+      <div class="metric-cell">
+        <span class="metric-label">Impostômetro (ano)</span>
+        <span class="metric-value is-money" id="kpi-impostometro">—</span>
+        <span class="metric-note" id="kpi-impostometro-note"><a href="https://impostometro.com.br/" target="_blank" rel="noopener noreferrer" style="color:inherit;text-decoration:underline;text-underline-offset:2px;">impostometro.com.br</a></span>
       </div>
-    </div>
-  </div>
+    </section>
 
-  <div class="modal-backdrop" id="modalBackdrop" onclick="if(event.target===this) closeModal()">
-    <div class="modal">
-      <div class="modal-head">
-        <strong id="modalTitle">Detalhes do Registro</strong>
-        <button class="btn" onclick="closeModal()">✕</button>
+    <footer class="footer">
+      <span>Clique em qualquer linha para abrir a ficha completa e o link oficial da fonte.</span>
+      <span id="footer-meta">S.D.P — Dados públicos municipais, estaduais e federais</span>
+    </footer>
+  </main>
+
+  <div class="modal-backdrop" id="detail-modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h2 id="modal-title">Ficha do registro</h2>
+        <button class="modal-close" type="button" onclick="closeModal()" aria-label="Fechar janela">×</button>
       </div>
-      <div class="modal-body" id="modalBody"></div>
-      <div class="modal-foot" id="modalFoot"></div>
+      <div class="modal-body" id="modal-body"></div>
     </div>
   </div>
 
   <script>
-    let currentTab = "emendas";
-    let currentPage = 1;
-    let totalItems = 0;
-    let perPage = 50;
-    let sortCol = "";
-    let sortDir = "desc";
-    let currentItems = [];
-    let yearsList = [];
-
-    const fmtBRL = (v) => {
-      if (v === null || v === undefined || v === "") return "—";
-      const n = Number(v);
-      if (isNaN(n)) return String(v);
-      return n.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
-    };
-
-    const TAB_META = {
-      emendas: {
-        endpoint: "/api/emendas",
-        defaultSort: "valor",
-        filterOptions: [
-          ["", "Todas as esferas"],
-          ["nivel:Municipal", "Municipal (Vereadores)"],
-          ["nivel:Estadual", "Estadual (Deputados)"],
-          ["nivel:Federal", "Federal / Pix (TransfereGov)"],
-          ["alerta:1", "🚨 Apenas com alerta (Shows/Festas)"]
-        ],
-        cols: [
-          ["ano", "Ano"], ["nivel", "Esfera"], ["parlamentar", "Parlamentar"], ["partido", "Partido"],
-          ["tipo_emenda", "Modalidade"], ["valor", "Valor Indicado", fmtBRL], ["recebido", "Recebido", fmtBRL],
-          ["sinal", "Sinal", (v) => v ? `<span class="badge-alert">${v}</span>` : "—"],
-          ["objeto", "Objeto"], ["fonte", "Fonte"]
-        ]
-      },
+    const TAB_CONFIG = {
       contratos: {
         endpoint: "/api/contratos",
-        defaultSort: "amount",
         cols: [
-          ["year", "Ano"], ["number", "Nº Contrato"], ["supplier", "Fornecedor"], ["cnpj", "CNPJ/CPF"],
-          ["modality", "Modalidade"], ["amount", "Valor", fmtBRL], ["date_text", "Data"], ["organ_name", "Órgão"], ["object_text", "Objeto"]
-        ]
-      },
-      despesas: {
-        endpoint: "/api/despesas",
-        defaultSort: "amount_pago",
-        filterOptions: [["", "Todos os órgãos"], ["orgao:Prefeitura", "Prefeitura"], ["orgao:Câmara", "Câmara Municipal"]],
-        cols: [
-          ["year", "Ano"], ["number", "Empenho"], ["creditor", "Credor / Favorecido"], ["quem_destinou", "Quem Destinou"],
-          ["date_text", "Emissão"], ["amount_empenhado", "Empenhado", fmtBRL], ["amount_liquidado", "Liquidado", fmtBRL], ["amount_pago", "Pago", fmtBRL]
-        ]
-      },
-      publicidade: {
-        endpoint: "/api/publicidade",
-        defaultSort: "valor_pago",
-        cols: [
-          ["data_emiss", "Data"], ["empenho", "Empenho"], ["nota_fiscal", "NF"], ["destinacao", "Destinação Final (Canal/Veículo)"],
-          ["tipo_midia", "Mídia"], ["valor_pago", "Valor Pago", fmtBRL], ["quem_destinou", "Quem Destinou"], ["credor", "Agência"]
-        ]
-      },
-      servidores: {
-        endpoint: "/api/servidores",
-        defaultSort: "nome",
-        filterOptions: [["", "Todos os órgãos"], ["orgao:Prefeitura", "Prefeitura"], ["orgao:Câmara", "Câmara Municipal"]],
-        cols: [
-          ["matricula", "Matrícula"], ["nome", "Nome"], ["cargo", "Cargo"], ["lotacao", "Lotação"],
-          ["tipocontrato", "Vínculo"], ["admissao", "Admissão"], ["orgao", "Órgão"]
-        ]
-      },
-      diarias: {
-        endpoint: "/api/diarias",
-        defaultSort: "valorpago",
-        cols: [
-          ["periodo", "Período"], ["beneficiario", "Beneficiário"], ["cargofuncao", "Cargo"], ["destino", "Destino"],
-          ["quantidade", "Qtd"], ["valorpago", "Valor Pago", fmtBRL], ["objetivo", "Objetivo"]
-        ]
-      },
-      obras: {
-        endpoint: "/api/obras",
-        defaultSort: "valor",
-        cols: [
-          ["numeroobra", "Nº Obra"], ["processo", "Processo"], ["contratado", "Contratado"], ["valor", "Valor", fmtBRL],
-          ["valormedicao", "Medido", fmtBRL], ["percentual", "% Exec."], ["situacao", "Situação"], ["objeto", "Objeto"]
-        ]
-      },
-      veiculos: {
-        endpoint: "/api/veiculos",
-        defaultSort: "codigo",
-        cols: [
-          ["codigo", "Código"], ["placa", "Placa"], ["descricao", "Tipo"], ["marca", "Marca"], ["modelo", "Modelo"], ["central", "Secretaria / Lotação"]
-        ]
-      },
-      diarios: {
-        endpoint: "/api/diarios",
-        defaultSort: "published",
-        cols: [
-          ["published", "Data"], ["term", "Termo"], ["title", "Título"], ["organ", "Órgão"], ["code", "Código"], ["source", "Fonte"]
+          { key: "number", label: "Número", type: "mono" },
+          { key: "organ", label: "Órgão" },
+          { key: "supplier", label: "Fornecedor" },
+          { key: "cnpj", label: "CNPJ/CPF", type: "mono" },
+          { key: "object_text", label: "Objeto" },
+          { key: "amount", label: "Valor", type: "money" },
+          { key: "date_text", label: "Data", type: "mono" }
         ]
       },
       alertas: {
         endpoint: "/api/alertas",
-        defaultSort: "level",
-        filterOptions: [["", "Todos os níveis"], ["nivel:Conferência prioritária", "Conferência prioritária"], ["nivel:Conferência", "Conferência"], ["nivel:Revisar", "Revisar"]],
         cols: [
-          ["level", "Nível"], ["alert_type", "Sinal Identificado"], ["entity", "Fornecedor / Tema"], ["rule", "Regra Aplicada"], ["reason", "Motivo"]
+          { key: "level", label: "Nível", type: "tag" },
+          { key: "alert_type", label: "Categoria" },
+          { key: "rule", label: "Sinal identificado" },
+          { key: "entity", label: "Alvo / Entidade" },
+          { key: "organ", label: "Órgão" },
+          { key: "reason", label: "Motivo" }
+        ]
+      },
+      despesas: {
+        endpoint: "/api/despesas",
+        cols: [
+          { key: "number", label: "Empenho", type: "mono" },
+          { key: "orgao", label: "Órgão" },
+          { key: "creditor", label: "Credor" },
+          { key: "descricao", label: "Descrição" },
+          { key: "amount_empenhado", label: "Empenhado", type: "money" },
+          { key: "amount_pago", label: "Pago", type: "money" },
+          { key: "date_text", label: "Data", type: "mono" }
+        ]
+      },
+      emendas: {
+        endpoint: "/api/emendas",
+        cols: [
+          { key: "nivel", label: "Esfera" },
+          { key: "parlamentar", label: "Autor / Parlamentar" },
+          { key: "identificacao", label: "Identificação", type: "mono" },
+          { key: "objeto", label: "Finalidade" },
+          { key: "valor", label: "Indicado", type: "money" },
+          { key: "pago", label: "Pago", type: "money" },
+          { key: "ano", label: "Ano", type: "mono" }
+        ]
+      },
+      servidores: {
+        endpoint: "/api/servidores",
+        cols: [
+          { key: "nome", label: "Servidor" },
+          { key: "cargo", label: "Cargo" },
+          { key: "lotacao", label: "Lotação" },
+          { key: "tipocontrato", label: "Vínculo" },
+          { key: "total_proventos", label: "Bruto", type: "money" },
+          { key: "liquido", label: "Líquido", type: "money" },
+          { key: "mes", label: "Mês", type: "mono" }
+        ]
+      },
+      diarias: {
+        endpoint: "/api/diarias",
+        cols: [
+          { key: "beneficiario", label: "Favorecido" },
+          { key: "cargofuncao", label: "Cargo" },
+          { key: "destino", label: "Destino" },
+          { key: "objetivo", label: "Motivo" },
+          { key: "totalvalorpago", label: "Valor", type: "money" },
+          { key: "dtinicial", label: "Data", type: "mono" }
+        ]
+      },
+      publicidade: {
+        endpoint: "/api/publicidade",
+        cols: [
+          { key: "empenho", label: "Empenho", type: "mono" },
+          { key: "credor", label: "Veículo / Favorecido" },
+          { key: "descricao_empenho", label: "Descrição" },
+          { key: "valor_empenhado", label: "Empenhado", type: "money" },
+          { key: "valor_pago", label: "Pago", type: "money" },
+          { key: "data_emiss", label: "Data", type: "mono" }
+        ]
+      },
+      obras: {
+        endpoint: "/api/obras",
+        cols: [
+          { key: "objeto", label: "Obra" },
+          { key: "situacao", label: "Situação" },
+          { key: "contratado", label: "Contratada" },
+          { key: "valor", label: "Previsto", type: "money" },
+          { key: "valormedicao", label: "Medido", type: "money" },
+          { key: "percentual", label: "Execução", type: "mono" }
+        ]
+      },
+      veiculos: {
+        endpoint: "/api/veiculos",
+        cols: [
+          { key: "placa", label: "Placa", type: "mono" },
+          { key: "marca", label: "Marca" },
+          { key: "modelo", label: "Modelo" },
+          { key: "orgao", label: "Órgão / Secretaria" },
+          { key: "descricao", label: "Descrição" }
+        ]
+      },
+      diarios: {
+        endpoint: "/api/diarios",
+        cols: [
+          { key: "edition", label: "Edição", type: "mono" },
+          { key: "published", label: "Data", type: "mono" },
+          { key: "title", label: "Ato / Título" },
+          { key: "organ", label: "Órgão" },
+          { key: "excerpt", label: "Resumo" }
         ]
       }
     };
 
+    let currentTab = "contratos";
+    let currentRows = [];
+    let filteredRows = [];
+    let sortState = { key: null, dir: "asc" };
+
+    function fmtBRL(v) {
+      const n = Number(v);
+      if (isNaN(n)) return v || "—";
+      return n.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+    }
+
+    function fmtNum(v) {
+      const n = Number(v);
+      if (isNaN(n)) return v || "0";
+      return n.toLocaleString("pt-BR");
+    }
+
     function toggleTheme() {
-      document.body.classList.toggle("dark");
-      document.getElementById("themeBtn").textContent = document.body.classList.contains("dark") ? "☀️ Modo Claro" : "🌙 Modo Escuro";
+      const html = document.documentElement;
+      const next = html.getAttribute("data-theme") === "dark" ? "light" : "dark";
+      html.setAttribute("data-theme", next);
+      localStorage.setItem("sdp_theme", next);
+      document.getElementById("btn-theme").textContent = next === "dark" ? "Modo claro" : "Modo escuro";
     }
 
-    async function loadResumo() {
-      const res = await fetch("/api/resumo");
-      const data = await res.json();
-      yearsList = data.years || [];
-      document.getElementById("kpi-contratos").textContent = `${data.counts.contracts || 0} (${fmtBRL(data.totals.contratos)})`;
-      document.getElementById("kpi-despesas").textContent = `${data.counts.public_expenses || 0} (${fmtBRL(data.totals.despesas_pagas)})`;
-      document.getElementById("kpi-emendas").textContent = `${data.counts.emendas || 0} (${fmtBRL(data.totals.emendas)})`;
-      document.getElementById("kpi-pessoal").textContent = `${data.counts.servants || 0} serv. • ${data.counts.diarias || 0} diárias`;
-      document.getElementById("kpi-pub").textContent = `${data.counts.advertising_expenses || 0} (${fmtBRL(data.totals.publicidade)})`;
-    }
+    (function initTheme() {
+      const saved = localStorage.getItem("sdp_theme");
+      if (saved === "dark") {
+        document.documentElement.setAttribute("data-theme", "dark");
+        const btn = document.getElementById("btn-theme");
+        if (btn) btn.textContent = "Modo claro";
+      }
+    })();
 
-    function setupExtraFilter(tab) {
-      const sel = document.getElementById("extraFilter");
-      const meta = TAB_META[tab];
-      if (meta.filterOptions) {
-        sel.style.display = "inline-block";
-        sel.innerHTML = meta.filterOptions.map(([v, l]) => `<option value="${v}">${l}</option>`).join("");
-      } else if (tab === "contratos" && yearsList.length) {
-        sel.style.display = "inline-block";
-        sel.innerHTML = `<option value="">Todos os anos</option>` + yearsList.map(y => `<option value="ano:${y}">${y}</option>`).join("");
-      } else {
-        sel.style.display = "none";
-        sel.innerHTML = "";
+    async function loadSummary() {
+      try {
+        const res = await fetch("/api/resumo");
+        const data = await res.json();
+        const city = data.city || {};
+        const counts = data.counts || {};
+        const totals = data.totals || {};
+        document.getElementById("city-label").textContent =
+          `${city.city_name || "Município"}${city.city_uf ? "/" + city.city_uf : ""}`;
+        document.getElementById("kpi-contratos").textContent = fmtNum(counts.contracts || 0);
+        document.getElementById("kpi-valor").textContent = fmtBRL(totals.contratos || 0);
+        document.getElementById("kpi-alertas").textContent = fmtNum(counts.alerts || 0);
+        document.getElementById("kpi-emendas").textContent = fmtNum(counts.emendas || 0);
+        document.getElementById("kpi-pessoal").textContent =
+          `${fmtNum(counts.servants || 0)} / ${fmtNum(counts.diarias || 0)}`;
+      } catch (e) {
+        document.getElementById("city-label").textContent = "Erro ao carregar resumo";
       }
     }
 
-    async function loadCurrentTab(page = 1) {
-      currentPage = page;
-      const meta = TAB_META[currentTab];
-      if (!sortCol) sortCol = meta.defaultSort;
-
-      const params = new URLSearchParams({
-        q: document.getElementById("searchInput").value.trim(),
-        sort: sortCol,
-        dir: sortDir,
-        page: currentPage,
-        per_page: perPage
+    async function loadTab(tabKey) {
+      currentTab = tabKey;
+      sortState = { key: null, dir: "asc" };
+      document.querySelectorAll(".nav-tab").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.tab === tabKey);
       });
 
-      const extraVal = document.getElementById("extraFilter").value;
-      if (extraVal && extraVal.includes(":")) {
-        const [k, v] = extraVal.split(":", 2);
-        params.set(k, v);
+      const body = document.getElementById("table-body");
+      body.innerHTML = '<tr><td class="state-msg" colspan="10">Carregando registros...</td></tr>';
+
+      try {
+        const cfg = TAB_CONFIG[tabKey];
+        const res = await fetch(cfg.endpoint);
+        const data = await res.json();
+        currentRows = Array.isArray(data) ? data : (data.items || data.dados || []);
+        applyFilter();
+      } catch (e) {
+        body.innerHTML = '<tr><td class="state-msg" colspan="10">Não foi possível carregar os dados desta seção.</td></tr>';
       }
-
-      const res = await fetch(`${meta.endpoint}?${params.toString()}`);
-      const data = await res.json();
-      currentItems = data.items || [];
-      totalItems = data.total || 0;
-
-      renderTable(meta);
     }
 
-    function renderTable(meta) {
-      const thead = document.getElementById("thead");
-      const tbody = document.getElementById("tbody");
-
-      thead.innerHTML = "<tr>" + meta.cols.map(([k, label]) => {
-        const arrow = sortCol === k ? (sortDir === "asc" ? " ▲" : " ▼") : "";
-        return `<th onclick="onSort('${k}')">${label}${arrow}</th>`;
-      }).join("") + "</tr>";
-
-      if (!currentItems.length) {
-        tbody.innerHTML = `<tr><td colspan="${meta.cols.length}" style="text-align:center;padding:24px;color:var(--muted);">Nenhum registro encontrado.</td></tr>`;
+    function applyFilter() {
+      const q = (document.getElementById("search-box").value || "").trim().toLowerCase();
+      if (!q) {
+        filteredRows = currentRows.slice();
       } else {
-        tbody.innerHTML = currentItems.map((item, idx) => {
-          const tds = meta.cols.map(([k, _, fmt]) => {
-            const raw = item[k];
-            const val = fmt ? fmt(raw, item) : (raw ?? "—");
-            return `<td title="${String(raw ?? "").replace(/"/g, "&quot;")}">${val}</td>`;
-          }).join("");
-          return `<tr onclick="openDetail(${idx})">${tds}</tr>`;
-        }).join("");
+        filteredRows = currentRows.filter(row =>
+          Object.values(row).some(val => String(val ?? "").toLowerCase().includes(q))
+        );
+      }
+      renderTable();
+    }
+
+    function sortBy(key) {
+      if (sortState.key === key) {
+        sortState.dir = sortState.dir === "asc" ? "desc" : "asc";
+      } else {
+        sortState.key = key;
+        sortState.dir = "asc";
+      }
+      const mult = sortState.dir === "asc" ? 1 : -1;
+      filteredRows.sort((a, b) => {
+        const va = a[key] ?? "";
+        const vb = b[key] ?? "";
+        const na = Number(va);
+        const nb = Number(vb);
+        if (!isNaN(na) && !isNaN(nb) && va !== "" && vb !== "") {
+          return (na - nb) * mult;
+        }
+        return String(va).localeCompare(String(vb), "pt-BR", { sensitivity: "base" }) * mult;
+      });
+      renderTable();
+    }
+
+    function renderTable() {
+      const cfg = TAB_CONFIG[currentTab];
+      const head = document.getElementById("table-head");
+      const body = document.getElementById("table-body");
+      const countEl = document.getElementById("record-count");
+
+      countEl.textContent = `${fmtNum(filteredRows.length)} ${filteredRows.length === 1 ? "registro" : "registros"}`;
+
+      head.innerHTML = `<tr>${cfg.cols.map(col => {
+        const cls = sortState.key === col.key ? (sortState.dir === "asc" ? "sort-asc" : "sort-desc") : "";
+        return `<th class="${cls}" onclick="sortBy('${col.key}')">${col.label}</th>`;
+      }).join("")}</tr>`;
+
+      if (!filteredRows.length) {
+        body.innerHTML = `<tr><td class="state-msg" colspan="${cfg.cols.length}">Nenhum registro encontrado para os critérios atuais.</td></tr>`;
+        return;
       }
 
-      const start = totalItems ? (currentPage - 1) * perPage + 1 : 0;
-      const end = Math.min(currentPage * perPage, totalItems);
-      document.getElementById("pagerInfo").textContent = `Exibindo ${start}–${end} de ${totalItems} registros (clique em qualquer linha para ver o dossiê)`;
+      const slice = filteredRows.slice(0, 500);
+      body.innerHTML = slice.map((row, idx) => {
+        const cells = cfg.cols.map(col => {
+          const raw = row[col.key];
+          if (col.type === "money") {
+            return `<td class="col-money">${fmtBRL(raw)}</td>`;
+          }
+          if (col.type === "mono") {
+            return `<td class="col-mono">${escapeHtml(raw ?? "—")}</td>`;
+          }
+          if (col.type === "tag") {
+            const s = String(raw || "").toLowerCase();
+            const cls = s.includes("alt") || s.includes("crit") ? "tag-alta" : (s.includes("med") ? "tag-media" : "tag-baixa");
+            return `<td><span class="tag ${cls}">${escapeHtml(raw || "Normal")}</span></td>`;
+          }
+          return `<td title="${escapeHtml(raw ?? "")}">${escapeHtml(raw ?? "—")}</td>`;
+        }).join("");
+        return `<tr onclick="openDetail(${idx})">${cells}</tr>`;
+      }).join("");
     }
 
-    function onSort(col) {
-      if (sortCol === col) sortDir = sortDir === "asc" ? "desc" : "asc";
-      else { sortCol = col; sortDir = "desc"; }
-      loadCurrentTab(1);
-    }
-
-    function changePage(delta) {
-      const maxPage = Math.max(1, Math.ceil(totalItems / perPage));
-      const next = currentPage + delta;
-      if (next >= 1 && next <= maxPage) loadCurrentTab(next);
-    }
-
-    function clearSearch() {
-      document.getElementById("searchInput").value = "";
-      if (document.getElementById("extraFilter").options.length) document.getElementById("extraFilter").selectedIndex = 0;
-      loadCurrentTab(1);
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
     }
 
     function openDetail(idx) {
-      const item = currentItems[idx];
-      if (!item) return;
-      document.getElementById("modalTitle").textContent = "Dossiê Completo do Registro";
-      const html = Object.entries(item)
-        .filter(([k, v]) => v !== null && v !== "" && k !== "id" && k !== "record_key")
-        .map(([k, v]) => `<div class="kv"><b>${k}:</b> ${String(v).replace(/</g, "&lt;")}</div>`)
-        .join("");
-      document.getElementById("modalBody").innerHTML = html;
-      const url = item.url || item.url2 || "";
-      document.getElementById("modalFoot").innerHTML =
-        (url && url.startsWith("http") ? `<a class="btn btn-primary" style="text-decoration:none;" href="${url}" target="_blank" rel="noopener">🌐 Abrir Fonte Oficial</a>` : "") +
-        `<button class="btn" onclick="closeModal()">Fechar</button>`;
-      document.getElementById("modalBackdrop").classList.add("open");
-    }
+      const row = filteredRows[idx];
+      if (!row) return;
+      const modal = document.getElementById("detail-modal");
+      const body = document.getElementById("modal-body");
+      document.getElementById("modal-title").textContent =
+        row.title || row.rule || row.supplier || row.nome || row.credor || row.parlamentar || row.beneficiario || "Ficha do registro";
 
-    function openCityInfo() {
-      document.getElementById("modalTitle").textContent = "Usar o S.D.P em Outras Cidades do Brasil";
-      document.getElementById("modalBody").innerHTML = `
-        <p>O <b>S.D.P — Seguindo Dinheiro Público</b> é um projeto de código aberto preparado para qualquer município brasileiro.</p>
-        <p><b>Como adaptar para outra cidade:</b></p>
-        <ol>
-          <li>Baixe o projeto no GitHub e copie <code>config_cidade.exemplo.json</code> para <code>config_cidade.json</code>.</li>
-          <li>Preencha o <b>Nome da Cidade, UF, Código IBGE e CNPJ</b> da Prefeitura/Câmara.</li>
-          <li>Se o município usar portal Contass, informe as URLs da Prefeitura e da Câmara; caso contrário, deixe em branco para consultar automaticamente as bases nacionais (<b>PNCP</b>, <b>TransfereGov / Emendas Pix</b> e <b>Querido Diário</b>).</li>
-          <li>Execute a coleta e inicie o site com <code>py web_app.py</code> ou gere o executável Windows.</li>
-        </ol>
-      `;
-      document.getElementById("modalFoot").innerHTML = `<button class="btn btn-primary" onclick="closeModal()">Entendi</button>`;
-      document.getElementById("modalBackdrop").classList.add("open");
+      body.innerHTML = Object.entries(row).map(([k, v]) => {
+        const valStr = String(v ?? "—");
+        const isUrl = /^https?:\/\//i.test(valStr);
+        const rendered = isUrl
+          ? `<a href="${escapeHtml(valStr)}" target="_blank" rel="noopener noreferrer">${escapeHtml(valStr)}</a>`
+          : escapeHtml(valStr);
+        return `<div class="detail-row"><div class="detail-key">${escapeHtml(k)}</div><div class="detail-val">${rendered}</div></div>`;
+      }).join("");
+
+      modal.classList.add("open");
     }
 
     function closeModal() {
-      document.getElementById("modalBackdrop").classList.remove("open");
+      document.getElementById("detail-modal").classList.remove("open");
     }
 
-    function exportCurrentCSV() {
-      if (!currentItems.length) return;
-      const keys = Object.keys(currentItems[0]);
-      const lines = [keys.join(";")].concat(
-        currentItems.map(r => keys.map(k => `"${String(r[k] ?? "").replace(/"/g, '""')}"`).join(";"))
+    function exportCurrentCsv() {
+      if (!filteredRows.length) return;
+      const cols = Object.keys(filteredRows[0]);
+      const lines = [cols.join(";")].concat(
+        filteredRows.map(r => cols.map(c => `"${String(r[c] ?? "").replace(/"/g, '""')}"`).join(";"))
       );
       const blob = new Blob(["\uFEFF" + lines.join("\n")], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
-      a.href = URL.createObjectURL(blob);
-      a.download = `sdp_${currentTab}_pagina_${currentPage}.csv`;
+      a.href = url;
+      a.download = `sdp_${currentTab}.csv`;
       a.click();
+      URL.revokeObjectURL(url);
     }
 
-    document.querySelectorAll(".tab-btn").forEach(btn => {
-      btn.addEventListener("click", () => {
-        document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
-        btn.classList.add("active");
-        currentTab = btn.dataset.tab;
-        sortCol = TAB_META[currentTab].defaultSort;
-        sortDir = "desc";
-        setupExtraFilter(currentTab);
-        loadCurrentTab(1);
-      });
+    document.querySelectorAll(".nav-tab").forEach(btn => {
+      btn.addEventListener("click", () => loadTab(btn.dataset.tab));
+    });
+    document.getElementById("search-box").addEventListener("input", applyFilter);
+    document.getElementById("detail-modal").addEventListener("click", e => {
+      if (e.target.id === "detail-modal") closeModal();
+    });
+    document.addEventListener("keydown", e => {
+      if (e.key === "Escape") closeModal();
     });
 
-    document.getElementById("searchInput").addEventListener("keydown", (e) => {
-      if (e.key === "Enter") loadCurrentTab(1);
-    });
-    document.getElementById("extraFilter").addEventListener("change", () => loadCurrentTab(1));
+    let impostometroTimer = null;
+    async function loadImpostometro() {
+      try {
+        const res = await fetch("/api/impostometro");
+        const data = await res.json();
+        const el = document.getElementById("kpi-impostometro");
+        const note = document.getElementById("kpi-impostometro-note");
+        if (data.ok && data.municipio_valor != null) {
+          let baseVal = Number(data.municipio_valor);
+          const inc = Number(data.municipio_incremento_seg || 0);
+          el.textContent = fmtBRL(baseVal);
+          note.innerHTML = `<a href="https://impostometro.com.br/" target="_blank" rel="noopener noreferrer" style="color:inherit;text-decoration:underline;text-underline-offset:2px;">${escapeHtml(data.cidade || "")}/${escapeHtml(data.uf || "")} • +${fmtBRL(inc)}/s</a>`;
+          if (impostometroTimer) clearInterval(impostometroTimer);
+          if (inc > 0) {
+            impostometroTimer = setInterval(() => {
+              baseVal += inc;
+              el.textContent = fmtBRL(baseVal);
+            }, 1000);
+          }
+        } else {
+          el.textContent = "Indisponível";
+        }
+      } catch (e) {
+        document.getElementById("kpi-impostometro").textContent = "Indisponível";
+      }
+    }
 
-    (async () => {
-      await loadResumo();
-      setupExtraFilter(currentTab);
-      await loadCurrentTab(1);
-    })();
+    loadSummary();
+    loadImpostometro();
+    loadTab("contratos");
   </script>
 </body>
 </html>
