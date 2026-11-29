@@ -4039,17 +4039,33 @@ def generate_explainable_alerts(contracts, gazettes):
         ]
         chosen_url = pira_urls[0] if pira_urls else (moises_records[0].get("url", "") if "1F056305" not in moises_records[0].get("url", "") else "https://www.diariomunicipal.com.br/amm-mg/")
 
+        cross_reason = (
+            f"A Fundação gerencia o hospital de Pirapora com {len(moises_records)} convênios/aditivos identificados no município. "
+            "Conferir a prestação de contas dos repasses do SUS, emendas parlamentares impositivas e metas de atendimento pactuadas."
+        )
+        cross_evidence = "\n".join(evidence_lines)
+        try:
+            import auditoria_valores
+            cross = auditoria_valores.build_entity_cross_audit_evidence(
+                entity_terms=["moises", "moisés", "fundacao dr. moises"],
+                cnpj=FUNDACAO_MOISES_CNPJ,
+                contracts_matched=moises_records,
+                gazettes=gazettes,
+                db_path=DATABASE_PATH,
+            )
+            cross_reason = f"{cross_reason}\n\n{cross['summary']}"
+            cross_evidence = cross["evidence"]
+        except Exception as exc:
+            logger.warning(f"Falha ao cruzar dados da Fundação: {exc}")
+
         alerts.append({
             "level": "Conferência prioritária",
             "alert_type": "Convênios de Saúde — Fundação Dr. Moisés Magalhães",
             "entity": FUNDACAO_MOISES_NAME,
             "rule": "Instituição hospitalar com múltiplos convênios, aditivos e repasses municipais do SUS em Pirapora.",
-            "reason": (
-                f"A Fundação gerencia o hospital de Pirapora com {len(moises_records)} convênios/aditivos identificados no município. "
-                "Conferir a prestação de contas dos repasses do SUS, emendas parlamentares impositivas e metas de atendimento pactuadas."
-            ),
-            "evidence": "\n".join(evidence_lines),
-            "limitations": "Fundação filantrópica hospitalar de Pirapora/MG que presta serviços ao SUS. Os repasses são regulares; orienta-se fiscalizar a prestação de contas.",
+            "reason": cross_reason,
+            "evidence": cross_evidence,
+            "limitations": "Fundação filantrópica hospitalar de Pirapora/MG que presta serviços ao SUS. Os repasses são regulares; orienta-se fiscalizar a prestação de contas nos links oficiais listados.",
             "url": chosen_url,
         })
 

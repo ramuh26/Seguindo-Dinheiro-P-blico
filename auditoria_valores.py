@@ -330,3 +330,146 @@ def fetch_impostometro_data(city_name, uf="MG", cache_ttl=300):
 
     _IMPOSTOMETRO_CACHE[cache_key] = dict(result)
     return result
+
+
+def build_entity_cross_audit_evidence(
+    entity_terms,
+    cnpj,
+    contracts_matched,
+    gazettes=None,
+    db_path=None,
+):
+    """
+    Cruza automaticamente contratos/convênios, empenhos pagos (public_expenses),
+    emendas e publicações no Diário Oficial (gazettes) para gerar conferência
+    financeira rastreável com indicação exata da fonte e link de confirmação.
+    """
+    import os
+    import sqlite3
+
+    terms_norm = [_norm(t) for t in (entity_terms or []) if t]
+    cnpj_clean = "".join(ch for ch in str(cnpj or "") if ch.isdigit())
+
+    def _matches(text):
+        nt = _norm(text)
+        return any(t in nt for t in terms_norm)
+
+    expenses = []
+    emendas = []
+    convenios = []
+
+    if db_path and os.path.exists(db_path):
+        try:
+            conn = sqlite3.connect(db_path)
+            conn.row_factory = sqlite3.Row
+            like_clauses = " OR ".join(["LOWER(COALESCE(creditor, '')) LIKE ?" for _ in terms_norm])
+            params = [f"%{t}%" for t in terms_norm]
+            if cnpj_clean:
+                like_clauses += " OR REPLACE(REPLACE(REPLACE(COALESCE(cnpj_cpf, ''), '.', ''), '/', ''), '-', '') = ?"
+                params.append(cnpj_clean)
+            if like_clauses:
+                expenses = [
+                    dict(r) for r in conn.execute(
+                        f"SELECT number, year, creditor, amount_empenhado, amount_liquidado, amount_pago, source, url "
+                        f"FROM public_expenses WHERE {like_clauses} ORDER BY COALESCE(amount_pago, 0) DESC",
+                        params,
+                    ).fetchall()
+                ]
+
+            if terms_norm:
+                em_clauses = " OR ".join(["LOWER(COALESCE(executor, '') || ' ' || COALESCE(objeto, '')) LIKE ?" for _ in terms_norm])
+                emendas = [
+                    dict(r) for r in conn.execute(
+                        f"SELECT ano, nivel, parlamentar, identificacao, valor, pago, fonte, url "
+                        f"FROM emendas WHERE {em_clauses} ORDER BY COALESCE(valor, 0) DESC",
+                        [f"%{t}%" for t in terms_norm],
+                    ).fetchall()
+                ]
+                conv_clauses = " OR ".join(["LOWER(COALESCE(objeto, '') || ' ' || COALESCE(concedente, '')) LIKE ?" for _ in terms_norm])
+                convenios = [
+                    dict(r) for r in conn.execute(
+                        f"SELECT * FROM convenios WHERE {conv_clauses}",
+                        [f"%{t}%" for t in terms_norm],
+                    ).fetchall()
+                ]
+            conn.close()
+        except Exception:
+            pass
+
+    gaz_matched = []
+    for g in (gazettes or []):
+        blob = f"{g.get('title', '')} {g.get('excerpt', '')}"
+        if _matches(blob):
+            gaz_matched.append(g)
+
+    total_emp = sum(float(e.get("amount_empenhado") or 0) for e in expenses)
+    total_liq = sum(float(e.get("amount_liquidado") or 0) for e in expenses)
+    total_pag = sum(float(e.get("amount_pago") or 0) for e in expenses)
+    prestacoes = [
+        g for g in gaz_matched
+        if any(k in _norm(f"{g.get('title', '')} {g.get('excerpt', '')}") for k in ("prestacao de contas", "plano operativo", "relatorio de gestao"))
+    ]
+
+    summary_parts = [
+        f"Conferência automática na base local: {len(contracts_matched)} convênios/atos em contratos",
+        f"{len(expenses)} empenhos encontrados (Empenhado: {_fmt_brl(total_emp)} | Liquidado: {_fmt_brl(total_liq)} | Pago: {_fmt_brl(total_pag)})",
+        f"{len(emendas)} emendas vinculadas e {len(convenios)} convênio(s) cadastrados",
+        f"{len(gaz_matched)} publicações no Diário Oficial ({len(prestacoes)} mencionam prestação de contas/plano operativo).",
+    ]
+
+    lines = [
+        "=== CONFERÊNCIA CRUZADA AUTOMÁTICA (FONTES E LINKS PARA CONFIRMAÇÃO) ===",
+        f"• Convênios/Contratos mapeados: {len(contracts_matched)}",
+        f"• Empenhos na Transparência (Contass): {len(expenses)} | Empenhado: {_fmt_brl(total_emp)} | Liquidado: {_fmt_brl(total_liq)} | Pago: {_fmt_brl(total_pag)}",
+        f"• Emendas parlamentares identificadas: {len(emendas)} | Convênios diretos: {len(convenios)}",
+        f"• Publicações no Diário Oficial (AMM-MG): {len(gaz_matched)} ({len(prestacoes)} com termo 'prestação de contas'/'plano operativo')",
+        "",
+        "--- Exemplos de Convênios/Atos (Fonte: Diário Oficial / Transparência) ---",
+    ]
+    for c in contracts_matched[:8]:
+        lines.append(
+            f"  - {c.get('number', 'S/N')} ({c.get('year', '')}) | Fonte: {c.get('source', 'Portal')} | Link: {c.get('url', '')}"
+        )
+
+    if expenses:
+        lines.append("")
+        lines.append("--- Maiores Empenhos Pagos (Fonte: Portal da Transparência Contass) ---")
+        for e in expenses[:6]:
+            lines.append(
+                f"  - Empenho {e.get('number', 'S/N')} ({e.get('year', '')}) | Pago: {_fmt_brl(e.get('amount_pago'))} | Link: {e.get('url', '')}"
+            )
+
+    if emendas:
+        lines.append("")
+        lines.append("--- Emendas Vinculadas ---")
+        for em in emendas[:5]:
+            lines.append(
+                f"  - {em.get('nivel', '')} {em.get('identificacao', '')} ({em.get('parlamentar', '')}) | Valor: {_fmt_brl(em.get('valor'))} | Fonte: {em.get('fonte', '')} | Link: {em.get('url', '')}"
+            )
+
+    if prestacoes:
+        lines.append("")
+        lines.append("--- Publicações com Prestação de Contas / Plano Operativo (AMM-MG) ---")
+        for g in prestacoes[:5]:
+            lines.append(
+                f"  - Edição {g.get('edition', 'S/N')} ({g.get('published', '')}) | {g.get('title', '')[:80]} | Link: {g.get('url', '')}"
+            )
+
+    return {
+        "summary": " | ".join(summary_parts),
+        "evidence": "\n".join(lines),
+        "counts": {
+            "contracts": len(contracts_matched),
+            "expenses": len(expenses),
+            "emendas": len(emendas),
+            "convenios": len(convenios),
+            "gazettes": len(gaz_matched),
+            "prestacoes": len(prestacoes),
+        },
+        "totals": {
+            "empenhado": total_emp,
+            "liquidado": total_liq,
+            "pago": total_pag,
+        },
+    }
+

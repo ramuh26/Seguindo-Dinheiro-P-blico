@@ -46,6 +46,35 @@ class TestAuditoriaValoresEImpostometro(unittest.TestCase):
         self.assertIn("cidade", data)
         self.assertIn("ok", data)
 
+    def test_conferencia_cruzada_fundacao_fontes_links(self):
+        contracts = [
+            {
+                "number": "CONVÊNIO 020/2025",
+                "year": "2025",
+                "source": "Diário Oficial AMM-MG",
+                "url": "https://www.diariomunicipal.com.br/amm-mg/materia/B79A008E",
+            }
+        ]
+        gazettes = [
+            {
+                "edition": "4174",
+                "published": "18/12/2025",
+                "title": "Prestação de Contas Fundação Dr. Moisés Magalhães",
+                "excerpt": "Plano operativo e metas SUS da Fundação Dr. Moisés.",
+                "url": "https://www.diariomunicipal.com.br/amm-mg/materia/B79A008E",
+            }
+        ]
+        res = auditoria_valores.build_entity_cross_audit_evidence(
+            entity_terms=["moises", "moisés"],
+            cnpj="20566037000100",
+            contracts_matched=contracts,
+            gazettes=gazettes,
+            db_path=None,
+        )
+        self.assertIn("CONFERÊNCIA CRUZADA AUTOMÁTICA", res["evidence"])
+        self.assertIn("https://www.diariomunicipal.com.br/amm-mg/materia/B79A008E", res["evidence"])
+        self.assertEqual(res["counts"]["prestacoes"], 1)
+
 
 if __name__ == "__main__":
     unittest.main()
