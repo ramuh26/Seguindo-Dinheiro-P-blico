@@ -332,6 +332,14 @@ def api_destino_impostos():
     return jsonify(auditoria_valores.summarize_tax_destination(DB_PATH))
 
 
+@app.route("/api/destino-impostos/detalhes")
+def api_destino_impostos_detalhes():
+    import auditoria_valores
+    area = (request.args.get("area") or "").strip()
+    items = auditoria_valores.list_expenses_by_area(DB_PATH, area, limit=200)
+    return jsonify({"area": area, "items": items, "total": len(items)})
+
+
 if __name__ == "__main__":
     port = int(os.environ.get("PORT", 5000))
     print(f"S.D.P Portal Web rodando em: http://127.0.0.1:{port}")

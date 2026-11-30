@@ -8,49 +8,61 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,600&display=swap" rel="stylesheet">
   <style>
-    /* Sistema Editorial Cívico (inspirado em Hallmark Editorial + Impeccable) */
+    /* Sistema Editorial Cívico v5.0 — Casino Verde & Latão (Pantone 2411 U + 7527 U + Latão Escovado) */
     :root {
-      --bg: #F5F6F8;
-      --surface: #FFFFFF;
-      --surface-subtle: #F9FAFB;
-      --surface-hover: #F1F4F8;
-      --ink: #111827;
-      --ink-secondary: #4B5563;
-      --ink-muted: #6B7280;
-      --border: #E2E6EC;
-      --border-strong: #CBD2DC;
-      --accent: #0F3D6E;
-      --accent-hover: #0B2D52;
-      --accent-soft: #EEF4FA;
-      --positive: #0F766E;
-      --warning: #B45309;
-      --warning-soft: #FEF3C7;
-      --danger: #991B1B;
-      --danger-soft: #FEE2E2;
+      --bg: #F3EFE6;
+      --surface: #FBF9F4;
+      --surface-subtle: #EFEAE0;
+      --surface-hover: #E7E1D3;
+      --ink: #16221D;
+      --ink-secondary: #485850;
+      --ink-muted: #67766E;
+      --border: #DDD6C7;
+      --border-strong: #C8BFAE;
+      --header-bg: #152E24;
+      --header-ink: #F7F3EA;
+      --header-sub: #B5C7BE;
+      --accent: #1C4A39;
+      --accent-hover: #133529;
+      --accent-soft: #E8F0EC;
+      --brass: #B8862D;
+      --brass-soft: #F7EED8;
+      --positive: #1C5E49;
+      --warning: #B3771E;
+      --warning-soft: #FBF1DB;
+      --danger: #B33A22;
+      --danger-soft: #FBE6E1;
       --font-sans: "IBM Plex Sans", "Segoe UI", -apple-system, BlinkMacSystemFont, sans-serif;
       --font-serif: "Newsreader", Georgia, Cambria, serif;
       --font-mono: "IBM Plex Mono", "Cascadia Mono", Consolas, monospace;
-      --radius: 6px;
+      --radius: 8px;
+      --shadow-soft: 0 14px 30px -20px rgba(15, 35, 27, 0.28);
     }
 
     [data-theme="dark"] {
-      --bg: #0D1117;
-      --surface: #151B23;
-      --surface-subtle: #1A212B;
-      --surface-hover: #1F2835;
-      --ink: #E6EDF3;
-      --ink-secondary: #9CA8B8;
-      --ink-muted: #7D8898;
-      --border: #26303D;
-      --border-strong: #374454;
-      --accent: #58A6FF;
-      --accent-hover: #79B8FF;
-      --accent-soft: rgba(88, 166, 255, 0.12);
-      --positive: #3FB998;
-      --warning: #E3A038;
-      --warning-soft: rgba(227, 160, 56, 0.14);
-      --danger: #F87171;
-      --danger-soft: rgba(248, 113, 113, 0.14);
+      --bg: #0C1713;
+      --surface: #14261F;
+      --surface-subtle: #192F27;
+      --surface-hover: #203B31;
+      --ink: #F4F0E7;
+      --ink-secondary: #A9BEB4;
+      --ink-muted: #7F978C;
+      --border: #254035;
+      --border-strong: #35584A;
+      --header-bg: #09120F;
+      --header-ink: #F5F1E8;
+      --header-sub: #95ABA0;
+      --accent: #DFB460;
+      --accent-hover: #ECC87E;
+      --accent-soft: rgba(223, 180, 96, 0.14);
+      --brass: #DFB460;
+      --brass-soft: rgba(223, 180, 96, 0.16);
+      --positive: #52C49B;
+      --warning: #E5B454;
+      --warning-soft: rgba(229, 180, 84, 0.15);
+      --danger: #F07B65;
+      --danger-soft: rgba(240, 123, 101, 0.15);
+      --shadow-soft: 0 18px 36px -20px rgba(0, 0, 0, 0.58);
     }
 
     * {
@@ -67,10 +79,12 @@
       -webkit-font-smoothing: antialiased;
     }
 
-    /* Cabeçalho Institucional Sóbrio (sem gradientes artificiais ou badges neon) */
+    /* Cabeçalho Institucional Casino Verde Fosco (Justaposição + Filete Latão) */
     .topbar {
-      background: var(--surface);
-      border-bottom: 1px solid var(--border);
+      background: var(--header-bg);
+      color: var(--header-ink);
+      border-bottom: 2px solid var(--brass);
+      box-shadow: var(--shadow-soft);
     }
 
     .topbar-inner {
@@ -86,36 +100,44 @@
 
     .brand {
       display: flex;
-      align-items: baseline;
+      align-items: center;
       gap: 12px;
       flex-wrap: wrap;
     }
 
+    .brand-logo {
+      width: 36px;
+      height: 36px;
+      flex-shrink: 0;
+      border-radius: 9px;
+      box-shadow: 0 6px 16px -8px rgba(0, 0, 0, 0.55);
+    }
+
     .brand-mark {
       font-family: var(--font-mono);
-      font-size: 0.78rem;
+      font-size: 0.74rem;
       font-weight: 600;
-      letter-spacing: 0.08em;
-      color: var(--accent);
-      background: var(--accent-soft);
+      letter-spacing: 0.1em;
+      color: #F4D891;
+      background: rgba(223, 180, 96, 0.14);
       padding: 3px 8px;
       border-radius: 4px;
-      border: 1px solid var(--border);
+      border: 1px solid rgba(223, 180, 96, 0.35);
     }
 
     .brand h1 {
       font-family: var(--font-serif);
-      font-size: 1.45rem;
+      font-size: 1.42rem;
       font-weight: 600;
       letter-spacing: -0.015em;
-      color: var(--ink);
+      color: var(--header-ink);
     }
 
     .brand-city {
-      font-size: 0.875rem;
-      color: var(--ink-secondary);
+      font-size: 0.85rem;
+      color: var(--header-sub);
       padding-left: 12px;
-      border-left: 1px solid var(--border-strong);
+      border-left: 1px solid rgba(247, 243, 234, 0.22);
     }
 
     .topbar-actions {
@@ -125,15 +147,15 @@
     }
 
     .status-line {
-      font-size: 0.8rem;
-      color: var(--ink-muted);
+      font-size: 0.78rem;
+      color: var(--header-sub);
       font-family: var(--font-mono);
     }
 
     .btn-ghost {
-      background: transparent;
-      color: var(--ink-secondary);
-      border: 1px solid var(--border-strong);
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--header-ink);
+      border: 1px solid rgba(247, 243, 234, 0.24);
       border-radius: var(--radius);
       padding: 6px 12px;
       font-family: var(--font-sans);
@@ -144,25 +166,27 @@
     }
 
     .btn-ghost:hover {
-      background: var(--surface-hover);
-      color: var(--ink);
-      border-color: var(--ink-muted);
+      background: rgba(223, 180, 96, 0.16);
+      color: #FFFFFF;
+      border-color: var(--brass);
     }
 
     /* Container Principal */
     .container {
       max-width: 1440px;
       margin: 0 auto;
-      padding: 20px 24px 36px;
+      padding: 22px 24px 36px;
     }
 
-    /* Faixa Única de Indicadores (Ledger Strip — substitui os 5 cartões arco-íris) */
+    /* Faixa Única de Indicadores (Frame in a Frame com sombra suave -135°) */
     .metrics-strip {
       display: grid;
       grid-template-columns: repeat(6, minmax(0, 1fr));
       background: var(--surface);
       border: 1px solid var(--border);
+      border-top: 3px solid var(--brass);
       border-radius: var(--radius);
+      box-shadow: var(--shadow-soft);
       margin-bottom: 20px;
     }
 
@@ -585,6 +609,19 @@
   <header class="topbar">
     <div class="topbar-inner">
       <div class="brand">
+        <svg class="brand-logo" viewBox="0 0 512 512" aria-hidden="true">
+          <defs>
+            <linearGradient id="sdpWebBg" x1="12%" y1="10%" x2="88%" y2="90%"><stop offset="0%" stop-color="#264D3E"/><stop offset="100%" stop-color="#0D1F18"/></linearGradient>
+            <linearGradient id="sdpWebBrass" x1="15%" y1="10%" x2="85%" y2="90%"><stop offset="0%" stop-color="#F5D993"/><stop offset="100%" stop-color="#B0812B"/></linearGradient>
+          </defs>
+          <rect x="20" y="20" width="472" height="472" rx="112" fill="url(#sdpWebBg)" stroke="#DFB460" stroke-opacity="0.45" stroke-width="6"/>
+          <path d="M 314 314 L 386 386" stroke="url(#sdpWebBrass)" stroke-width="40" stroke-linecap="round"/>
+          <circle cx="228" cy="228" r="118" fill="#10251E" stroke="#F7F3EA" stroke-width="28"/>
+          <rect x="166" y="242" width="26" height="46" rx="8" fill="#F7F3EA" fill-opacity="0.88"/>
+          <rect x="215" y="204" width="26" height="84" rx="8" fill="#F7F3EA"/>
+          <rect x="264" y="166" width="26" height="122" rx="8" fill="url(#sdpWebBrass)"/>
+          <rect x="154" y="298" width="148" height="10" rx="5" fill="url(#sdpWebBrass)"/>
+        </svg>
         <span class="brand-mark">S.D.P</span>
         <h1>Seguindo Dinheiro Público</h1>
         <span class="brand-city" id="city-label">Carregando município...</span>
@@ -974,15 +1011,15 @@
         .replace(/"/g, "&quot;");
     }
 
-    function openDetail(idx) {
+    async function openDetail(idx) {
       const row = filteredRows[idx];
       if (!row) return;
       const modal = document.getElementById("detail-modal");
       const body = document.getElementById("modal-body");
       document.getElementById("modal-title").textContent =
-        row.title || row.rule || row.supplier || row.nome || row.credor || row.parlamentar || row.beneficiario || "Ficha do registro";
+        row.area || row.title || row.rule || row.supplier || row.nome || row.credor || row.parlamentar || row.beneficiario || "Ficha do registro";
 
-      body.innerHTML = Object.entries(row).map(([k, v]) => {
+      let html = Object.entries(row).map(([k, v]) => {
         const valStr = String(v ?? "—");
         const isUrl = /^https?:\/\//i.test(valStr);
         const rendered = isUrl
@@ -991,7 +1028,43 @@
         return `<div class="detail-row"><div class="detail-key">${escapeHtml(k)}</div><div class="detail-val">${rendered}</div></div>`;
       }).join("");
 
+      if (currentTab === "destino" && row.area) {
+        html += `<div id="destino-detalhes-box"><div class="detail-row"><div class="detail-key">Empenhos</div><div class="detail-val">Carregando para onde os recursos foram e fontes oficiais...</div></div></div>`;
+      }
+
+      body.innerHTML = html;
       modal.classList.add("open");
+
+      if (currentTab === "destino" && row.area) {
+        try {
+          const res = await fetch(`/api/destino-impostos/detalhes?area=${encodeURIComponent(row.area)}`);
+          const det = await res.json();
+          const box = document.getElementById("destino-detalhes-box");
+          if (box) {
+            const list = det.items || [];
+            if (!list.length) {
+              box.innerHTML = `<div class="detail-row"><div class="detail-key">Empenhos</div><div class="detail-val">Nenhum empenho detalhado encontrado para esta área.</div></div>`;
+            } else {
+              box.innerHTML = `<div class="detail-row"><div class="detail-key">Para onde foi (${fmtNum(det.total || list.length)})</div><div class="detail-val">${
+                list.slice(0, 40).map(it => {
+                  const link = it.url
+                    ? `<a href="${escapeHtml(it.url)}" target="_blank" rel="noopener noreferrer">Abrir fonte oficial</a>`
+                    : escapeHtml(it.source || "Portal da Transparência");
+                  const desc = it.descricao || it.historico || it.orgao || "";
+                  return `<div style="padding:8px 0;border-bottom:1px solid var(--border);">
+                    <strong>${escapeHtml(it.creditor || "Não informado")}</strong> — Pago: <strong>${fmtBRL(it.amount_pago)}</strong> (Empenhado: ${fmtBRL(it.amount_empenhado)})<br>
+                    <span style="color:var(--ink-secondary);font-size:0.82rem;">Empenho ${escapeHtml(it.number || "S/N")} (${escapeHtml(it.date_text || it.year || "")}) ${desc ? "• " + escapeHtml(desc) : ""}</span><br>
+                    <span style="font-size:0.8rem;">${link}</span>
+                  </div>`;
+                }).join("")
+              }</div></div>`;
+            }
+          }
+        } catch (e) {
+          const box = document.getElementById("destino-detalhes-box");
+          if (box) box.innerHTML = `<div class="detail-row"><div class="detail-key">Empenhos</div><div class="detail-val">Não foi possível carregar os empenhos detalhados.</div></div>`;
+        }
+      }
     }
 
     function closeModal() {

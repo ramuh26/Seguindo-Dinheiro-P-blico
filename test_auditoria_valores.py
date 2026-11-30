@@ -83,6 +83,22 @@ class TestAuditoriaValoresEImpostometro(unittest.TestCase):
         self.assertIn("areas", data)
         self.assertIn("total_pago", data)
 
+    def test_list_expenses_by_area_e_detalhes_web(self):
+        import os
+        db_path = os.path.join(os.path.dirname(__file__), "fiscal_povo.db")
+        items = auditoria_valores.list_expenses_by_area(db_path, "Saúde e Hospitalar", limit=20)
+        self.assertGreater(len(items), 0)
+        self.assertIn("creditor", items[0])
+        self.assertIn("amount_pago", items[0])
+        self.assertIn("url", items[0])
+
+        client = web_app.app.test_client()
+        r = client.get("/api/destino-impostos/detalhes?area=Sa%C3%BAde%20e%20Hospitalar")
+        self.assertEqual(r.status_code, 200)
+        det = r.get_json()
+        self.assertEqual(det.get("area"), "Saúde e Hospitalar")
+        self.assertGreater(len(det.get("items", [])), 0)
+
 
 if __name__ == "__main__":
     unittest.main()

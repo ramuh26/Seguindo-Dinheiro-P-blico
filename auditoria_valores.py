@@ -502,6 +502,52 @@ def _classify_spending_area(orgao, descricao, subelemento, creditor="", historic
     return "Administração, Governo e Outros"
 
 
+def list_expenses_by_area(db_path, area, limit=500):
+    """
+    Lista os empenhos que compõem uma área de destinação, com credor,
+    valores, histórico e link oficial da fonte (Portal da Transparência).
+    """
+    import os
+    import sqlite3
+
+    if not db_path or not os.path.exists(db_path) or not area:
+        return []
+
+    conn = sqlite3.connect(db_path)
+    conn.row_factory = sqlite3.Row
+    try:
+        rows = conn.execute(
+            "SELECT number, year, date_text, orgao, creditor, cnpj_cpf, descricao, subelemento, historico, "
+            "amount_empenhado, amount_liquidado, amount_pago, source, url "
+            "FROM public_expenses"
+        ).fetchall()
+    except Exception:
+        conn.close()
+        return []
+    conn.close()
+
+    result = []
+    for r in rows:
+        d = dict(r)
+        a = _classify_spending_area(
+            d.get("orgao") or "",
+            d.get("descricao") or "",
+            d.get("subelemento") or "",
+            d.get("creditor") or "",
+            d.get("historico") or "",
+        )
+        if a != area:
+            continue
+        d["area"] = a
+        d["amount_pago"] = float(d.get("amount_pago") or 0.0)
+        d["amount_empenhado"] = float(d.get("amount_empenhado") or 0.0)
+        d["amount_liquidado"] = float(d.get("amount_liquidado") or 0.0)
+        result.append(d)
+
+    result.sort(key=lambda x: (x["amount_pago"], x["amount_empenhado"]), reverse=True)
+    return result[:limit] if limit else result
+
+
 def summarize_tax_destination(db_path):
     """
     Agrupa os empenhos pagos e empenhados do banco local por área de destinação

@@ -58,6 +58,132 @@ from PIL import Image, ImageDraw, ImageTk
 SETTINGS_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "app_settings.json")
 
 THEMES = {
+    "casino_verde": {
+        "name": "Casino Verde & Latão (Padrão)",
+        "desc": "Cerâmica fosca Casino Verde (2411 U) justaposta ao papel quente 7527 U com acentos em latão escovado. Máximo conforto visual e sobriedade.",
+        "window_bg": "#F3EFE6",
+        "header_bg": "#152E24",
+        "header_fg": "#F7F3EA",
+        "header_sub_fg": "#B5C7BE",
+        "card_bg": "#FBF9F4",
+        "card_border": "#DDD6C7",
+        "card_title": "#5A6B63",
+        "card_value": "#16221D",
+        "btn_primary_bg": "#1C4A39",
+        "btn_primary_fg": "#FAF7F0",
+        "btn_cancel_bg": "#66746D",
+        "btn_cancel_fg": "#FFFFFF",
+        "badge_bg": "#214235",
+        "badge_fg": "#EED492",
+        "filter_bar_bg": "#FBF9F4",
+        "filter_bar_border": "#CFC7B6",
+        "tab_master_bg": "#152E24",
+        "tab_master_tab_bg": "#1F3F32",
+        "tab_master_tab_fg": "#B8C9C0",
+        "tab_master_tab_sel_bg": "#B8862D",
+        "tab_master_tab_sel_fg": "#111D18",
+        "tab_sub_bg": "#EDE7DA",
+        "tab_sub_tab_bg": "#E3DCCD",
+        "tab_sub_tab_fg": "#475951",
+        "tab_sub_tab_sel_bg": "#FBF9F4",
+        "tab_sub_tab_sel_fg": "#152E24",
+        "banner_bg": "#152E24",
+        "banner_fg": "#F7F3EA",
+        "banner_sub_fg": "#E7CB87",
+        "tree_bg": "#FBF9F4",
+        "tree_fg": "#16221D",
+        "tree_odd_bg": "#F5F1E7",
+        "tree_head_bg": "#1D3B2F",
+        "tree_head_fg": "#F7F3EA",
+        "tree_sel_bg": "#E6DFCE",
+        "tree_sel_fg": "#152E24",
+        "footer_bg": "#E7E1D4",
+        "footer_fg": "#4F5E57",
+    },
+    "casino_verde_escuro": {
+        "name": "Casino Verde Noturno",
+        "desc": "Superfície fosca verde-esmeralda profunda combinada com latão claro para longas jornadas noturnas de auditoria.",
+        "window_bg": "#0C1713",
+        "header_bg": "#09120F",
+        "header_fg": "#F5F1E8",
+        "header_sub_fg": "#98AEA3",
+        "card_bg": "#14261F",
+        "card_border": "#264237",
+        "card_title": "#9BB0A6",
+        "card_value": "#F5F1E8",
+        "btn_primary_bg": "#C7963B",
+        "btn_primary_fg": "#0C1713",
+        "btn_cancel_bg": "#3A5248",
+        "btn_cancel_fg": "#F5F1E8",
+        "badge_bg": "#1B342A",
+        "badge_fg": "#ECC978",
+        "filter_bar_bg": "#14261F",
+        "filter_bar_border": "#2A493D",
+        "tab_master_bg": "#09120F",
+        "tab_master_tab_bg": "#14261F",
+        "tab_master_tab_fg": "#98AEA3",
+        "tab_master_tab_sel_bg": "#C7963B",
+        "tab_master_tab_sel_fg": "#0B1511",
+        "tab_sub_bg": "#101F1A",
+        "tab_sub_tab_bg": "#182D25",
+        "tab_sub_tab_fg": "#9BB0A6",
+        "tab_sub_tab_sel_bg": "#213D32",
+        "tab_sub_tab_sel_fg": "#ECC978",
+        "banner_bg": "#14261F",
+        "banner_fg": "#F5F1E8",
+        "banner_sub_fg": "#ECC978",
+        "tree_bg": "#12221C",
+        "tree_fg": "#F3EFE6",
+        "tree_odd_bg": "#162A22",
+        "tree_head_bg": "#0A1511",
+        "tree_head_fg": "#E8D29D",
+        "tree_sel_bg": "#264A3C",
+        "tree_sel_fg": "#FAF6EE",
+        "footer_bg": "#09120F",
+        "footer_fg": "#849A8F",
+    },
+    "ginkgo_auditoria": {
+        "name": "Ginkgo Editorial (Pantone)",
+        "desc": "Paleta Pantone 2411 U (verde musgo) + 7527 U (bege quente) + 2347 U (acento terracota) com legibilidade editorial.",
+        "window_bg": "#F4EFE6",
+        "header_bg": "#213B30",
+        "header_fg": "#FAF7F0",
+        "header_sub_fg": "#C3D1C9",
+        "card_bg": "#FCFBF7",
+        "card_border": "#DFD8C8",
+        "card_title": "#5D6D65",
+        "card_value": "#1A2B23",
+        "btn_primary_bg": "#C9462B",
+        "btn_primary_fg": "#FFFFFF",
+        "btn_cancel_bg": "#65746C",
+        "btn_cancel_fg": "#FFFFFF",
+        "badge_bg": "#2D4F40",
+        "badge_fg": "#F8D3C8",
+        "filter_bar_bg": "#FCFBF7",
+        "filter_bar_border": "#D1C9B7",
+        "tab_master_bg": "#213B30",
+        "tab_master_tab_bg": "#2B4C3E",
+        "tab_master_tab_fg": "#C3D1C9",
+        "tab_master_tab_sel_bg": "#C9462B",
+        "tab_master_tab_sel_fg": "#FFFFFF",
+        "tab_sub_bg": "#EDE7DA",
+        "tab_sub_tab_bg": "#E2DACB",
+        "tab_sub_tab_fg": "#47584F",
+        "tab_sub_tab_sel_bg": "#FCFBF7",
+        "tab_sub_tab_sel_fg": "#C9462B",
+        "banner_bg": "#213B30",
+        "banner_fg": "#FAF7F0",
+        "banner_sub_fg": "#F4B8A8",
+        "tree_bg": "#FCFBF7",
+        "tree_fg": "#1A2B23",
+        "tree_odd_bg": "#F6F2E9",
+        "tree_head_bg": "#213B30",
+        "tree_head_fg": "#FAF7F0",
+        "tree_sel_bg": "#F6E2DC",
+        "tree_sel_fg": "#8E2D19",
+        "footer_bg": "#E8E1D3",
+        "footer_fg": "#55645C",
+    },
     "clean_neutro": {
         "name": "Claro Neutro (Editorial)",
         "desc": "Visual claro com papel mineral e azul institucional sóbrio. Prioriza leitura prolongada de tabelas e contraste nítido.",
@@ -235,7 +361,7 @@ def load_app_settings():
                 return json.load(f)
         except Exception:
             pass
-    return {"theme": "clean_neutro"}
+    return {"theme": "casino_verde"}
 
 def save_app_settings(settings):
     try:
@@ -6258,25 +6384,66 @@ class MonitoramentoApp:
             messagebox.showerror("Auditoria OSINT", f"Não foi possível abrir o painel OSINT:\n{exc}")
 
     def generate_civic_studio_reel(self):
-        """Gera boletim/vídeo 9:16 HTML5 (padrão HyperFrames) com dados reais do banco local."""
+        """Abre seletor de estética (Casino Editorial, Blob Tracking, 1-bit Dither) e gera boletim 9:16 HTML5."""
         try:
             import civic_studio
             selected_year = self.year_var.get() if hasattr(self, "year_var") else None
             if selected_year == ALL_YEARS:
                 selected_year = None
-            conn = db_connection()
-            try:
-                out_dir = Path(os.path.dirname(os.path.abspath(__file__))) / "boletins_civicos"
-                res = civic_studio.export_civic_bulletin(conn, out_dir, year=selected_year)
-            finally:
-                conn.close()
-            html_path = res["html_path"]
-            webbrowser.open(Path(html_path).as_uri())
-            messagebox.showinfo(
-                "Estúdio Cívico (9:16)",
-                f"Boletim Cívico 9:16 gerado e aberto no navegador:\n{html_path}\n\n"
-                f"Para renderizar em vídeo MP4 (HyperFrames):\n{res['hyperframes_hint']}",
-            )
+
+            th = self.theme
+            dlg = tk.Toplevel(self.root)
+            dlg.title("Estúdio Cívico 9:16 — Escolha a Estética")
+            dlg.geometry("460x290")
+            dlg.resizable(False, False)
+            dlg.grab_set()
+            dlg.configure(bg=th["window_bg"])
+
+            hdr = tk.Frame(dlg, bg=th["header_bg"], padx=16, pady=10)
+            hdr.pack(fill="x")
+            tk.Label(hdr, text="ESTÚDIO CÍVICO 9:16 (HYPERFRAMES)", bg=th["header_bg"], fg=th["header_fg"], font=("Segoe UI", 11, "bold")).pack(anchor="w")
+            tk.Label(hdr, text="Selecione a direção de arte para o boletim vertical:", bg=th["header_bg"], fg=th["header_sub_fg"], font=("Segoe UI", 8)).pack(anchor="w")
+
+            style_var = tk.StringVar(value="casino_editorial")
+            body = tk.Frame(dlg, bg=th["window_bg"], padx=16, pady=12)
+            body.pack(fill="both", expand=True)
+
+            options = [
+                ("casino_editorial", "Casino Verde & Latão (Editorial)", "Frame in a Frame fosco, papel 7527 U e latão escovado."),
+                ("blob_tracking", "Blob Tracking (Visão Computacional)", "Caixas delimitadoras, coordenadas de auditoria e linhas conectoras."),
+                ("dither_1bit", "1-bit Dither (Editorial P&B)", "Retícula binária monocromática de altíssimo contraste."),
+            ]
+            for key, title, desc in options:
+                row = tk.Frame(body, bg=th["card_bg"], padx=10, pady=6, highlightbackground=th["card_border"], highlightthickness=1)
+                row.pack(fill="x", pady=4)
+                tk.Radiobutton(
+                    row, text=title, variable=style_var, value=key,
+                    bg=th["card_bg"], fg=th["card_value"], selectcolor=th["card_bg"],
+                    activebackground=th["card_bg"], font=("Segoe UI", 9, "bold"),
+                ).pack(anchor="w")
+                tk.Label(row, text=desc, bg=th["card_bg"], fg=th["card_title"], font=("Segoe UI", 8)).pack(anchor="w", padx=(22, 0))
+
+            def _run():
+                chosen = style_var.get()
+                dlg.destroy()
+                conn = db_connection()
+                try:
+                    out_dir = Path(os.path.dirname(os.path.abspath(__file__))) / "boletins_civicos"
+                    res = civic_studio.export_civic_bulletin(conn, out_dir, year=selected_year, style=chosen)
+                finally:
+                    conn.close()
+                html_path = res["html_path"]
+                webbrowser.open(Path(html_path).as_uri())
+                messagebox.showinfo(
+                    "Estúdio Cívico (9:16)",
+                    f"Boletim Cívico 9:16 ({chosen}) gerado e aberto no navegador:\n{html_path}\n\n"
+                    f"Para renderizar em vídeo MP4 (HyperFrames):\n{res['hyperframes_hint']}",
+                )
+
+            btns = tk.Frame(dlg, bg=th["window_bg"], padx=16, pady=8)
+            btns.pack(fill="x")
+            tk.Button(btns, text="Gerar Boletim 9:16", command=_run, bg=th["btn_primary_bg"], fg=th["btn_primary_fg"], font=("Segoe UI", 9, "bold"), relief="flat", padx=14, pady=6, cursor="hand2").pack(side="right")
+            tk.Button(btns, text="Cancelar", command=dlg.destroy, bg=th["btn_cancel_bg"], fg=th["btn_cancel_fg"], font=("Segoe UI", 9), relief="flat", padx=12, pady=6, cursor="hand2").pack(side="right", padx=(0, 8))
         except Exception as exc:
             messagebox.showerror("Estúdio Cívico", f"Não foi possível gerar o boletim cívico:\n{exc}")
 
@@ -8295,8 +8462,199 @@ class MonitoramentoApp:
                 ("principais", "Principais Credores / Aplicações", 460),
             ],
         )
+        self.tree_destino_impostos.bind("<Double-1>", self.open_impostometro_area_details)
 
         self.refresh_impostometro_tab()
+
+    def open_impostometro_area_details(self, event=None):
+        sel = self.tree_destino_impostos.selection()
+        if not sel:
+            return
+        vals = self.tree_destino_impostos.item(sel[0], "values")
+        if not vals:
+            return
+        area = str(vals[0] or "").strip()
+        if not area:
+            return
+
+        import auditoria_valores
+        items = auditoria_valores.list_expenses_by_area(DATABASE_PATH, area, limit=500)
+        total_emp = sum(float(x.get("amount_empenhado") or 0.0) for x in items)
+        total_pag = sum(float(x.get("amount_pago") or 0.0) for x in items)
+        portal_fallback = str(
+            CITY_CONFIG.get("portal_prefeitura_base")
+            or (PORTALS[0]["base_url"] if PORTALS else "https://impostometro.com.br/")
+        ).strip()
+
+        th = getattr(self, "theme", THEMES["clean_neutro"])
+        win = tk.Toplevel(self.root)
+        win.title(f"Destino dos Impostos — {area}")
+        win.geometry("1040x620")
+        win.configure(bg=th["window_bg"])
+
+        hdr = tk.Frame(
+            win,
+            bg=th["card_bg"],
+            highlightbackground=th["card_border"],
+            highlightthickness=1,
+            padx=14,
+            pady=10,
+        )
+        hdr.pack(fill="x", padx=10, pady=(10, 6))
+
+        top_row = tk.Frame(hdr, bg=th["card_bg"])
+        top_row.pack(fill="x")
+
+        tk.Label(
+            top_row,
+            text=f"{area} — {len(items)} empenho(s) na base",
+            bg=th["card_bg"],
+            fg=th["card_value"],
+            font=("Segoe UI", 11, "bold"),
+        ).pack(side="left")
+
+        tk.Button(
+            top_row,
+            text="Abrir Portal da Transparência",
+            command=lambda: webbrowser.open(portal_fallback),
+            bg=th["btn_primary_bg"],
+            fg=th["btn_primary_fg"],
+            relief="flat",
+            font=("Segoe UI", 9, "bold"),
+            padx=10,
+            pady=3,
+            cursor="hand2",
+        ).pack(side="right")
+
+        tk.Label(
+            hdr,
+            text=(
+                f"Total Empenhado: {format_amount(total_emp)}  |  Total Pago: {format_amount(total_pag)}  |  "
+                "Duplo clique em qualquer empenho abaixo abre a origem oficial dos dados."
+            ),
+            bg=th["card_bg"],
+            fg=th["card_title"],
+            font=("Segoe UI", 9),
+            anchor="w",
+        ).pack(fill="x", pady=(4, 6))
+
+        search_row = tk.Frame(hdr, bg=th["card_bg"])
+        search_row.pack(fill="x")
+        tk.Label(
+            search_row,
+            text="Filtrar dentro da área:",
+            bg=th["card_bg"],
+            fg=th["card_value"],
+            font=("Segoe UI", 9),
+        ).pack(side="left", padx=(0, 6))
+        filter_var = tk.StringVar()
+        entry_filter = tk.Entry(
+            search_row,
+            textvariable=filter_var,
+            bg=th["window_bg"],
+            fg=th["card_value"],
+            relief="solid",
+            bd=1,
+            width=42,
+            font=("Segoe UI", 9),
+        )
+        entry_filter.pack(side="left")
+
+        table_container = tk.Frame(win, bg=th["window_bg"])
+        table_container.pack(fill="both", expand=True, padx=10, pady=4)
+
+        detail_tree, _ = self.create_treeview(
+            table_container,
+            [
+                ("number", "Empenho", 100),
+                ("date_text", "Data", 95),
+                ("creditor", "Favorecido / Para onde foi", 280),
+                ("amount_empenhado", "Empenhado", 125),
+                ("amount_pago", "Pago", 125),
+                ("descricao", "Finalidade / Histórico", 340),
+                ("source", "Fonte de Origem", 220),
+            ],
+        )
+
+        row_url_map = {}
+
+        def _populate():
+            q = (filter_var.get() or "").strip().lower()
+            for child in detail_tree.get_children():
+                detail_tree.delete(child)
+            row_url_map.clear()
+            idx_row = 0
+            for it in items:
+                blob = " ".join([
+                    str(it.get("number") or ""),
+                    str(it.get("creditor") or ""),
+                    str(it.get("descricao") or ""),
+                    str(it.get("historico") or ""),
+                    str(it.get("source") or ""),
+                ]).lower()
+                if q and q not in blob:
+                    continue
+                fin = (it.get("descricao") or it.get("historico") or it.get("subelemento") or it.get("orgao") or "—")
+                tag = "evenrow" if idx_row % 2 == 0 else "oddrow"
+                iid = detail_tree.insert(
+                    "",
+                    "end",
+                    values=(
+                        it.get("number") or "S/N",
+                        it.get("date_text") or it.get("year") or "—",
+                        it.get("creditor") or "Não informado",
+                        format_amount(it.get("amount_empenhado")),
+                        format_amount(it.get("amount_pago")),
+                        str(fin).strip(),
+                        it.get("source") or "Portal da Transparência",
+                    ),
+                    tags=(tag,),
+                )
+                row_url_map[iid] = str(it.get("url") or "").strip()
+                idx_row += 1
+
+        filter_var.trace_add("write", lambda *_: _populate())
+        _populate()
+
+        def _open_selected_url(_ev=None):
+            sel_d = detail_tree.selection()
+            if not sel_d:
+                messagebox.showinfo("Fonte Oficial", "Selecione um empenho na lista para abrir sua fonte oficial.", parent=win)
+                return
+            url = row_url_map.get(sel_d[0], "")
+            if url:
+                webbrowser.open(url)
+            else:
+                if messagebox.askyesno(
+                    "Link direto ausente",
+                    "Este registro não possui link direto salvo na base. Deseja abrir o Portal da Transparência do município?",
+                    parent=win,
+                ):
+                    webbrowser.open(portal_fallback)
+
+        detail_tree.bind("<Double-1>", _open_selected_url)
+
+        footer = tk.Frame(win, bg=th["footer_bg"], padx=12, pady=8)
+        footer.pack(fill="x")
+        tk.Label(
+            footer,
+            text="Dica: clique duas vezes em qualquer empenho para abrir diretamente o comprovante na fonte oficial.",
+            bg=th["footer_bg"],
+            fg=th["footer_fg"],
+            font=("Segoe UI", 9),
+        ).pack(side="left")
+        tk.Button(
+            footer,
+            text="Abrir Fonte Oficial do Empenho Selecionado",
+            command=_open_selected_url,
+            bg=th["btn_primary_bg"],
+            fg=th["btn_primary_fg"],
+            relief="flat",
+            font=("Segoe UI", 9, "bold"),
+            padx=12,
+            pady=4,
+            cursor="hand2",
+        ).pack(side="right")
 
     def refresh_impostometro_tab(self):
         # 1. Atualizar tabela de destinação a partir da base local SQLite
@@ -8324,7 +8682,7 @@ class MonitoramentoApp:
             tot_emp = format_amount(summary.get("total_empenhado"))
             self.imp_tab_note_var.set(
                 f"Base local apurada — Total Empenhado: {tot_emp} | Total Pago: {tot_pag}. "
-                "O Impostômetro soma tributos federais, estaduais e municipais; parte retorna ao município via FPM, ICMS, FUNDEB e SUS."
+                "Clique duas vezes em qualquer área abaixo para ver os empenhos detalhados e abrir a fonte oficial."
             )
         except Exception as exc:
             logger.warning(f"Falha ao resumir destinação de impostos: {exc}")
