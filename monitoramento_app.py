@@ -58,6 +58,92 @@ from PIL import Image, ImageDraw, ImageTk
 SETTINGS_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "app_settings.json")
 
 THEMES = {
+    "lua_cheia": {
+        "name": "Lua Cheia (Preto & Branco Editorial)",
+        "desc": "Minimalismo editorial suíço/jurídico em Preto & Branco estrito (flat), alto contraste, bordas sólidas e leitura limpa sem gradientes.",
+        "flat_corners": True,
+        "window_bg": "#FFFFFF",
+        "header_bg": "#000000",
+        "header_fg": "#FFFFFF",
+        "header_sub_fg": "#BFBFBF",
+        "card_bg": "#FFFFFF",
+        "card_border": "#000000",
+        "card_title": "#525252",
+        "card_value": "#000000",
+        "btn_primary_bg": "#000000",
+        "btn_primary_fg": "#FFFFFF",
+        "btn_cancel_bg": "#525252",
+        "btn_cancel_fg": "#FFFFFF",
+        "badge_bg": "#1A1A1A",
+        "badge_fg": "#FFFFFF",
+        "filter_bar_bg": "#FFFFFF",
+        "filter_bar_border": "#000000",
+        "tab_master_bg": "#000000",
+        "tab_master_tab_bg": "#141414",
+        "tab_master_tab_fg": "#CCCCCC",
+        "tab_master_tab_sel_bg": "#FFFFFF",
+        "tab_master_tab_sel_fg": "#000000",
+        "tab_sub_bg": "#F5F5F5",
+        "tab_sub_tab_bg": "#FFFFFF",
+        "tab_sub_tab_fg": "#000000",
+        "tab_sub_tab_sel_bg": "#000000",
+        "tab_sub_tab_sel_fg": "#FFFFFF",
+        "banner_bg": "#000000",
+        "banner_fg": "#FFFFFF",
+        "banner_sub_fg": "#E5E4E4",
+        "tree_bg": "#FFFFFF",
+        "tree_fg": "#000000",
+        "tree_odd_bg": "#F5F5F5",
+        "tree_head_bg": "#000000",
+        "tree_head_fg": "#FFFFFF",
+        "tree_sel_bg": "#000000",
+        "tree_sel_fg": "#FFFFFF",
+        "footer_bg": "#000000",
+        "footer_fg": "#FFFFFF",
+    },
+    "lua_cheia_noturno": {
+        "name": "Lua Cheia Noturno (Invertido)",
+        "desc": "Modo noturno de alto contraste binário inspirado no Lua Cheia: preto absoluto com bordas brancas nítidas.",
+        "flat_corners": True,
+        "window_bg": "#000000",
+        "header_bg": "#000000",
+        "header_fg": "#FFFFFF",
+        "header_sub_fg": "#A8A8A8",
+        "card_bg": "#0F0F0F",
+        "card_border": "#FFFFFF",
+        "card_title": "#B3B3B3",
+        "card_value": "#FFFFFF",
+        "btn_primary_bg": "#FFFFFF",
+        "btn_primary_fg": "#000000",
+        "btn_cancel_bg": "#2E2E2E",
+        "btn_cancel_fg": "#FFFFFF",
+        "badge_bg": "#1A1A1A",
+        "badge_fg": "#FFFFFF",
+        "filter_bar_bg": "#0F0F0F",
+        "filter_bar_border": "#FFFFFF",
+        "tab_master_bg": "#000000",
+        "tab_master_tab_bg": "#141414",
+        "tab_master_tab_fg": "#A8A8A8",
+        "tab_master_tab_sel_bg": "#FFFFFF",
+        "tab_master_tab_sel_fg": "#000000",
+        "tab_sub_bg": "#0A0A0A",
+        "tab_sub_tab_bg": "#141414",
+        "tab_sub_tab_fg": "#D4D4D4",
+        "tab_sub_tab_sel_bg": "#FFFFFF",
+        "tab_sub_tab_sel_fg": "#000000",
+        "banner_bg": "#141414",
+        "banner_fg": "#FFFFFF",
+        "banner_sub_fg": "#CCCCCC",
+        "tree_bg": "#0F0F0F",
+        "tree_fg": "#FFFFFF",
+        "tree_odd_bg": "#171717",
+        "tree_head_bg": "#FFFFFF",
+        "tree_head_fg": "#000000",
+        "tree_sel_bg": "#FFFFFF",
+        "tree_sel_fg": "#000000",
+        "footer_bg": "#000000",
+        "footer_fg": "#CCCCCC",
+    },
     "casino_verde": {
         "name": "Casino Verde & Latão (Padrão)",
         "desc": "Cerâmica fosca Casino Verde (2411 U) justaposta ao papel quente 7527 U com acentos em latão escovado. Máximo conforto visual e sobriedade.",
@@ -361,7 +447,7 @@ def load_app_settings():
                 return json.load(f)
         except Exception:
             pass
-    return {"theme": "casino_verde"}
+    return {"theme": "lua_cheia"}
 
 def save_app_settings(settings):
     try:
@@ -5278,7 +5364,7 @@ class FluidRoundedNotebook(tk.Frame):
 
     def __init__(self, master=None, style="Sub.TNotebook", theme=None, app_ref=None, **kw):
         self._style_name = style or "Sub.TNotebook"
-        self._theme = dict(theme or THEMES.get("clean_neutro", {}))
+        self._theme = dict(theme or THEMES.get("lua_cheia", {}))
         self._app_ref = app_ref
         self._is_master = ("Master" in self._style_name)
 
@@ -5305,21 +5391,21 @@ class FluidRoundedNotebook(tk.Frame):
         self._live_images = []  # Mantém referências vivas das imagens exibidas no Canvas
         self._tab_changed_callbacks = []
 
-        # Parâmetros visuais generosamente arredondados
+        # Parâmetros visuais adaptados ao tema (flat no Lua Cheia ou pílula arredondada)
+        self._pill_radius = self._compute_pill_radius()
+        is_flat = bool(self._theme.get("flat_corners"))
         if self._is_master:
             self._bar_height = 50
             self._pill_height = 36
-            self._pill_radius = 18  # Cápsula totalmente arredondada (36 / 2)
             self._tab_gap = 8
             self._pad_x = 16
-            self._font_spec = ("Segoe UI", 10, "bold")
+            self._font_spec = ("Bahnschrift SemiCondensed", 11, "bold") if is_flat else ("Segoe UI", 10, "bold")
         else:
             self._bar_height = 42
             self._pill_height = 32
-            self._pill_radius = 16  # Cápsula totalmente arredondada (32 / 2)
             self._tab_gap = 6
             self._pad_x = 14
-            self._font_spec = ("Segoe UI", 9, "bold")
+            self._font_spec = ("Bahnschrift SemiCondensed", 10, "bold") if is_flat else ("Segoe UI", 9, "bold")
 
         self._measure_font = tkfont.Font(font=self._font_spec)
 
@@ -5385,9 +5471,25 @@ class FluidRoundedNotebook(tk.Frame):
             "bottom_bar": sel_fg,
         }
 
+    def _compute_pill_radius(self):
+        if self._theme.get("flat_corners"):
+            return 2
+        return 18 if self._is_master else 16
+
     def apply_theme_colors(self, th):
         """Atualiza cores do notebook e redesenha abas ao trocar tema."""
         self._theme = dict(th or {})
+        self._pill_radius = self._compute_pill_radius()
+        is_flat = bool(self._theme.get("flat_corners"))
+        if self._is_master:
+            self._font_spec = ("Bahnschrift SemiCondensed", 11, "bold") if is_flat else ("Segoe UI", 10, "bold")
+        else:
+            self._font_spec = ("Bahnschrift SemiCondensed", 10, "bold") if is_flat else ("Segoe UI", 9, "bold")
+        try:
+            self._measure_font = tkfont.Font(font=self._font_spec)
+            self._compute_tab_geometry()
+        except Exception:
+            pass
         colors = self._resolve_colors(self._theme)
         try:
             self.configure(bg=colors["frame_bg"])
@@ -6072,11 +6174,11 @@ class MonitoramentoApp:
         self.kpi_orgaos_var = tk.StringVar(value="2 Órgãos (Executivo + Legislativo)")
         self.kpi_atricon_var = tk.StringVar(value="61,15% a 62,80% (Intermediário)")
 
-        # Sistema de Temas e Configurações (Neutro, Modo Escuro e Auditoria TCE)
+        # Sistema de Temas e Configurações (Lua Cheia P&B Editorial padrão)
         self.settings = load_app_settings()
-        self.current_theme_key = self.settings.get("theme", "clean_neutro")
+        self.current_theme_key = self.settings.get("theme", "lua_cheia")
         if self.current_theme_key not in THEMES:
-            self.current_theme_key = "clean_neutro"
+            self.current_theme_key = "lua_cheia"
         self.theme = THEMES[self.current_theme_key]
 
         # Listas de rastreamento de widgets para alternância dinâmica
@@ -6114,15 +6216,15 @@ class MonitoramentoApp:
         except Exception:
             pass
 
-        th = getattr(self, "theme", THEMES["clean_neutro"])
+        th = getattr(self, "theme", THEMES["lua_cheia"])
 
-        # Configuração da Treeview (Tabela com visual moderno, espaçoso e neutro)
+        # Configuração da Treeview (Tabela com visual editorial, espaçoso e neutro)
         self.style.configure(
             "Treeview",
             background=th["tree_bg"],
             foreground=th["tree_fg"],
             fieldbackground=th["tree_bg"],
-            rowheight=30,
+            rowheight=32,
             font=("Segoe UI", 10),
             borderwidth=0,
         )
@@ -6130,9 +6232,9 @@ class MonitoramentoApp:
             "Treeview.Heading",
             background=th["tree_head_bg"],
             foreground=th["tree_head_fg"],
-            font=("Segoe UI", 10, "bold"),
+            font=("Segoe UI", 9, "bold"),
             relief="flat",
-            padding=(6, 6),
+            padding=(8, 7),
         )
         self.style.map(
             "Treeview.Heading",
@@ -6268,8 +6370,9 @@ class MonitoramentoApp:
         if hasattr(self, "lbl_badge"):
             self.lbl_badge.configure(bg=th["badge_bg"], fg=th["badge_fg"])
         if hasattr(self, "btn_theme_toggle"):
+            is_dark_now = self.current_theme_key in ("lua_cheia_noturno", "modo_escuro", "casino_verde_escuro")
             self.btn_theme_toggle.configure(
-                text="Modo Claro" if self.current_theme_key == "modo_escuro" else "Modo Escuro",
+                text="Modo Claro" if is_dark_now else "Modo Escuro",
                 bg=th["badge_bg"],
                 fg=th["badge_fg"]
             )
@@ -6361,11 +6464,11 @@ class MonitoramentoApp:
         save_app_settings(self.settings)
 
     def toggle_dark_mode(self):
-        """Alternância rápida entre Modo Claro Neutro e Modo Escuro Noturno."""
-        if self.current_theme_key == "modo_escuro":
-            self.apply_theme("clean_neutro")
+        """Alternância rápida entre Lua Cheia (Claro) e Lua Cheia Noturno (Invertido)."""
+        if self.current_theme_key in ("lua_cheia_noturno", "modo_escuro", "casino_verde_escuro"):
+            self.apply_theme("lua_cheia")
         else:
-            self.apply_theme("modo_escuro")
+            self.apply_theme("lua_cheia_noturno")
 
     def open_global_fts5_search(self):
         """Abre modal de Busca Global Instantânea (SQLite FTS5 / BM25)."""
@@ -6450,7 +6553,7 @@ class MonitoramentoApp:
     def open_settings_modal(self):
         """Abre janela de configurações e seleção de temas visuais."""
         win = tk.Toplevel(self.root)
-        win.title("⚙️ Configurações & Temas Visuais")
+        win.title("Configurações & Temas Visuais")
         win.geometry("580x480")
         win.minsize(520, 420)
         win.grab_set()
@@ -6569,10 +6672,10 @@ class MonitoramentoApp:
                 self.lbl_logo = tk.Label(self.head_left, image=self.header_fish_img, bg=th["header_bg"])
                 self.lbl_logo.pack(side="left", padx=(0, 12))
             else:
-                self.lbl_logo = tk.Label(self.head_left, text="🐟", font=("Segoe UI Emoji", 24), bg=th["header_bg"], fg="#60A5FA")
+                self.lbl_logo = tk.Label(self.head_left, text="S.D.P", font=("Georgia", 13, "bold"), bg=th["badge_bg"], fg="#DFB460", padx=8, pady=4)
                 self.lbl_logo.pack(side="left", padx=(0, 12))
         except Exception:
-            self.lbl_logo = tk.Label(self.head_left, text="🐟", font=("Segoe UI Emoji", 24), bg=th["header_bg"], fg="#60A5FA")
+            self.lbl_logo = tk.Label(self.head_left, text="S.D.P", font=("Georgia", 13, "bold"), bg=th["badge_bg"], fg="#DFB460", padx=8, pady=4)
             self.lbl_logo.pack(side="left", padx=(0, 12))
 
         self.title_box = tk.Frame(self.head_left, bg=th["header_bg"])
@@ -6580,10 +6683,10 @@ class MonitoramentoApp:
 
         self.lbl_title = tk.Label(
             self.title_box,
-            text="S.D.P — Seguindo Dinheiro Público",
+            text="S . D . P  —  SEGUINDO DINHEIRO PÚBLICO",
             bg=th["header_bg"],
             fg=th["header_fg"],
-            font=("Segoe UI", 15, "bold"),
+            font=("Bahnschrift SemiCondensed", 16, "bold"),
         )
         self.lbl_title.pack(anchor="w")
 
@@ -6626,7 +6729,8 @@ class MonitoramentoApp:
         self.btn_settings.pack(side="right", padx=6)
 
         # Botão Alternância Rápida Claro / Escuro
-        toggle_text = "Modo Claro" if self.current_theme_key == "modo_escuro" else "Modo Escuro"
+        is_dark_now = self.current_theme_key in ("lua_cheia_noturno", "modo_escuro", "casino_verde_escuro")
+        toggle_text = "Modo Claro" if is_dark_now else "Modo Escuro"
         self.btn_theme_toggle = tk.Button(
             self.header_frame,
             text=toggle_text,
@@ -6653,7 +6757,7 @@ class MonitoramentoApp:
             relief="flat",
             bd=0,
             highlightbackground=th["card_border"],
-            highlightthickness=1,
+            highlightthickness=2,
         )
         self.kpi_strip.pack(fill="x")
         self.theme_kpi_dividers = []
@@ -6675,18 +6779,18 @@ class MonitoramentoApp:
             card = tk.Frame(self.kpi_strip, bg=th["card_bg"], bd=0)
             card.pack(side="left", fill="both", expand=True)
 
-            c_inner = tk.Frame(card, bg=th["card_bg"], padx=14, pady=8)
+            c_inner = tk.Frame(card, bg=th["card_bg"], padx=16, pady=10)
             c_inner.pack(side="left", fill="both", expand=True)
 
             lbl_t = tk.Label(c_inner, text=lbl, bg=th["card_bg"], fg=th["card_title"], font=("Segoe UI", 8, "bold"))
             lbl_t.pack(anchor="w")
-            lbl_v = tk.Label(c_inner, textvariable=var, bg=th["card_bg"], fg=th["card_value"], font=("Segoe UI", 12, "bold"))
-            lbl_v.pack(anchor="w", pady=(2, 0))
+            lbl_v = tk.Label(c_inner, textvariable=var, bg=th["card_bg"], fg=th["card_value"], font=("Bahnschrift SemiCondensed", 14, "bold"))
+            lbl_v.pack(anchor="w", pady=(3, 0))
 
             self.theme_kpi_cards.append((card, c_inner, lbl_t, lbl_v))
 
         # 3. Painel de Controle e Coleta
-        self.ctrl_panel = tk.Frame(self.root, bg=th["card_bg"], padx=16, pady=8, relief="flat", bd=0, highlightbackground=th["card_border"], highlightthickness=1)
+        self.ctrl_panel = tk.Frame(self.root, bg=th["card_bg"], padx=16, pady=8, relief="flat", bd=0, highlightbackground=th["card_border"], highlightthickness=2)
         self.ctrl_panel.pack(fill="x", padx=12, pady=(4, 6))
 
         # Seletor de Período
@@ -6703,13 +6807,14 @@ class MonitoramentoApp:
         # Botão Coletar
         self.btn_collect = tk.Button(
             self.ctrl_panel,
-            text="Coletar e Atualizar Dados",
+            text="COLETAR E ATUALIZAR DADOS",
             command=self.start_collection,
             bg=th["btn_primary_bg"],
             activebackground=th["btn_primary_bg"],
             fg=th["btn_primary_fg"],
-            font=("Segoe UI", 10, "bold"),
-            relief="flat",
+            font=("Bahnschrift SemiCondensed", 10, "bold"),
+            relief="solid",
+            bd=2,
             padx=14,
             pady=4,
             cursor="hand2",
@@ -6814,6 +6919,10 @@ class MonitoramentoApp:
         )
         self.btn_exp_alertas.pack(side="right", padx=2)
 
+        sep_ctrl = tk.Frame(self.ctrl_panel, bg=th["card_border"], width=1)
+        sep_ctrl.pack(side="right", fill="y", padx=8, pady=2)
+        self.theme_kpi_dividers.append(sep_ctrl)
+
         self.btn_auditoria_osint = tk.Button(
             self.ctrl_panel,
             text="OSINT BR",
@@ -6852,15 +6961,16 @@ class MonitoramentoApp:
 
         self.btn_busca_fts5 = tk.Button(
             self.ctrl_panel,
-            text="Busca Global",
+            text="BUSCA GLOBAL",
             command=self.open_global_fts5_search,
             bg=th["btn_primary_bg"],
             fg=th["btn_primary_fg"],
             activebackground=th["btn_primary_bg"],
-            font=("Segoe UI", 8, "bold"),
-            relief="flat",
+            font=("Bahnschrift SemiCondensed", 9, "bold"),
+            relief="solid",
+            bd=2,
             padx=8,
-            pady=4,
+            pady=3,
             cursor="hand2",
         )
         self.btn_busca_fts5.pack(side="right", padx=2)
@@ -7121,10 +7231,10 @@ class MonitoramentoApp:
         pref_banner.pack(fill="x")
         pref_title = tk.Label(
             pref_banner,
-            text=f"🏛️ PODER EXECUTIVO • {PREFEITURA_NAME.upper()}/{CITY_UF} • CNPJ {PREFEITURA_CNPJ_FORMATTED}",
+            text=f"PODER EXECUTIVO • {PREFEITURA_NAME.upper()}/{CITY_UF} • CNPJ {PREFEITURA_CNPJ_FORMATTED}",
             bg=th["banner_bg"],
             fg=th["banner_fg"],
-            font=("Segoe UI", 10, "bold"),
+            font=("Georgia", 10, "bold"),
         )
         pref_title.pack(side="left")
         self.pref_stats_var = tk.StringVar(value="")
@@ -7214,10 +7324,10 @@ class MonitoramentoApp:
         cam_banner.pack(fill="x")
         cam_title = tk.Label(
             cam_banner,
-            text=f"⚖️ PODER LEGISLATIVO • {CAMARA_PIRAPORA_NAME.upper()}/{CITY_UF} • CNPJ {CAMARA_PIRAPORA_CNPJ_FORMATTED}",
+            text=f"PODER LEGISLATIVO • {CAMARA_PIRAPORA_NAME.upper()}/{CITY_UF} • CNPJ {CAMARA_PIRAPORA_CNPJ_FORMATTED}",
             bg=th["banner_bg"],
             fg=th["banner_fg"],
-            font=("Segoe UI", 10, "bold"),
+            font=("Georgia", 10, "bold"),
         )
         cam_title.pack(side="left")
         self.cam_stats_var = tk.StringVar(value="")
@@ -7419,7 +7529,7 @@ class MonitoramentoApp:
         self.footer_label.pack(side="left")
 
     def create_treeview(self, parent, columns, sort_callback=None):
-        th = getattr(self, "theme", THEMES["clean_neutro"])
+        th = getattr(self, "theme", THEMES["lua_cheia"])
         frame = tk.Frame(parent, bg=th["tree_bg"])
         frame.pack(fill="both", expand=True)
 
@@ -8377,7 +8487,7 @@ class MonitoramentoApp:
         self.build_impostometro_panel_impl = None
 
     def build_impostometro_tab(self):
-        th = getattr(self, "theme", THEMES["clean_neutro"])
+        th = getattr(self, "theme", THEMES["lua_cheia"])
         top_card = tk.Frame(
             self.tab_impostometro,
             bg=th["card_bg"],
@@ -8486,7 +8596,7 @@ class MonitoramentoApp:
             or (PORTALS[0]["base_url"] if PORTALS else "https://impostometro.com.br/")
         ).strip()
 
-        th = getattr(self, "theme", THEMES["clean_neutro"])
+        th = getattr(self, "theme", THEMES["lua_cheia"])
         win = tk.Toplevel(self.root)
         win.title(f"Destino dos Impostos — {area}")
         win.geometry("1040x620")
@@ -8713,7 +8823,7 @@ class MonitoramentoApp:
         threading.Thread(target=_worker, daemon=True).start()
 
     def build_impostometro_panel(self, parent):
-        th = getattr(self, "theme", THEMES["clean_neutro"])
+        th = getattr(self, "theme", THEMES["lua_cheia"])
         box = tk.Frame(
             parent,
             bg=th["card_bg"],
@@ -8838,10 +8948,10 @@ class MonitoramentoApp:
 
         tk.Label(
             card_camara,
-            text="🏛️ PODER LEGISLATIVO — CÂMARA MUNICIPAL",
+            text="PODER LEGISLATIVO — CÂMARA MUNICIPAL",
             bg="#F0F4F8",
             fg="#102A45",
-            font=("Segoe UI", 10, "bold"),
+            font=("Georgia", 10, "bold"),
         ).pack(anchor="w")
 
         tk.Label(
@@ -8861,27 +8971,27 @@ class MonitoramentoApp:
 
         tk.Button(
             btn_box1,
-            text="🌐 Abrir Radar ATRICON da Câmara (e=9415)",
+            text="Abrir Radar ATRICON da Câmara (e=9415)",
             command=lambda: webbrowser.open(URL_ATRICON_CAMARA),
-            bg="#1C65B2",
-            fg="white",
+            bg="#152E24",
+            fg="#FAF7F0",
             font=("Segoe UI", 9, "bold"),
             relief="flat",
             padx=10,
-            pady=3,
+            pady=4,
             cursor="hand2",
         ).pack(side="left", padx=(0, 6))
 
         tk.Button(
             btn_box1,
-            text="🏛️ Portal da Câmara (pirapora.mg.leg.br)",
+            text="Portal da Câmara (pirapora.mg.leg.br)",
             command=lambda: webbrowser.open(URL_CAMARA_PORTAL),
-            bg="#ECEFF1",
-            fg="#102A45",
+            bg="#E8E1D3",
+            fg="#16221D",
             font=("Segoe UI", 9),
-            relief="groove",
-            padx=8,
-            pady=3,
+            relief="flat",
+            padx=10,
+            pady=4,
             cursor="hand2",
         ).pack(side="left")
 
@@ -8952,10 +9062,10 @@ class MonitoramentoApp:
         header.pack(fill="x")
         em_title = tk.Label(
             header,
-            text="🏛️ DESTINAÇÃO DE EMENDAS IMPOSITIVAS & TRANSFEREGOV • MUNICIPAL, ESTADUAL E FEDERAL (PIX)",
+            text="DESTINAÇÃO DE EMENDAS IMPOSITIVAS & TRANSFEREGOV • MUNICIPAL, ESTADUAL E FEDERAL (PIX)",
             bg=th["banner_bg"],
             fg=th["banner_fg"],
-            font=("Segoe UI", 10, "bold"),
+            font=("Georgia", 10, "bold"),
         )
         em_title.pack(side="left")
         self.emendas_stats_var = tk.StringVar(value="")
@@ -9065,7 +9175,7 @@ class MonitoramentoApp:
 
         tk.Button(
             row2,
-            text="🔍 Filtrar [Enter]",
+            text="Filtrar [Enter]",
             command=self.apply_emendas_filters,
             bg=th["btn_primary_bg"],
             fg=th["btn_primary_fg"],
@@ -9407,14 +9517,14 @@ class MonitoramentoApp:
 
         tk.Button(
             search_bar,
-            text="🔍 Buscar Servidor [Enter]",
+            text="Buscar Servidor [Enter]",
             command=self.apply_servant_filters,
-            bg="#0284C7",
-            fg="white",
+            bg=th["btn_primary_bg"],
+            fg=th["btn_primary_fg"],
             font=("Segoe UI", 8, "bold"),
             relief="flat",
             padx=10,
-            pady=2,
+            pady=3,
             cursor="hand2",
         ).pack(side="left", padx=4)
 
@@ -9496,14 +9606,14 @@ class MonitoramentoApp:
 
         tk.Button(
             search_bar,
-            text="🔍 Rastrear [Enter]",
+            text="Rastrear [Enter]",
             command=self.apply_advertising_filters,
             bg=th["btn_primary_bg"],
             fg=th["btn_primary_fg"],
             font=("Segoe UI", 8, "bold"),
             relief="flat",
             padx=10,
-            pady=2,
+            pady=3,
             cursor="hand2",
         ).pack(side="left", padx=4)
 
@@ -9597,14 +9707,14 @@ class MonitoramentoApp:
 
         tk.Button(
             search_bar,
-            text="🔍 Filtrar Diárias [Enter]",
+            text="Filtrar Diárias [Enter]",
             command=self.apply_diarias_filters,
-            bg="#0D9488",
-            fg="white",
+            bg=th["btn_primary_bg"],
+            fg=th["btn_primary_fg"],
             font=("Segoe UI", 8, "bold"),
             relief="flat",
             padx=10,
-            pady=2,
+            pady=3,
             cursor="hand2",
         ).pack(side="left", padx=4)
 
@@ -9676,14 +9786,14 @@ class MonitoramentoApp:
 
         tk.Button(
             search_bar,
-            text="🔍 Filtrar [Enter]",
+            text="Filtrar [Enter]",
             command=self.apply_obras_filters,
-            bg="#475569",
-            fg="white",
+            bg=th["btn_primary_bg"],
+            fg=th["btn_primary_fg"],
             font=("Segoe UI", 8, "bold"),
             relief="flat",
             padx=10,
-            pady=2,
+            pady=3,
             cursor="hand2",
         ).pack(side="left", padx=4)
 
@@ -9755,14 +9865,14 @@ class MonitoramentoApp:
 
         tk.Button(
             search_bar,
-            text="🔍 Filtrar Veículos [Enter]",
+            text="Filtrar Veículos [Enter]",
             command=self.apply_veiculos_filters,
-            bg="#2563EB",
-            fg="white",
+            bg=th["btn_primary_bg"],
+            fg=th["btn_primary_fg"],
             font=("Segoe UI", 8, "bold"),
             relief="flat",
             padx=10,
-            pady=2,
+            pady=3,
             cursor="hand2",
         ).pack(side="left", padx=4)
 

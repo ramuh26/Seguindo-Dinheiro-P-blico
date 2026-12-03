@@ -17,20 +17,20 @@ def open_global_fts5_modal(app_instance) -> None:
     """Abre janela de busca global instantânea via SQLite FTS5 (BM25) sem acentos."""
     th = app_instance.theme
     win = tk.Toplevel(app_instance.root)
-    win.title("🔍 Busca Global Instantânea (FTS5 / BM25)")
+    win.title("Busca Global Instantânea (FTS5 / BM25)")
     win.geometry("980x600")
     win.minsize(780, 460)
     win.configure(bg=th["window_bg"])
 
     # Cabeçalho
-    header = tk.Frame(win, bg=th["header_bg"], padx=16, pady=10)
+    header = tk.Frame(win, bg=th["header_bg"], padx=16, pady=12)
     header.pack(fill="x")
     tk.Label(
         header,
-        text="🔍 BUSCA GLOBAL INSTANTÂNEA (SQLite FTS5 — BM25)",
+        text="BUSCA GLOBAL INSTANTÂNEA (SQLite FTS5 — BM25)",
         bg=th["header_bg"],
         fg=th["header_fg"],
-        font=("Segoe UI", 12, "bold"),
+        font=("Bahnschrift SemiCondensed", 13, "bold"),
     ).pack(anchor="w")
     tk.Label(
         header,
@@ -171,19 +171,19 @@ def open_osint_audit_modal(app_instance) -> None:
     """Abre painel de Inteligência OSINT Brasil (CNPJ/QSA, IPCA, FIPE e sinais de auditoria)."""
     th = app_instance.theme
     win = tk.Toplevel(app_instance.root)
-    win.title("🕵️ Auditoria OSINT Brasil (BrasilAPI / ReceitaWS / IPCA / FIPE)")
+    win.title("Auditoria OSINT Brasil (BrasilAPI / ReceitaWS / IPCA / FIPE)")
     win.geometry("1020x650")
     win.minsize(820, 500)
     win.configure(bg=th["window_bg"])
 
-    header = tk.Frame(win, bg=th["header_bg"], padx=16, pady=10)
+    header = tk.Frame(win, bg=th["header_bg"], padx=16, pady=12)
     header.pack(fill="x")
     tk.Label(
         header,
-        text="🕵️ AUDITORIA OSINT BRASIL — CRUZAMENTO DE FORNECEDORES & INDICADORES",
+        text="AUDITORIA OSINT BRASIL — CRUZAMENTO DE FORNECEDORES & INDICADORES",
         bg=th["header_bg"],
         fg=th["header_fg"],
-        font=("Segoe UI", 12, "bold"),
+        font=("Bahnschrift SemiCondensed", 13, "bold"),
     ).pack(anchor="w")
     tk.Label(
         header,

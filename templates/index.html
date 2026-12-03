@@ -1,201 +1,339 @@
 <!DOCTYPE html>
-<html lang="pt-BR" data-theme="light">
+<html lang="pt-BR">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>S.D.P — Seguindo Dinheiro Público</title>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#FFFFFF" id="meta-theme-color" />
+  <meta name="description" content="S.D.P — Seguindo Dinheiro Público: Portal independente de auditoria cívica municipal, contratos, emendas, servidores, obras e destinação tributária." />
+  <meta property="og:title" content="S.D.P — Seguindo Dinheiro Público | Auditoria Cívica" />
+  <meta property="og:description" content="Consulte contratos, sinais de atenção, empenhos, servidores, emendas e Impostômetro em tempo real com fontes oficiais." />
+  <meta property="og:type" content="website" />
+  <title>S.D.P — Seguindo Dinheiro Público | Auditoria Cívica</title>
+  <link rel="icon" href="/favicon.png" type="image/png" />
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Plus+Jakarta+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
   <style>
-    /* Sistema Editorial Cívico v5.0 — Casino Verde & Latão (Pantone 2411 U + 7527 U + Latão Escovado) */
+    /* Lua Cheia — Minimalismo Editorial Suíço / Jurídico Preto & Branco (flat) */
     :root {
-      --bg: #F3EFE6;
-      --surface: #FBF9F4;
-      --surface-subtle: #EFEAE0;
-      --surface-hover: #E7E1D3;
-      --ink: #16221D;
-      --ink-secondary: #485850;
-      --ink-muted: #67766E;
-      --border: #DDD6C7;
-      --border-strong: #C8BFAE;
-      --header-bg: #152E24;
-      --header-ink: #F7F3EA;
-      --header-sub: #B5C7BE;
-      --accent: #1C4A39;
-      --accent-hover: #133529;
-      --accent-soft: #E8F0EC;
-      --brass: #B8862D;
-      --brass-soft: #F7EED8;
-      --positive: #1C5E49;
-      --warning: #B3771E;
-      --warning-soft: #FBF1DB;
-      --danger: #B33A22;
-      --danger-soft: #FBE6E1;
-      --font-sans: "IBM Plex Sans", "Segoe UI", -apple-system, BlinkMacSystemFont, sans-serif;
-      --font-serif: "Newsreader", Georgia, Cambria, serif;
-      --font-mono: "IBM Plex Mono", "Cascadia Mono", Consolas, monospace;
-      --radius: 8px;
-      --shadow-soft: 0 14px 30px -20px rgba(15, 35, 27, 0.28);
+      --bg: #FFFFFF;
+      --surface: #FFFFFF;
+      --surface-elevated: #F5F5F5;
+      --surface-hover: #F5F5F5;
+      --surface-structural: #E5E4E4;
+      --bg-dark: #000000;
+      --border: #E5E4E4;
+      --border-solid: #000000;
+      --border-strong: #000000;
+      --ink: #000000;
+      --ink-inverse: #FFFFFF;
+      --ink-secondary: #525252;
+      --ink-muted: #525252;
+      --header-bg: rgba(255, 255, 255, 0.96);
+      --header-fg: #000000;
+      --header-sub: #525252;
+      --accent: #000000;
+      --accent-soft: #F5F5F5;
+      --positive: #1B5E20;
+      --positive-soft: #E8F5E9;
+      --warning: #B45309;
+      --warning-soft: #FEF3C7;
+      --danger: #E74E18;
+      --danger-soft: #FDECE6;
+      --dock-bg: #000000;
+      --dock-ink: #FFFFFF;
+      --dock-muted: #CCCCCC;
+      --shadow-card: none;
+      --font-display: 'Barlow Condensed', 'Bahnschrift SemiCondensed', 'Arial Narrow', sans-serif;
+      --font-sans: 'Plus Jakarta Sans', 'Segoe UI', system-ui, sans-serif;
+      --font-mono: ui-monospace, 'Cascadia Mono', Consolas, monospace;
+      --ease-zachmann: cubic-bezier(0.65, 0, 0.35, 1);
+      --radius: 0px;
     }
 
-    [data-theme="dark"] {
-      --bg: #0C1713;
-      --surface: #14261F;
-      --surface-subtle: #192F27;
-      --surface-hover: #203B31;
-      --ink: #F4F0E7;
-      --ink-secondary: #A9BEB4;
-      --ink-muted: #7F978C;
-      --border: #254035;
-      --border-strong: #35584A;
-      --header-bg: #09120F;
-      --header-ink: #F5F1E8;
-      --header-sub: #95ABA0;
-      --accent: #DFB460;
-      --accent-hover: #ECC87E;
-      --accent-soft: rgba(223, 180, 96, 0.14);
-      --brass: #DFB460;
-      --brass-soft: rgba(223, 180, 96, 0.16);
-      --positive: #52C49B;
-      --warning: #E5B454;
-      --warning-soft: rgba(229, 180, 84, 0.15);
-      --danger: #F07B65;
-      --danger-soft: rgba(240, 123, 101, 0.15);
-      --shadow-soft: 0 18px 36px -20px rgba(0, 0, 0, 0.58);
+    :root[data-theme="dark"] {
+      --bg: #000000;
+      --surface: #0F0F0F;
+      --surface-elevated: #1A1A1A;
+      --surface-hover: #1A1A1A;
+      --surface-structural: #2E2E2E;
+      --bg-dark: #FFFFFF;
+      --border: #2E2E2E;
+      --border-solid: #FFFFFF;
+      --border-strong: #FFFFFF;
+      --ink: #FFFFFF;
+      --ink-inverse: #000000;
+      --ink-secondary: #B3B3B3;
+      --ink-muted: #B3B3B3;
+      --header-bg: rgba(0, 0, 0, 0.96);
+      --header-fg: #FFFFFF;
+      --header-sub: #B3B3B3;
+      --accent: #FFFFFF;
+      --accent-soft: #1A1A1A;
+      --positive: #66BB6A;
+      --positive-soft: rgba(102, 187, 106, 0.16);
+      --warning: #FFB74D;
+      --warning-soft: rgba(255, 183, 77, 0.16);
+      --danger: #FF6B3D;
+      --danger-soft: rgba(255, 107, 61, 0.16);
+      --dock-bg: #0F0F0F;
+      --dock-ink: #FFFFFF;
+      --dock-muted: #A8A8A8;
+      --shadow-card: none;
     }
 
-    * {
+    *, *::before, *::after {
       box-sizing: border-box;
       margin: 0;
       padding: 0;
     }
 
+    html {
+      scroll-behavior: smooth;
+    }
+
     body {
       font-family: var(--font-sans);
+      font-weight: 300;
       background: var(--bg);
       color: var(--ink);
-      line-height: 1.5;
+      line-height: 1.45;
+      font-size: 15px;
       -webkit-font-smoothing: antialiased;
     }
 
-    /* Cabeçalho Institucional Casino Verde Fosco (Justaposição + Filete Latão) */
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+
+    .skip-link {
+      position: absolute;
+      left: -999px;
+      top: 10px;
+      background: var(--bg-dark);
+      color: var(--ink-inverse);
+      padding: 8px 14px;
+      border: 2px solid var(--border-solid);
+      font-family: var(--font-display);
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      font-size: 0.85rem;
+      z-index: 120;
+    }
+    .skip-link:focus {
+      left: 14px;
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--border-solid);
+      outline-offset: 2px;
+    }
+
+    /* Cabeçalho Sticky Minimalista Lua Cheia */
     .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 70;
       background: var(--header-bg);
-      color: var(--header-ink);
-      border-bottom: 2px solid var(--brass);
-      box-shadow: var(--shadow-soft);
+      backdrop-filter: blur(8px);
+      color: var(--header-fg);
+      border-bottom: 1px solid var(--border);
     }
 
     .topbar-inner {
-      max-width: 1440px;
+      max-width: 1240px;
       margin: 0 auto;
-      padding: 14px 24px;
+      padding: 18px 28px;
       display: flex;
-      justify-content: space-between;
       align-items: center;
-      gap: 16px;
+      justify-content: space-between;
+      gap: 20px;
       flex-wrap: wrap;
     }
 
     .brand {
       display: flex;
       align-items: center;
-      gap: 12px;
+      gap: 14px;
+    }
+
+    .brand-seal {
+      width: 40px;
+      height: 40px;
+      border-radius: 0;
+      border: 2px solid var(--border-solid);
+      background: var(--bg-dark);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .brand-copy {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .brand-top-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
       flex-wrap: wrap;
     }
 
-    .brand-logo {
-      width: 36px;
-      height: 36px;
-      flex-shrink: 0;
-      border-radius: 9px;
-      box-shadow: 0 6px 16px -8px rgba(0, 0, 0, 0.55);
-    }
-
     .brand-mark {
-      font-family: var(--font-mono);
-      font-size: 0.74rem;
-      font-weight: 600;
-      letter-spacing: 0.1em;
-      color: #F4D891;
-      background: rgba(223, 180, 96, 0.14);
-      padding: 3px 8px;
-      border-radius: 4px;
-      border: 1px solid rgba(223, 180, 96, 0.35);
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: 0.85rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--ink);
+      border: 1px solid var(--border-solid);
+      padding: 2px 7px;
+      border-radius: 0;
     }
 
     .brand h1 {
-      font-family: var(--font-serif);
-      font-size: 1.42rem;
-      font-weight: 600;
-      letter-spacing: -0.015em;
-      color: var(--header-ink);
+      font-family: var(--font-display);
+      font-size: 1.38rem;
+      font-weight: 700;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      line-height: 1;
     }
 
     .brand-city {
-      font-size: 0.85rem;
+      font-family: var(--font-sans);
+      font-size: 0.78rem;
+      font-weight: 500;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
       color: var(--header-sub);
-      padding-left: 12px;
-      border-left: 1px solid rgba(247, 243, 234, 0.22);
     }
 
     .topbar-actions {
       display: flex;
       align-items: center;
-      gap: 12px;
+      gap: 14px;
+      flex-wrap: wrap;
     }
 
     .status-line {
-      font-size: 0.78rem;
-      color: var(--header-sub);
       font-family: var(--font-mono);
+      font-size: 0.74rem;
+      color: var(--header-sub);
+      padding: 4px 10px;
+      border: 1px solid var(--border-solid);
+      border-radius: 0;
     }
 
+    /* Botão link assinatura zachmann.law (varredura vertical 2px -> 100%) */
     .btn-ghost {
-      background: rgba(255, 255, 255, 0.06);
-      color: var(--header-ink);
-      border: 1px solid rgba(247, 243, 234, 0.24);
-      border-radius: var(--radius);
-      padding: 6px 12px;
-      font-family: var(--font-sans);
-      font-size: 0.82rem;
-      font-weight: 500;
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      background: transparent;
+      color: var(--ink);
+      border: none;
+      border-bottom: 2px solid var(--border-solid);
+      border-radius: 0;
+      padding: 5px 12px;
+      font-family: var(--font-display);
+      font-size: 0.95rem;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
       cursor: pointer;
-      transition: background 0.15s, color 0.15s, border-color 0.15s;
+      z-index: 1;
+      transition: color 250ms var(--ease-zachmann);
+    }
+
+    .btn-ghost::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 0%;
+      background: var(--bg-dark);
+      z-index: -1;
+      transition: height 250ms var(--ease-zachmann);
     }
 
     .btn-ghost:hover {
-      background: rgba(223, 180, 96, 0.16);
-      color: #FFFFFF;
-      border-color: var(--brass);
+      color: var(--ink-inverse);
+    }
+
+    .btn-ghost:hover::before {
+      height: 100%;
     }
 
     /* Container Principal */
     .container {
-      max-width: 1440px;
+      max-width: 1240px;
       margin: 0 auto;
-      padding: 22px 24px 36px;
+      padding: 36px 28px 64px;
     }
 
-    /* Faixa Única de Indicadores (Frame in a Frame com sombra suave -135°) */
+    /* Hero Editorial com Borda 7px (zm-hero) */
+    .editorial-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 16px;
+      flex-wrap: wrap;
+      border-bottom: 7px solid var(--border-solid);
+      padding-bottom: 24px;
+      margin-bottom: 28px;
+    }
+
+    .editorial-eyebrow {
+      font-family: var(--font-display);
+      font-size: 0.85rem;
+      font-weight: 700;
+      letter-spacing: 0.24em;
+      text-transform: uppercase;
+      color: var(--ink-secondary);
+      margin-bottom: 6px;
+    }
+
+    .editorial-title {
+      font-family: var(--font-display);
+      font-size: clamp(1.9rem, 3.6vw, 3.1rem);
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      line-height: 0.98;
+    }
+
+    .editorial-kbd {
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      color: var(--ink-secondary);
+      border: 1px solid var(--border);
+      padding: 4px 10px;
+    }
+
+    /* Faixa Métrica Única (6 Indicadores Flat Suíços) */
     .metrics-strip {
       display: grid;
-      grid-template-columns: repeat(6, minmax(0, 1fr));
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-top: 3px solid var(--brass);
-      border-radius: var(--radius);
-      box-shadow: var(--shadow-soft);
-      margin-bottom: 20px;
+      grid-template-columns: repeat(6, 1fr);
+      background: var(--surface-elevated);
+      border: 2px solid var(--border-solid);
+      border-radius: 0;
+      margin-bottom: 28px;
+      overflow: hidden;
+      box-shadow: none;
     }
 
     .metric-cell {
-      padding: 16px 20px;
-      border-right: 1px solid var(--border);
+      padding: 16px 16px;
+      border-right: 1px solid var(--border-solid);
       display: flex;
       flex-direction: column;
-      gap: 4px;
+      gap: 5px;
+      min-width: 0;
     }
 
     .metric-cell:last-child {
@@ -203,20 +341,23 @@
     }
 
     .metric-label {
-      font-size: 0.72rem;
-      font-weight: 600;
+      font-family: var(--font-display);
+      font-size: 0.78rem;
+      font-weight: 700;
       text-transform: uppercase;
-      letter-spacing: 0.06em;
-      color: var(--ink-muted);
+      letter-spacing: 0.14em;
+      color: var(--ink-secondary);
     }
 
     .metric-value {
-      font-family: var(--font-sans);
+      font-family: var(--font-display);
       font-variant-numeric: tabular-nums;
-      font-size: 1.45rem;
+      font-size: 1.55rem;
       font-weight: 700;
       color: var(--ink);
-      letter-spacing: -0.02em;
+      letter-spacing: 0.02em;
+      line-height: 1.05;
+      word-break: break-word;
     }
 
     .metric-value.is-money {
@@ -224,53 +365,78 @@
     }
 
     .metric-value.is-alert {
-      color: var(--warning);
+      color: var(--danger);
     }
 
     .metric-note {
-      font-size: 0.76rem;
-      color: var(--ink-muted);
+      font-size: 0.74rem;
+      color: var(--ink-secondary);
     }
 
-    /* Navegação por Abas com Sublinhado Institucional */
+    .metric-note a {
+      color: inherit;
+      text-decoration: underline;
+      text-underline-offset: 2px;
+    }
+
+    /* Abas de Categoria no estilo .zm-link */
     .nav-strip {
       display: flex;
-      gap: 4px;
-      border-bottom: 1px solid var(--border);
-      margin-bottom: 16px;
+      gap: 8px;
+      margin-bottom: 20px;
       overflow-x: auto;
       scrollbar-width: thin;
+      padding-bottom: 4px;
     }
 
     .nav-tab {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
       background: transparent;
       border: none;
-      border-bottom: 2px solid transparent;
-      padding: 10px 14px;
-      font-family: var(--font-sans);
-      font-size: 0.86rem;
-      font-weight: 500;
-      color: var(--ink-secondary);
+      border-bottom: 2px solid var(--border-solid);
+      padding: 6px 12px;
+      font-family: var(--font-display);
+      font-size: 0.94rem;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--ink);
       cursor: pointer;
       white-space: nowrap;
-      transition: color 0.15s, border-color 0.15s;
+      z-index: 1;
+      transition: color 250ms var(--ease-zachmann);
     }
 
-    .nav-tab:hover {
-      color: var(--ink);
+    .nav-tab::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 0%;
+      background: var(--bg-dark);
+      z-index: -1;
+      transition: height 250ms var(--ease-zachmann);
     }
 
+    .nav-tab:hover,
     .nav-tab.active {
-      color: var(--accent);
-      font-weight: 600;
-      border-bottom-color: var(--accent);
+      color: var(--ink-inverse);
     }
 
-    /* Superfície da Tabela e Controles */
+    .nav-tab:hover::before,
+    .nav-tab.active::before {
+      height: 100%;
+    }
+
+    /* Painel do Livro-Razão Público */
     .ledger-panel {
       background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
+      border: 2px solid var(--border-solid);
+      border-radius: 0;
+      box-shadow: none;
       overflow: hidden;
     }
 
@@ -278,41 +444,41 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 12px;
-      padding: 14px 18px;
-      border-bottom: 1px solid var(--border);
-      background: var(--surface-subtle);
+      gap: 16px;
+      padding: 16px 20px;
+      border-bottom: 2px solid var(--border-solid);
+      background: var(--surface-elevated);
       flex-wrap: wrap;
     }
 
     .toolbar-left {
+      flex: 1;
+      min-width: 240px;
       display: flex;
       align-items: center;
       gap: 10px;
-      flex: 1;
-      min-width: 240px;
     }
 
     .search-input {
       width: 100%;
-      max-width: 420px;
-      padding: 8px 12px;
-      font-family: var(--font-sans);
-      font-size: 0.875rem;
+      max-width: 500px;
+      background: transparent;
       color: var(--ink);
-      background: var(--surface);
-      border: 1px solid var(--border-strong);
-      border-radius: var(--radius);
+      border: none;
+      border-bottom: 2px solid var(--border-solid);
+      border-radius: 0;
+      padding: 8px 4px;
+      font-family: var(--font-sans);
+      font-size: 0.92rem;
       outline: none;
-      transition: border-color 0.15s;
-    }
-
-    .search-input:focus {
-      border-color: var(--accent);
     }
 
     .search-input::placeholder {
-      color: var(--ink-muted);
+      color: var(--ink-secondary);
+      font-family: var(--font-display);
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      font-size: 0.82rem;
     }
 
     .toolbar-right {
@@ -323,82 +489,107 @@
 
     .record-count {
       font-family: var(--font-mono);
-      font-variant-numeric: tabular-nums;
       font-size: 0.8rem;
       color: var(--ink-secondary);
+      font-variant-numeric: tabular-nums;
     }
 
+    /* Botão Primário Assinatura Lua Cheia (4px solid + sweep horizontal) */
     .btn-primary {
-      background: var(--accent);
-      color: #FFFFFF;
-      border: 1px solid var(--accent);
-      border-radius: var(--radius);
-      padding: 7px 14px;
-      font-family: var(--font-sans);
-      font-size: 0.84rem;
-      font-weight: 500;
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--surface);
+      color: var(--ink);
+      border: 4px solid var(--border-solid);
+      border-radius: 3px;
+      padding: 8px 20px;
+      font-family: var(--font-display);
+      font-size: 0.95rem;
+      font-weight: 700;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
       cursor: pointer;
-      transition: background 0.15s;
+      overflow: hidden;
+      z-index: 1;
+      transition: color 360ms var(--ease-zachmann), transform 120ms ease;
+    }
+
+    .btn-primary::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 0%;
+      height: 100%;
+      background: var(--bg-dark);
+      z-index: -1;
+      transition: width 400ms var(--ease-zachmann);
     }
 
     .btn-primary:hover {
-      background: var(--accent-hover);
+      color: var(--ink-inverse);
     }
 
-    [data-theme="dark"] .btn-primary {
-      color: #0D1117;
-      font-weight: 600;
+    .btn-primary:hover::before {
+      width: 100%;
     }
 
-    /* Tabela de Dados Tabulares */
+    .btn-primary:active {
+      transform: scale(0.985);
+    }
+
     .table-wrap {
       overflow-x: auto;
-      max-height: 66vh;
+      max-height: 62vh;
+      overflow-y: auto;
     }
 
     table {
       width: 100%;
       border-collapse: collapse;
-      font-size: 0.86rem;
-      font-variant-numeric: tabular-nums;
+      text-align: left;
     }
 
     thead th {
       position: sticky;
       top: 0;
       z-index: 2;
-      background: var(--surface-subtle);
-      color: var(--ink-secondary);
-      font-size: 0.74rem;
-      font-weight: 600;
+      background: var(--bg-dark);
+      color: var(--ink-inverse);
+      font-family: var(--font-display);
+      font-size: 0.86rem;
+      font-weight: 700;
       text-transform: uppercase;
-      letter-spacing: 0.04em;
-      text-align: left;
-      padding: 11px 16px;
-      border-bottom: 1px solid var(--border-strong);
+      letter-spacing: 0.12em;
+      padding: 12px 16px;
+      border-bottom: 2px solid var(--border-solid);
       white-space: nowrap;
       cursor: pointer;
       user-select: none;
     }
 
     thead th:hover {
-      color: var(--ink);
+      opacity: 0.88;
     }
 
     thead th.sort-asc::after {
       content: " ↑";
-      color: var(--accent);
     }
 
     thead th.sort-desc::after {
       content: " ↓";
-      color: var(--accent);
     }
 
     tbody tr {
       border-bottom: 1px solid var(--border);
       cursor: pointer;
-      transition: background 0.1s;
+      transition: background-color 140ms ease;
+    }
+
+    tbody tr:nth-child(even) {
+      background: var(--surface-elevated);
     }
 
     tbody tr:last-child {
@@ -406,28 +597,36 @@
     }
 
     tbody tr:hover {
-      background: var(--surface-hover);
+      background: var(--bg-dark);
+      color: var(--ink-inverse);
+    }
+
+    tbody tr:hover td,
+    tbody tr:hover td.col-mono {
+      color: var(--ink-inverse);
     }
 
     tbody td {
-      padding: 10px 16px;
+      padding: 11px 16px;
       color: var(--ink);
       vertical-align: top;
       max-width: 340px;
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
+      font-size: 0.88rem;
     }
 
     td.col-mono {
       font-family: var(--font-mono);
-      font-size: 0.81rem;
+      font-size: 0.8rem;
       color: var(--ink-secondary);
     }
 
     td.col-money {
       font-family: var(--font-mono);
-      font-weight: 500;
+      font-variant-numeric: tabular-nums;
+      font-weight: 600;
       text-align: right;
       white-space: nowrap;
     }
@@ -435,10 +634,13 @@
     .tag {
       display: inline-block;
       padding: 2px 8px;
-      border-radius: 4px;
-      font-size: 0.75rem;
-      font-weight: 600;
-      letter-spacing: 0.01em;
+      border-radius: 0;
+      border: 1px solid currentColor;
+      font-family: var(--font-display);
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
     }
 
     .tag-alta {
@@ -453,38 +655,47 @@
 
     .tag-baixa {
       background: var(--accent-soft);
-      color: var(--accent);
+      color: var(--ink);
     }
 
     .state-msg {
       padding: 48px 24px;
       text-align: center;
       color: var(--ink-muted);
-      font-size: 0.9rem;
+      font-size: 0.92rem;
     }
 
-    /* Rodapé Discreto */
+    /* Faixa Binária Preta: Rodapé (zm-dark-band) */
+    .footer-band {
+      background: #000000;
+      color: #FFFFFF;
+      border-top: 2px solid var(--border-solid);
+      padding: 36px 28px 96px;
+      margin-top: 24px;
+    }
+
     .footer {
-      margin-top: 18px;
+      max-width: 1240px;
+      margin: 0 auto;
       display: flex;
       justify-content: space-between;
       align-items: center;
-      font-size: 0.78rem;
-      color: var(--ink-muted);
+      font-size: 0.82rem;
+      color: rgba(255, 255, 255, 0.82);
       flex-wrap: wrap;
-      gap: 8px;
+      gap: 12px;
     }
 
-    /* Modal de Detalhamento (Largura Editorial <= 72ch) */
+    /* Modal de Ficha Oficial Flat Suíço */
     .modal-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(15, 23, 42, 0.55);
+      background: rgba(0, 0, 0, 0.72);
       display: none;
       align-items: center;
       justify-content: center;
       padding: 20px;
-      z-index: 50;
+      z-index: 80;
     }
 
     .modal-backdrop.open {
@@ -493,19 +704,21 @@
 
     .modal-dialog {
       background: var(--surface);
-      border: 1px solid var(--border-strong);
-      border-radius: var(--radius);
+      border: 3px solid var(--border-solid);
+      border-radius: 0;
       width: 100%;
-      max-width: 720px;
+      max-width: 740px;
       max-height: 86vh;
       display: flex;
       flex-direction: column;
-      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.22);
+      box-shadow: none;
     }
 
     .modal-header {
-      padding: 16px 20px;
-      border-bottom: 1px solid var(--border);
+      padding: 16px 22px;
+      border-bottom: 2px solid var(--border-solid);
+      background: var(--bg-dark);
+      color: var(--ink-inverse);
       display: flex;
       justify-content: space-between;
       align-items: center;
@@ -513,119 +726,200 @@
     }
 
     .modal-header h2 {
-      font-family: var(--font-serif);
-      font-size: 1.2rem;
-      font-weight: 600;
-      color: var(--ink);
+      font-family: var(--font-display);
+      font-size: 1.3rem;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      line-height: 1.15;
     }
 
     .modal-close {
       background: transparent;
-      border: 1px solid var(--border);
-      color: var(--ink-secondary);
-      width: 30px;
-      height: 30px;
-      border-radius: 4px;
-      cursor: pointer;
-      font-size: 1rem;
+      color: var(--ink-inverse);
+      border: 1px solid var(--ink-inverse);
+      width: 32px;
+      height: 32px;
+      border-radius: 0;
+      font-size: 1.25rem;
       line-height: 1;
+      cursor: pointer;
     }
 
     .modal-close:hover {
-      background: var(--surface-hover);
-      color: var(--ink);
+      background: var(--ink-inverse);
+      color: var(--bg-dark);
     }
 
     .modal-body {
-      padding: 18px 20px;
+      padding: 18px 22px;
       overflow-y: auto;
-      display: grid;
-      gap: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
     }
 
     .detail-row {
       display: grid;
-      grid-template-columns: 165px 1fr;
+      grid-template-columns: 180px 1fr;
       gap: 12px;
       padding-bottom: 10px;
       border-bottom: 1px solid var(--border);
-      font-size: 0.875rem;
     }
 
     .detail-row:last-child {
       border-bottom: none;
-      padding-bottom: 0;
     }
 
     .detail-key {
-      font-size: 0.76rem;
-      font-weight: 600;
+      font-family: var(--font-display);
+      font-size: 0.85rem;
+      font-weight: 700;
       text-transform: uppercase;
-      letter-spacing: 0.04em;
-      color: var(--ink-muted);
-      padding-top: 2px;
+      letter-spacing: 0.1em;
+      color: var(--ink-secondary);
     }
 
     .detail-val {
-      color: var(--ink);
+      font-size: 0.92rem;
       word-break: break-word;
-      max-width: 65ch;
+      max-width: 66ch;
     }
 
     .detail-val a {
-      color: var(--accent);
+      color: var(--ink);
+      font-weight: 600;
       text-decoration: underline;
       text-underline-offset: 2px;
     }
 
-    @media (max-width: 1024px) {
+    /* Barra Flutuante P&B Minimalista */
+    .floating-pill-dock {
+      position: fixed;
+      left: 50%;
+      bottom: 18px;
+      transform: translateX(-50%);
+      z-index: 60;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 6px;
+      background: #000000;
+      color: #FFFFFF;
+      border: 2px solid #FFFFFF;
+      border-radius: 3px;
+      box-shadow: none;
+    }
+
+    .dock-pill-btn {
+      background: transparent;
+      color: #CCCCCC;
+      border: none;
+      border-radius: 0;
+      padding: 7px 14px;
+      font-family: var(--font-display);
+      font-size: 0.88rem;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background-color 180ms var(--ease-zachmann), color 180ms var(--ease-zachmann);
+    }
+
+    .dock-pill-btn:hover {
+      color: #FFFFFF;
+    }
+
+    .dock-pill-btn.active {
+      background: #FFFFFF;
+      color: #000000;
+    }
+
+    .dock-divider {
+      width: 1px;
+      height: 18px;
+      background: rgba(255, 255, 255, 0.35);
+      margin: 0 2px;
+    }
+
+    @media (max-width: 1120px) {
       .metrics-strip {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
+        grid-template-columns: repeat(3, 1fr);
       }
-      .metric-cell {
-        border-bottom: 1px solid var(--border);
+      .metric-cell:nth-child(3n) {
+        border-right: none;
+      }
+      .metric-cell:nth-child(-n+3) {
+        border-bottom: 1px solid var(--border-solid);
       }
     }
 
-    @media (max-width: 640px) {
-      .topbar-inner, .container {
-        padding-left: 16px;
-        padding-right: 16px;
+    @media (max-width: 680px) {
+      .topbar-inner {
+        padding: 14px 16px;
+      }
+      .container {
+        padding: 20px 14px 56px;
       }
       .metrics-strip {
-        grid-template-columns: 1fr;
+        grid-template-columns: repeat(2, 1fr);
       }
       .metric-cell {
+        border-right: 1px solid var(--border-solid);
+        border-bottom: 1px solid var(--border-solid);
+      }
+      .metric-cell:nth-child(2n) {
         border-right: none;
+      }
+      .metric-cell:nth-last-child(-n+2) {
+        border-bottom: none;
       }
       .detail-row {
         grid-template-columns: 1fr;
         gap: 4px;
       }
+      .floating-pill-dock {
+        width: calc(100% - 20px);
+        max-width: 480px;
+        overflow-x: auto;
+        justify-content: flex-start;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
     }
   </style>
 </head>
 <body>
+  <a class="skip-link" href="#ledgerSection">Pular para registros fiscalizados</a>
+
   <header class="topbar">
     <div class="topbar-inner">
       <div class="brand">
-        <svg class="brand-logo" viewBox="0 0 512 512" aria-hidden="true">
-          <defs>
-            <linearGradient id="sdpWebBg" x1="12%" y1="10%" x2="88%" y2="90%"><stop offset="0%" stop-color="#264D3E"/><stop offset="100%" stop-color="#0D1F18"/></linearGradient>
-            <linearGradient id="sdpWebBrass" x1="15%" y1="10%" x2="85%" y2="90%"><stop offset="0%" stop-color="#F5D993"/><stop offset="100%" stop-color="#B0812B"/></linearGradient>
-          </defs>
-          <rect x="20" y="20" width="472" height="472" rx="112" fill="url(#sdpWebBg)" stroke="#DFB460" stroke-opacity="0.45" stroke-width="6"/>
-          <path d="M 314 314 L 386 386" stroke="url(#sdpWebBrass)" stroke-width="40" stroke-linecap="round"/>
-          <circle cx="228" cy="228" r="118" fill="#10251E" stroke="#F7F3EA" stroke-width="28"/>
-          <rect x="166" y="242" width="26" height="46" rx="8" fill="#F7F3EA" fill-opacity="0.88"/>
-          <rect x="215" y="204" width="26" height="84" rx="8" fill="#F7F3EA"/>
-          <rect x="264" y="166" width="26" height="122" rx="8" fill="url(#sdpWebBrass)"/>
-          <rect x="154" y="298" width="148" height="10" rx="5" fill="url(#sdpWebBrass)"/>
-        </svg>
-        <span class="brand-mark">S.D.P</span>
-        <h1>Seguindo Dinheiro Público</h1>
-        <span class="brand-city" id="city-label">Carregando município...</span>
+        <div class="brand-seal" aria-hidden="true">
+          <svg width="24" height="24" viewBox="0 0 360 360" fill="none">
+            <rect x="148" y="182" width="20" height="48" fill="#FFFFFF"/>
+            <rect x="184" y="152" width="20" height="78" fill="#FFFFFF"/>
+            <rect x="220" y="122" width="20" height="108" fill="#FFFFFF"/>
+            <circle cx="194" cy="176" r="106" stroke="#FFFFFF" stroke-width="18"/>
+            <line x1="120" y1="248" x2="270" y2="248" stroke="#FFFFFF" stroke-width="12"/>
+          </svg>
+        </div>
+        <div class="brand-copy">
+          <div class="brand-top-row">
+            <span class="brand-mark">S.D.P</span>
+            <h1>Seguindo Dinheiro Público</h1>
+          </div>
+          <span class="brand-city" id="city-label">Carregando município...</span>
+        </div>
       </div>
+
       <div class="topbar-actions">
         <span class="status-line" id="sync-status">Base local SQLite</span>
         <button class="btn-ghost" id="btn-theme" type="button" onclick="toggleTheme()">Modo escuro</button>
@@ -634,6 +928,14 @@
   </header>
 
   <main class="container">
+    <div class="editorial-head">
+      <div>
+        <p class="editorial-eyebrow">Auditoria Cívica Independente · Dados Públicos Locais</p>
+        <h2 class="editorial-title">Livro-Razão Municipal &amp; Cruzamento Fiscal</h2>
+      </div>
+      <span class="editorial-kbd">Atalhos: / busca rápida · Esc fecha ficha</span>
+    </div>
+
     <section class="metrics-strip" aria-label="Resumo da base fiscalizada">
       <div class="metric-cell">
         <span class="metric-label">Contratos na base</span>
@@ -663,25 +965,25 @@
       <div class="metric-cell">
         <span class="metric-label">Impostômetro (ano)</span>
         <span class="metric-value is-money" id="kpi-impostometro">—</span>
-        <span class="metric-note" id="kpi-impostometro-note"><a href="https://impostometro.com.br/" target="_blank" rel="noopener noreferrer" style="color:inherit;text-decoration:underline;text-underline-offset:2px;">impostometro.com.br</a></span>
+        <span class="metric-note" id="kpi-impostometro-note"><a href="https://impostometro.com.br/" target="_blank" rel="noopener noreferrer">impostometro.com.br</a></span>
       </div>
     </section>
 
-    <nav class="nav-strip" aria-label="Eixos de consulta">
-      <button class="nav-tab active" data-tab="contratos">Contratos</button>
-      <button class="nav-tab" data-tab="alertas">Sinais de atenção</button>
-      <button class="nav-tab" data-tab="despesas">Empenhos e pagamentos</button>
-      <button class="nav-tab" data-tab="emendas">Emendas e Pix</button>
-      <button class="nav-tab" data-tab="servidores">Servidores</button>
-      <button class="nav-tab" data-tab="diarias">Diárias</button>
-      <button class="nav-tab" data-tab="publicidade">Publicidade</button>
-      <button class="nav-tab" data-tab="obras">Obras</button>
-      <button class="nav-tab" data-tab="veiculos">Frota</button>
-      <button class="nav-tab" data-tab="diarios">Diário Oficial</button>
-      <button class="nav-tab" data-tab="destino">Destino dos impostos</button>
+    <nav class="nav-strip" aria-label="Eixos de consulta completos">
+      <button class="nav-tab active" data-tab="contratos" type="button">Contratos</button>
+      <button class="nav-tab" data-tab="alertas" type="button">Sinais de atenção</button>
+      <button class="nav-tab" data-tab="despesas" type="button">Empenhos e pagamentos</button>
+      <button class="nav-tab" data-tab="emendas" type="button">Emendas e Pix</button>
+      <button class="nav-tab" data-tab="servidores" type="button">Servidores</button>
+      <button class="nav-tab" data-tab="diarias" type="button">Diárias</button>
+      <button class="nav-tab" data-tab="publicidade" type="button">Publicidade</button>
+      <button class="nav-tab" data-tab="obras" type="button">Obras</button>
+      <button class="nav-tab" data-tab="veiculos" type="button">Frota</button>
+      <button class="nav-tab" data-tab="diarios" type="button">Diário Oficial</button>
+      <button class="nav-tab" data-tab="destino" type="button">Destino dos impostos</button>
     </nav>
 
-    <section class="ledger-panel">
+    <section id="ledgerSection" class="ledger-panel" aria-label="Tabela de registros públicos">
       <div class="toolbar">
         <div class="toolbar-left">
           <input
@@ -693,7 +995,7 @@
           >
         </div>
         <div class="toolbar-right">
-          <span class="record-count" id="record-count">0 registros</span>
+          <span class="record-count" id="record-count" aria-live="polite">0 registros</span>
           <button class="btn-primary" type="button" onclick="exportCurrentCsv()">Exportar CSV</button>
         </div>
       </div>
@@ -706,18 +1008,26 @@
           </tbody>
         </table>
       </div>
-      <div class="metric-cell">
-        <span class="metric-label">Impostômetro (ano)</span>
-        <span class="metric-value is-money" id="kpi-impostometro">—</span>
-        <span class="metric-note" id="kpi-impostometro-note"><a href="https://impostometro.com.br/" target="_blank" rel="noopener noreferrer" style="color:inherit;text-decoration:underline;text-underline-offset:2px;">impostometro.com.br</a></span>
-      </div>
     </section>
 
+  </main>
+
+  <div class="footer-band">
     <footer class="footer">
-      <span>Clique em qualquer linha para abrir a ficha completa e o link oficial da fonte.</span>
+      <span>Clique em qualquer linha para abrir a ficha completa e o link oficial da fonte primária.</span>
       <span id="footer-meta">S.D.P — Dados públicos municipais, estaduais e federais</span>
     </footer>
-  </main>
+  </div>
+
+  <!-- Floating Pill Dock Contextual -->
+  <nav class="floating-pill-dock" aria-label="Atalhos rápidos de auditoria">
+    <button class="dock-pill-btn active" data-dock-tab="contratos" type="button">Contratos</button>
+    <button class="dock-pill-btn" data-dock-tab="alertas" type="button">Alertas</button>
+    <button class="dock-pill-btn" data-dock-tab="emendas" type="button">Emendas</button>
+    <button class="dock-pill-btn" data-dock-tab="destino" type="button">Impostos</button>
+    <span class="dock-divider" aria-hidden="true"></span>
+    <button class="dock-pill-btn" type="button" onclick="focusSearchBar()">Buscar</button>
+  </nav>
 
   <div class="modal-backdrop" id="detail-modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
     <div class="modal-dialog">
@@ -873,22 +1183,44 @@
       return n.toLocaleString("pt-BR");
     }
 
-    function toggleTheme() {
+    function applyTheme(mode) {
       const html = document.documentElement;
-      const next = html.getAttribute("data-theme") === "dark" ? "light" : "dark";
-      html.setAttribute("data-theme", next);
-      localStorage.setItem("sdp_theme", next);
-      document.getElementById("btn-theme").textContent = next === "dark" ? "Modo claro" : "Modo escuro";
+      const btn = document.getElementById("btn-theme");
+      const meta = document.getElementById("meta-theme-color");
+      if (mode === "dark") {
+        html.setAttribute("data-theme", "dark");
+        if (btn) btn.textContent = "Modo claro";
+        if (meta) meta.setAttribute("content", "#000000");
+      } else {
+        html.setAttribute("data-theme", "light");
+        if (btn) btn.textContent = "Modo escuro";
+        if (meta) meta.setAttribute("content", "#FFFFFF");
+      }
+      try {
+        localStorage.setItem("sdp_theme", mode);
+      } catch (_) {}
+    }
+
+    function toggleTheme() {
+      const next = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
+      applyTheme(next);
     }
 
     (function initTheme() {
-      const saved = localStorage.getItem("sdp_theme");
-      if (saved === "dark") {
-        document.documentElement.setAttribute("data-theme", "dark");
-        const btn = document.getElementById("btn-theme");
-        if (btn) btn.textContent = "Modo claro";
-      }
+      let saved = "light";
+      try {
+        saved = localStorage.getItem("sdp_theme") || "light";
+      } catch (_) {}
+      applyTheme(saved === "dark" ? "dark" : "light");
     })();
+
+    function focusSearchBar() {
+      const el = document.getElementById("search-box");
+      if (el) {
+        el.scrollIntoView({ behavior: "smooth", block: "center" });
+        setTimeout(() => el.focus(), 180);
+      }
+    }
 
     async function loadSummary() {
       try {
@@ -915,6 +1247,9 @@
       sortState = { key: null, dir: "asc" };
       document.querySelectorAll(".nav-tab").forEach(btn => {
         btn.classList.toggle("active", btn.dataset.tab === tabKey);
+      });
+      document.querySelectorAll("[data-dock-tab]").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.dockTab === tabKey);
       });
 
       const body = document.getElementById("table-body");
@@ -1089,12 +1424,23 @@
     document.querySelectorAll(".nav-tab").forEach(btn => {
       btn.addEventListener("click", () => loadTab(btn.dataset.tab));
     });
+    document.querySelectorAll("[data-dock-tab]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        loadTab(btn.dataset.dockTab);
+        const sec = document.getElementById("ledgerSection");
+        if (sec) sec.scrollIntoView({ behavior: "smooth", block: "start" });
+      });
+    });
     document.getElementById("search-box").addEventListener("input", applyFilter);
     document.getElementById("detail-modal").addEventListener("click", e => {
       if (e.target.id === "detail-modal") closeModal();
     });
     document.addEventListener("keydown", e => {
       if (e.key === "Escape") closeModal();
+      if (e.key === "/" && document.activeElement?.tagName !== "INPUT") {
+        e.preventDefault();
+        focusSearchBar();
+      }
     });
 
     let impostometroTimer = null;
@@ -1108,7 +1454,7 @@
           let baseVal = Number(data.municipio_valor);
           const inc = Number(data.municipio_incremento_seg || 0);
           el.textContent = fmtBRL(baseVal);
-          note.innerHTML = `<a href="https://impostometro.com.br/" target="_blank" rel="noopener noreferrer" style="color:inherit;text-decoration:underline;text-underline-offset:2px;">${escapeHtml(data.cidade || "")}/${escapeHtml(data.uf || "")} • +${fmtBRL(inc)}/s</a>`;
+          note.innerHTML = `<a href="https://impostometro.com.br/" target="_blank" rel="noopener noreferrer">${escapeHtml(data.cidade || "")}/${escapeHtml(data.uf || "")} • +${fmtBRL(inc)}/s</a>`;
           if (impostometroTimer) clearInterval(impostometroTimer);
           if (inc > 0) {
             impostometroTimer = setInterval(() => {
