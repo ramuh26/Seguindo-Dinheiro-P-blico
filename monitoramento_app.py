@@ -6410,6 +6410,61 @@ class MonitoramentoApp:
             borderwidth=0,
         )
 
+    def _build_themed_header_logo(self, bg_hex, fg_hex="#FFFFFF", size=88):
+        """Renderiza o selo S.D.P em alta nitidez combinando com a paleta/tema ativo."""
+        cache = getattr(self, "_logo_photo_cache", None)
+        if cache is None:
+            self._logo_photo_cache = {}
+            cache = self._logo_photo_cache
+        key = (str(bg_hex).upper(), str(fg_hex).upper(), int(size))
+        if key in cache:
+            return cache[key]
+        try:
+            base = 512
+            scale = 4
+            canvas_sz = base * scale
+            img = Image.new("RGBA", (canvas_sz, canvas_sz), (0, 0, 0, 0))
+            draw = ImageDraw.Draw(img)
+
+            def s(v):
+                return int(round(v * scale))
+
+            draw.rounded_rectangle([s(16), s(16), s(496), s(496)], radius=s(24), fill=bg_hex)
+            draw.rounded_rectangle([s(40), s(40), s(472), s(472)], radius=s(14), outline=fg_hex, width=s(10))
+
+            x1, y1 = 302 * scale, 300 * scale
+            x2, y2 = 392 * scale, 390 * scale
+            half_w = (38 * scale) / 2.0
+            dx, dy = x2 - x1, y2 - y1
+            length = math.hypot(dx, dy)
+            ux, uy = dx / length, dy / length
+            nx, ny = -uy * half_w, ux * half_w
+            draw.polygon([(x1 + nx, y1 + ny), (x2 + nx, y2 + ny), (x2 - nx, y2 - ny), (x1 - nx, y1 - ny)], fill=fg_hex)
+
+            cx, cy, r = s(226), s(224), s(114)
+            stroke = s(30)
+            draw.ellipse([cx - (r + stroke // 2), cy - (r + stroke // 2), cx + (r + stroke // 2), cy + (r + stroke // 2)], fill=fg_hex)
+            draw.ellipse([cx - (r - stroke // 2), cy - (r - stroke // 2), cx + (r - stroke // 2), cy + (r - stroke // 2)], fill=bg_hex)
+
+            draw.rectangle([s(164), s(232), s(192), s(278)], fill=fg_hex)
+            draw.rectangle([s(212), s(194), s(240), s(278)], fill=fg_hex)
+            draw.rectangle([s(260), s(156), s(288), s(278)], fill=fg_hex)
+            draw.rectangle([s(152), s(286), s(300), s(298)], fill=fg_hex)
+
+            resized = img.resize((size, size), Image.Resampling.LANCZOS)
+            photo = ImageTk.PhotoImage(resized, master=self.root)
+            cache[key] = photo
+            return photo
+        except Exception:
+            if os.path.exists(HEADER_FISH_PNG):
+                try:
+                    photo = tk.PhotoImage(file=HEADER_FISH_PNG, master=self.root)
+                    cache[key] = photo
+                    return photo
+                except Exception:
+                    pass
+        return None
+
     def apply_theme(self, theme_key):
         """Aplica dinamicamente um tema (Clean Neutro, Modo Escuro ou Auditoria TCE) em toda a interface."""
         if theme_key not in THEMES:
@@ -6450,7 +6505,12 @@ class MonitoramentoApp:
         if hasattr(self, "lbl_subtitle"):
             self.lbl_subtitle.configure(bg=th["header_bg"], fg=th["header_sub_fg"])
         if hasattr(self, "lbl_logo"):
-            self.lbl_logo.configure(bg=th["header_bg"])
+            new_logo = self._build_themed_header_logo(th["header_bg"], th.get("header_fg", "#FFFFFF"), size=88)
+            if new_logo is not None:
+                self.header_fish_img = new_logo
+                self.lbl_logo.configure(image=self.header_fish_img, bg=th["header_bg"])
+            else:
+                self.lbl_logo.configure(bg=th["header_bg"])
         if hasattr(self, "badge_frame"):
             self.badge_frame.configure(bg=th["badge_bg"])
         if hasattr(self, "lbl_badge"):
@@ -6773,17 +6833,17 @@ class MonitoramentoApp:
         self.head_left = tk.Frame(self.header_frame, bg=th["header_bg"])
         self.head_left.pack(side="left", fill="y")
 
-        # Símbolo do Peixe Saltando e Ponte Marechal Hermes (Pirapora)
+        # Selo oficial S.D.P dinâmico acompanhando a paleta ativa (Azul ou Preto)
         try:
-            if os.path.exists(HEADER_FISH_PNG):
-                self.header_fish_img = tk.PhotoImage(file=HEADER_FISH_PNG)
+            self.header_fish_img = self._build_themed_header_logo(th["header_bg"], th.get("header_fg", "#FFFFFF"), size=88)
+            if self.header_fish_img is not None:
                 self.lbl_logo = tk.Label(self.head_left, image=self.header_fish_img, bg=th["header_bg"])
                 self.lbl_logo.pack(side="left", padx=(0, 12))
             else:
-                self.lbl_logo = tk.Label(self.head_left, text="S.D.P", font=("Georgia", 13, "bold"), bg=th["badge_bg"], fg="#DFB460", padx=8, pady=4)
+                self.lbl_logo = tk.Label(self.head_left, text="S.D.P", font=("Bahnschrift SemiCondensed", 14, "bold"), bg=th["badge_bg"], fg=th["header_fg"], padx=8, pady=4)
                 self.lbl_logo.pack(side="left", padx=(0, 12))
         except Exception:
-            self.lbl_logo = tk.Label(self.head_left, text="S.D.P", font=("Georgia", 13, "bold"), bg=th["badge_bg"], fg="#DFB460", padx=8, pady=4)
+            self.lbl_logo = tk.Label(self.head_left, text="S.D.P", font=("Bahnschrift SemiCondensed", 14, "bold"), bg=th["badge_bg"], fg=th["header_fg"], padx=8, pady=4)
             self.lbl_logo.pack(side="left", padx=(0, 12))
 
         self.title_box = tk.Frame(self.head_left, bg=th["header_bg"])
