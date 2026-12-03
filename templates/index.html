@@ -14,14 +14,84 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Plus+Jakarta+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
   <style>
-    /* Lua Cheia — Minimalismo Editorial Suíço / Jurídico Preto & Branco (flat) */
+    /* Lua Cheia Azul Institucional (#0A2A66) padrão + alternativa Preto (#000000), ambos em Claro e Escuro */
     :root {
+      --bg: #FFFFFF;
+      --surface: #FFFFFF;
+      --surface-elevated: #F3F6FB;
+      --surface-hover: #EAF0FA;
+      --surface-structural: #D8E0EE;
+      --bg-dark: #0A2A66;
+      --footer-band-bg: #0A2A66;
+      --border: #D8E0EE;
+      --border-solid: #0A2A66;
+      --border-strong: #0A2A66;
+      --ink: #0A2A66;
+      --ink-inverse: #FFFFFF;
+      --ink-secondary: #4A5A75;
+      --ink-muted: #4A5A75;
+      --header-bg: rgba(255, 255, 255, 0.96);
+      --header-fg: #0A2A66;
+      --header-sub: #4A5A75;
+      --accent: #0A2A66;
+      --accent-soft: #F3F6FB;
+      --positive: #1B5E20;
+      --positive-soft: #E8F5E9;
+      --warning: #B45309;
+      --warning-soft: #FEF3C7;
+      --danger: #E74E18;
+      --danger-soft: #FDECE6;
+      --dock-bg: #0A2A66;
+      --dock-ink: #FFFFFF;
+      --dock-muted: #D4E0F3;
+      --shadow-card: none;
+      --font-display: 'Barlow Condensed', 'Bahnschrift SemiCondensed', 'Arial Narrow', sans-serif;
+      --font-sans: 'Plus Jakarta Sans', 'Segoe UI', system-ui, sans-serif;
+      --font-mono: ui-monospace, 'Cascadia Mono', Consolas, monospace;
+      --ease-zachmann: cubic-bezier(0.65, 0, 0.35, 1);
+      --radius: 0px;
+    }
+
+    :root[data-theme="dark"] {
+      --bg: #061126;
+      --surface: #0B1B38;
+      --surface-elevated: #0F244A;
+      --surface-hover: #142D5C;
+      --surface-structural: #1F3660;
+      --bg-dark: #FFFFFF;
+      --footer-band-bg: #040B1A;
+      --border: #1F3660;
+      --border-solid: #D4E2FA;
+      --border-strong: #D4E2FA;
+      --ink: #FFFFFF;
+      --ink-inverse: #0A2A66;
+      --ink-secondary: #A8BDE0;
+      --ink-muted: #A8BDE0;
+      --header-bg: rgba(6, 17, 38, 0.96);
+      --header-fg: #FFFFFF;
+      --header-sub: #A8BDE0;
+      --accent: #FFFFFF;
+      --accent-soft: #0F244A;
+      --positive: #66BB6A;
+      --positive-soft: rgba(102, 187, 106, 0.16);
+      --warning: #FFB74D;
+      --warning-soft: rgba(255, 183, 77, 0.16);
+      --danger: #FF6B3D;
+      --danger-soft: rgba(255, 107, 61, 0.16);
+      --dock-bg: #040B1A;
+      --dock-ink: #FFFFFF;
+      --dock-muted: #A8BDE0;
+      --shadow-card: none;
+    }
+
+    :root[data-palette="black"] {
       --bg: #FFFFFF;
       --surface: #FFFFFF;
       --surface-elevated: #F5F5F5;
       --surface-hover: #F5F5F5;
       --surface-structural: #E5E4E4;
       --bg-dark: #000000;
+      --footer-band-bg: #000000;
       --border: #E5E4E4;
       --border-solid: #000000;
       --border-strong: #000000;
@@ -34,30 +104,19 @@
       --header-sub: #525252;
       --accent: #000000;
       --accent-soft: #F5F5F5;
-      --positive: #1B5E20;
-      --positive-soft: #E8F5E9;
-      --warning: #B45309;
-      --warning-soft: #FEF3C7;
-      --danger: #E74E18;
-      --danger-soft: #FDECE6;
       --dock-bg: #000000;
       --dock-ink: #FFFFFF;
       --dock-muted: #CCCCCC;
-      --shadow-card: none;
-      --font-display: 'Barlow Condensed', 'Bahnschrift SemiCondensed', 'Arial Narrow', sans-serif;
-      --font-sans: 'Plus Jakarta Sans', 'Segoe UI', system-ui, sans-serif;
-      --font-mono: ui-monospace, 'Cascadia Mono', Consolas, monospace;
-      --ease-zachmann: cubic-bezier(0.65, 0, 0.35, 1);
-      --radius: 0px;
     }
 
-    :root[data-theme="dark"] {
+    :root[data-palette="black"][data-theme="dark"] {
       --bg: #000000;
       --surface: #0F0F0F;
       --surface-elevated: #1A1A1A;
       --surface-hover: #1A1A1A;
       --surface-structural: #2E2E2E;
       --bg-dark: #FFFFFF;
+      --footer-band-bg: #000000;
       --border: #2E2E2E;
       --border-solid: #FFFFFF;
       --border-strong: #FFFFFF;
@@ -70,16 +129,9 @@
       --header-sub: #B3B3B3;
       --accent: #FFFFFF;
       --accent-soft: #1A1A1A;
-      --positive: #66BB6A;
-      --positive-soft: rgba(102, 187, 106, 0.16);
-      --warning: #FFB74D;
-      --warning-soft: rgba(255, 183, 77, 0.16);
-      --danger: #FF6B3D;
-      --danger-soft: rgba(255, 107, 61, 0.16);
       --dock-bg: #0F0F0F;
       --dock-ink: #FFFFFF;
       --dock-muted: #A8A8A8;
-      --shadow-card: none;
     }
 
     *, *::before, *::after {
@@ -665,9 +717,9 @@
       font-size: 0.92rem;
     }
 
-    /* Faixa Binária Preta: Rodapé (zm-dark-band) */
+    /* Faixa Binária Escura: Rodapé (zm-dark-band) */
     .footer-band {
-      background: #000000;
+      background: var(--footer-band-bg);
       color: #FFFFFF;
       border-top: 2px solid var(--border-solid);
       padding: 36px 28px 96px;
@@ -793,7 +845,7 @@
       text-underline-offset: 2px;
     }
 
-    /* Barra Flutuante P&B Minimalista */
+    /* Barra Flutuante Minimalista */
     .floating-pill-dock {
       position: fixed;
       left: 50%;
@@ -804,8 +856,8 @@
       align-items: center;
       gap: 4px;
       padding: 6px;
-      background: #000000;
-      color: #FFFFFF;
+      background: var(--dock-bg);
+      color: var(--dock-ink);
       border: 2px solid #FFFFFF;
       border-radius: 3px;
       box-shadow: none;
@@ -922,6 +974,7 @@
 
       <div class="topbar-actions">
         <span class="status-line" id="sync-status">Base local SQLite</span>
+        <button class="btn-ghost" id="btn-palette" type="button" onclick="togglePalette()">Paleta: Preto</button>
         <button class="btn-ghost" id="btn-theme" type="button" onclick="toggleTheme()">Modo escuro</button>
       </div>
     </div>
@@ -1183,21 +1236,48 @@
       return n.toLocaleString("pt-BR");
     }
 
+    function _syncMetaThemeColor() {
+      const html = document.documentElement;
+      const meta = document.getElementById("meta-theme-color");
+      if (!meta) return;
+      const isDark = html.getAttribute("data-theme") === "dark";
+      const isBlack = html.getAttribute("data-palette") === "black";
+      if (isDark) {
+        meta.setAttribute("content", isBlack ? "#000000" : "#061126");
+      } else {
+        meta.setAttribute("content", isBlack ? "#000000" : "#0A2A66");
+      }
+    }
+
     function applyTheme(mode) {
       const html = document.documentElement;
       const btn = document.getElementById("btn-theme");
-      const meta = document.getElementById("meta-theme-color");
       if (mode === "dark") {
         html.setAttribute("data-theme", "dark");
         if (btn) btn.textContent = "Modo claro";
-        if (meta) meta.setAttribute("content", "#000000");
       } else {
         html.setAttribute("data-theme", "light");
         if (btn) btn.textContent = "Modo escuro";
-        if (meta) meta.setAttribute("content", "#FFFFFF");
       }
+      _syncMetaThemeColor();
       try {
         localStorage.setItem("sdp_theme", mode);
+      } catch (_) {}
+    }
+
+    function applyPalette(palette) {
+      const html = document.documentElement;
+      const btn = document.getElementById("btn-palette");
+      if (palette === "black") {
+        html.setAttribute("data-palette", "black");
+        if (btn) btn.textContent = "Paleta: Azul";
+      } else {
+        html.setAttribute("data-palette", "blue");
+        if (btn) btn.textContent = "Paleta: Preto";
+      }
+      _syncMetaThemeColor();
+      try {
+        localStorage.setItem("sdp_palette", palette);
       } catch (_) {}
     }
 
@@ -1206,12 +1286,20 @@
       applyTheme(next);
     }
 
+    function togglePalette() {
+      const next = document.documentElement.getAttribute("data-palette") === "black" ? "blue" : "black";
+      applyPalette(next);
+    }
+
     (function initTheme() {
-      let saved = "light";
+      let savedTheme = "light";
+      let savedPalette = "blue";
       try {
-        saved = localStorage.getItem("sdp_theme") || "light";
+        savedTheme = localStorage.getItem("sdp_theme") || "light";
+        savedPalette = localStorage.getItem("sdp_palette") || "blue";
       } catch (_) {}
-      applyTheme(saved === "dark" ? "dark" : "light");
+      applyPalette(savedPalette === "black" ? "black" : "blue");
+      applyTheme(savedTheme === "dark" ? "dark" : "light");
     })();
 
     function focusSearchBar() {

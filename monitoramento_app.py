@@ -58,8 +58,94 @@ from PIL import Image, ImageDraw, ImageTk
 SETTINGS_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "app_settings.json")
 
 THEMES = {
+    "lua_cheia_azul": {
+        "name": "Lua Cheia Azul — Claro (Padrão)",
+        "desc": "Estilo editorial suíço flat em Azul Institucional Profundo (#0A2A66) sobre branco puro, sem sombras ou gradientes.",
+        "flat_corners": True,
+        "window_bg": "#FFFFFF",
+        "header_bg": "#0A2A66",
+        "header_fg": "#FFFFFF",
+        "header_sub_fg": "#C7D5EC",
+        "card_bg": "#FFFFFF",
+        "card_border": "#0A2A66",
+        "card_title": "#4A5A75",
+        "card_value": "#0A2A66",
+        "btn_primary_bg": "#0A2A66",
+        "btn_primary_fg": "#FFFFFF",
+        "btn_cancel_bg": "#52627D",
+        "btn_cancel_fg": "#FFFFFF",
+        "badge_bg": "#12387F",
+        "badge_fg": "#FFFFFF",
+        "filter_bar_bg": "#FFFFFF",
+        "filter_bar_border": "#0A2A66",
+        "tab_master_bg": "#0A2A66",
+        "tab_master_tab_bg": "#12387F",
+        "tab_master_tab_fg": "#D4E0F3",
+        "tab_master_tab_sel_bg": "#FFFFFF",
+        "tab_master_tab_sel_fg": "#0A2A66",
+        "tab_sub_bg": "#F3F6FB",
+        "tab_sub_tab_bg": "#FFFFFF",
+        "tab_sub_tab_fg": "#0A2A66",
+        "tab_sub_tab_sel_bg": "#0A2A66",
+        "tab_sub_tab_sel_fg": "#FFFFFF",
+        "banner_bg": "#0A2A66",
+        "banner_fg": "#FFFFFF",
+        "banner_sub_fg": "#D4E0F3",
+        "tree_bg": "#FFFFFF",
+        "tree_fg": "#0A2A66",
+        "tree_odd_bg": "#F3F6FB",
+        "tree_head_bg": "#0A2A66",
+        "tree_head_fg": "#FFFFFF",
+        "tree_sel_bg": "#0A2A66",
+        "tree_sel_fg": "#FFFFFF",
+        "footer_bg": "#0A2A66",
+        "footer_fg": "#FFFFFF",
+    },
+    "lua_cheia_azul_noturno": {
+        "name": "Lua Cheia Azul — Escuro",
+        "desc": "Modo noturno em azul-marinho profundo (#061126) com bordas e texto claros de alto contraste.",
+        "flat_corners": True,
+        "window_bg": "#061126",
+        "header_bg": "#040B1A",
+        "header_fg": "#FFFFFF",
+        "header_sub_fg": "#A8BDE0",
+        "card_bg": "#0B1B38",
+        "card_border": "#D4E2FA",
+        "card_title": "#A8BDE0",
+        "card_value": "#FFFFFF",
+        "btn_primary_bg": "#FFFFFF",
+        "btn_primary_fg": "#0A2A66",
+        "btn_cancel_bg": "#1E355E",
+        "btn_cancel_fg": "#FFFFFF",
+        "badge_bg": "#102854",
+        "badge_fg": "#FFFFFF",
+        "filter_bar_bg": "#0B1B38",
+        "filter_bar_border": "#D4E2FA",
+        "tab_master_bg": "#040B1A",
+        "tab_master_tab_bg": "#0D2042",
+        "tab_master_tab_fg": "#A8BDE0",
+        "tab_master_tab_sel_bg": "#FFFFFF",
+        "tab_master_tab_sel_fg": "#0A2A66",
+        "tab_sub_bg": "#08152E",
+        "tab_sub_tab_bg": "#0F244A",
+        "tab_sub_tab_fg": "#D4E2FA",
+        "tab_sub_tab_sel_bg": "#FFFFFF",
+        "tab_sub_tab_sel_fg": "#0A2A66",
+        "banner_bg": "#0D2042",
+        "banner_fg": "#FFFFFF",
+        "banner_sub_fg": "#C7D5EC",
+        "tree_bg": "#0B1B38",
+        "tree_fg": "#FFFFFF",
+        "tree_odd_bg": "#0F244A",
+        "tree_head_bg": "#FFFFFF",
+        "tree_head_fg": "#0A2A66",
+        "tree_sel_bg": "#FFFFFF",
+        "tree_sel_fg": "#0A2A66",
+        "footer_bg": "#040B1A",
+        "footer_fg": "#C7D5EC",
+    },
     "lua_cheia": {
-        "name": "Lua Cheia (Preto & Branco Editorial)",
+        "name": "Lua Cheia Preto — Claro",
         "desc": "Minimalismo editorial suíço/jurídico em Preto & Branco estrito (flat), alto contraste, bordas sólidas e leitura limpa sem gradientes.",
         "flat_corners": True,
         "window_bg": "#FFFFFF",
@@ -102,7 +188,7 @@ THEMES = {
         "footer_fg": "#FFFFFF",
     },
     "lua_cheia_noturno": {
-        "name": "Lua Cheia Noturno (Invertido)",
+        "name": "Lua Cheia Preto — Escuro",
         "desc": "Modo noturno de alto contraste binário inspirado no Lua Cheia: preto absoluto com bordas brancas nítidas.",
         "flat_corners": True,
         "window_bg": "#000000",
@@ -447,7 +533,7 @@ def load_app_settings():
                 return json.load(f)
         except Exception:
             pass
-    return {"theme": "lua_cheia"}
+    return {"theme": "lua_cheia_azul"}
 
 def save_app_settings(settings):
     try:
@@ -5364,7 +5450,7 @@ class FluidRoundedNotebook(tk.Frame):
 
     def __init__(self, master=None, style="Sub.TNotebook", theme=None, app_ref=None, **kw):
         self._style_name = style or "Sub.TNotebook"
-        self._theme = dict(theme or THEMES.get("lua_cheia", {}))
+        self._theme = dict(theme or THEMES.get("lua_cheia_azul", {}))
         self._app_ref = app_ref
         self._is_master = ("Master" in self._style_name)
 
@@ -6174,11 +6260,11 @@ class MonitoramentoApp:
         self.kpi_orgaos_var = tk.StringVar(value="2 Órgãos (Executivo + Legislativo)")
         self.kpi_atricon_var = tk.StringVar(value="61,15% a 62,80% (Intermediário)")
 
-        # Sistema de Temas e Configurações (Lua Cheia P&B Editorial padrão)
+        # Sistema de Temas e Configurações (Lua Cheia Azul padrão + Preto disponível)
         self.settings = load_app_settings()
-        self.current_theme_key = self.settings.get("theme", "lua_cheia")
+        self.current_theme_key = self.settings.get("theme", "lua_cheia_azul")
         if self.current_theme_key not in THEMES:
-            self.current_theme_key = "lua_cheia"
+            self.current_theme_key = "lua_cheia_azul"
         self.theme = THEMES[self.current_theme_key]
 
         # Listas de rastreamento de widgets para alternância dinâmica
@@ -6216,7 +6302,7 @@ class MonitoramentoApp:
         except Exception:
             pass
 
-        th = getattr(self, "theme", THEMES["lua_cheia"])
+        th = getattr(self, "theme", THEMES["lua_cheia_azul"])
 
         # Configuração da Treeview (Tabela com visual editorial, espaçoso e neutro)
         self.style.configure(
@@ -6370,9 +6456,16 @@ class MonitoramentoApp:
         if hasattr(self, "lbl_badge"):
             self.lbl_badge.configure(bg=th["badge_bg"], fg=th["badge_fg"])
         if hasattr(self, "btn_theme_toggle"):
-            is_dark_now = self.current_theme_key in ("lua_cheia_noturno", "modo_escuro", "casino_verde_escuro")
+            is_dark_now = self.current_theme_key in ("lua_cheia_azul_noturno", "lua_cheia_noturno", "modo_escuro", "casino_verde_escuro")
             self.btn_theme_toggle.configure(
                 text="Modo Claro" if is_dark_now else "Modo Escuro",
+                bg=th["badge_bg"],
+                fg=th["badge_fg"]
+            )
+        if hasattr(self, "btn_palette_toggle"):
+            is_black_now = self.current_theme_key in ("lua_cheia", "lua_cheia_noturno")
+            self.btn_palette_toggle.configure(
+                text="Paleta: Azul" if is_black_now else "Paleta: Preto",
                 bg=th["badge_bg"],
                 fg=th["badge_fg"]
             )
@@ -6464,11 +6557,26 @@ class MonitoramentoApp:
         save_app_settings(self.settings)
 
     def toggle_dark_mode(self):
-        """Alternância rápida entre Lua Cheia (Claro) e Lua Cheia Noturno (Invertido)."""
-        if self.current_theme_key in ("lua_cheia_noturno", "modo_escuro", "casino_verde_escuro"):
-            self.apply_theme("lua_cheia")
-        else:
+        """Alternância rápida entre Claro e Escuro preservando a paleta atual (Azul ou Preto)."""
+        dark_themes = ("lua_cheia_azul_noturno", "lua_cheia_noturno", "modo_escuro", "casino_verde_escuro")
+        if self.current_theme_key == "lua_cheia":
             self.apply_theme("lua_cheia_noturno")
+        elif self.current_theme_key == "lua_cheia_noturno":
+            self.apply_theme("lua_cheia")
+        elif self.current_theme_key in dark_themes:
+            self.apply_theme("lua_cheia_azul")
+        else:
+            self.apply_theme("lua_cheia_azul_noturno")
+
+    def toggle_palette(self):
+        """Alternância rápida entre paleta Azul Institucional e Preto & Branco preservando Claro/Escuro."""
+        dark_themes = ("lua_cheia_azul_noturno", "lua_cheia_noturno", "modo_escuro", "casino_verde_escuro")
+        is_dark = self.current_theme_key in dark_themes
+        is_black = self.current_theme_key in ("lua_cheia", "lua_cheia_noturno")
+        if is_black:
+            self.apply_theme("lua_cheia_azul_noturno" if is_dark else "lua_cheia_azul")
+        else:
+            self.apply_theme("lua_cheia_noturno" if is_dark else "lua_cheia")
 
     def open_global_fts5_search(self):
         """Abre modal de Busca Global Instantânea (SQLite FTS5 / BM25)."""
@@ -6729,7 +6837,7 @@ class MonitoramentoApp:
         self.btn_settings.pack(side="right", padx=6)
 
         # Botão Alternância Rápida Claro / Escuro
-        is_dark_now = self.current_theme_key in ("lua_cheia_noturno", "modo_escuro", "casino_verde_escuro")
+        is_dark_now = self.current_theme_key in ("lua_cheia_azul_noturno", "lua_cheia_noturno", "modo_escuro", "casino_verde_escuro")
         toggle_text = "Modo Claro" if is_dark_now else "Modo Escuro"
         self.btn_theme_toggle = tk.Button(
             self.header_frame,
@@ -6746,6 +6854,24 @@ class MonitoramentoApp:
             cursor="hand2",
         )
         self.btn_theme_toggle.pack(side="right", padx=4)
+
+        # Botão Alternância Rápida Paleta Azul / Preto
+        is_black_now = self.current_theme_key in ("lua_cheia", "lua_cheia_noturno")
+        self.btn_palette_toggle = tk.Button(
+            self.header_frame,
+            text="Paleta: Azul" if is_black_now else "Paleta: Preto",
+            command=self.toggle_palette,
+            bg=th["badge_bg"],
+            fg=th["badge_fg"],
+            activebackground=th["header_bg"],
+            activeforeground="#FFFFFF",
+            font=("Segoe UI", 9),
+            relief="flat",
+            padx=10,
+            pady=4,
+            cursor="hand2",
+        )
+        self.btn_palette_toggle.pack(side="right", padx=4)
 
         # 2. Faixa Única de Indicadores (Ledger Strip sem listras arco-íris)
         self.kpi_container = tk.Frame(self.root, bg=th["window_bg"], padx=12, pady=6)
@@ -7529,7 +7655,7 @@ class MonitoramentoApp:
         self.footer_label.pack(side="left")
 
     def create_treeview(self, parent, columns, sort_callback=None):
-        th = getattr(self, "theme", THEMES["lua_cheia"])
+        th = getattr(self, "theme", THEMES["lua_cheia_azul"])
         frame = tk.Frame(parent, bg=th["tree_bg"])
         frame.pack(fill="both", expand=True)
 
@@ -8487,7 +8613,7 @@ class MonitoramentoApp:
         self.build_impostometro_panel_impl = None
 
     def build_impostometro_tab(self):
-        th = getattr(self, "theme", THEMES["lua_cheia"])
+        th = getattr(self, "theme", THEMES["lua_cheia_azul"])
         top_card = tk.Frame(
             self.tab_impostometro,
             bg=th["card_bg"],
@@ -8596,7 +8722,7 @@ class MonitoramentoApp:
             or (PORTALS[0]["base_url"] if PORTALS else "https://impostometro.com.br/")
         ).strip()
 
-        th = getattr(self, "theme", THEMES["lua_cheia"])
+        th = getattr(self, "theme", THEMES["lua_cheia_azul"])
         win = tk.Toplevel(self.root)
         win.title(f"Destino dos Impostos — {area}")
         win.geometry("1040x620")
@@ -8823,7 +8949,7 @@ class MonitoramentoApp:
         threading.Thread(target=_worker, daemon=True).start()
 
     def build_impostometro_panel(self, parent):
-        th = getattr(self, "theme", THEMES["lua_cheia"])
+        th = getattr(self, "theme", THEMES["lua_cheia_azul"])
         box = tk.Frame(
             parent,
             bg=th["card_bg"],

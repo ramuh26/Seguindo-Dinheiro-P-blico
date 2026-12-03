@@ -1,40 +1,40 @@
 ---
-version: "6.0"
-name: sdp-lua-cheia-editorial
+version: "6.1"
+name: sdp-lua-cheia-azul
 summary: >
-  Identidade visual Lua Cheia (Minimalismo Editorial Suíço / Jurídico Preto & Branco flat,
-  derivado de ZachmannPDF / zachmann.law) aplicada ao S.D.P — Seguindo Dinheiro Público
-  (Portal Web em templates/index.html e Desktop Tkinter em monitoramento_app.py + ui_intel_modals.py).
-  Preserva todas as funcionalidades de auditoria cívica, tabular-nums, zero emojis e compatibilidade
-  com temas anteriores selecionáveis em Configurações.
+  Identidade visual Lua Cheia Azul Institucional (#0A2A66) como tema padrão do S.D.P —
+  Seguindo Dinheiro Público (Portal Web em templates/index.html, Desktop Tkinter em
+  monitoramento_app.py + ui_intel_modals.py e Ícones em app_icon.*), mantendo a paleta
+  Preto & Branco (#000000) disponível para troca imediata, ambas com modo Claro e Escuro.
 
 colors:
-  # Lua Cheia Claro (padrão)
+  # Lua Cheia Azul — Claro (padrão)
   bg: "#FFFFFF"
   surface: "#FFFFFF"
-  surface-elevated: "#F5F5F5"
-  surface-structural: "#E5E4E4"
-  bg-dark: "#000000"
-  ink: "#000000"
+  surface-elevated: "#F3F6FB"
+  border-hairline: "#D8E0EE"
+  border-solid: "#0A2A66"
+  ink: "#0A2A66"
   ink-inverse: "#FFFFFF"
-  ink-secondary: "#525252"
-  border-hairline: "#E5E4E4"
-  border-solid: "#000000"
+  ink-secondary: "#4A5A75"
   positive: "#1B5E20"
   warning: "#B45309"
   danger: "#E74E18"
 
-  # Lua Cheia Noturno ([data-theme="dark"] & lua_cheia_noturno)
-  dark-bg: "#000000"
-  dark-surface: "#0F0F0F"
-  dark-surface-elevated: "#1A1A1A"
-  dark-border-hairline: "#2E2E2E"
-  dark-border-solid: "#FFFFFF"
-  dark-ink: "#FFFFFF"
-  dark-ink-secondary: "#B3B3B3"
-  dark-positive: "#66BB6A"
-  dark-warning: "#FFB74D"
-  dark-danger: "#FF6B3D"
+  # Lua Cheia Azul — Escuro ([data-theme="dark"] & lua_cheia_azul_noturno)
+  dark-blue-bg: "#061126"
+  dark-blue-surface: "#0B1B38"
+  dark-blue-elevated: "#0F244A"
+  dark-blue-border-hairline: "#1F3660"
+  dark-blue-border-solid: "#D4E2FA"
+  dark-blue-ink: "#FFFFFF"
+  dark-blue-ink-secondary: "#A8BDE0"
+
+  # Lua Cheia Preto — Claro e Escuro (alternativa P&B preservada)
+  black-light-ink: "#000000"
+  black-light-surface-elevated: "#F5F5F5"
+  black-dark-bg: "#000000"
+  black-dark-surface: "#0F0F0F"
 
 typography:
   web-display:
@@ -55,40 +55,18 @@ typography:
   desktop-body:
     fontFamily: "'Segoe UI', sans-serif"
     rowHeight: 32px
-
-rounded:
-  container: 0px
-  button: 3px
-  desktop-flat-tab: 2px
-
-components:
-  web-topbar:
-    backgroundColor: "rgba(255, 255, 255, 0.96)"
-    borderBottom: "1px solid #E5E4E4"
-  web-hero-divider:
-    borderBottom: "7px solid #000000"
-  web-metrics-strip:
-    backgroundColor: "#F5F5F5"
-    border: "2px solid #000000"
-    boxShadow: none
-  web-nav-tab:
-    borderBottom: "2px solid #000000"
-    hoverFill: "vertical height 0% -> 100% #000000"
-  web-btn-primary:
-    border: "4px solid #000000"
-    borderRadius: "3px"
-    hoverFill: "horizontal width 0% -> 100% #000000"
-  web-footer-band:
-    backgroundColor: "#000000"
-    textColor: "#FFFFFF"
 ---
 
-# DESIGN.md — S.D.P (`Seguindo Dinheiro Público`) · Estilo Lua Cheia
+# DESIGN.md — S.D.P (`Seguindo Dinheiro Público`) · Estilo Lua Cheia Azul & P&B
 
 ## 1. Visual Theme & Atmosphere
-O **S.D.P — Seguindo Dinheiro Público** adota a direção **Lua Cheia (Minimalismo Editorial Suíço P&B Flat)** herdada de `ZachmannPDF` / `zachmann.law`: superfícies planas em branco puro (`#FFFFFF`) e cinza estrutural (`#F5F5F5`), faixas binárias em preto absoluto (`#000000`), bordas sólidas sem sombras (`box-shadow: none`) e cantos retos (`0px`/`3px`).
+Sistema editorial suíço/jurídico flat (derivado de `ZachmannPDF` / `zachmann.law`), adotando **Azul Institucional Profundo (`#0A2A66`)** como cor estrutural padrão em Desktop, Portal Web e Ícones, com alternância imediata para **Preto & Branco (`#000000`)**, ambos contando com variantes **Claro** e **Escuro**.
 
-## 2. Temas Disponíveis no Desktop (`monitoramento_app.py`)
-1. `lua_cheia` (Padrão) — Preto & Branco Editorial (`flat_corners: True`)
-2. `lua_cheia_noturno` — Invertido Noturno (`flat_corners: True`)
-3. Temas preservados em *Configurações e Temas*: `casino_verde`, `casino_verde_escuro`, `ginkgo_auditoria`, `clean_neutro`, `modo_escuro`, `auditoria_tce`, `pje_tjmg`.
+## 2. Temas Disponíveis
+- **Desktop (`monitoramento_app.py`):**
+  1. `lua_cheia_azul` — Lua Cheia Azul — Claro (Padrão)
+  2. `lua_cheia_azul_noturno` — Lua Cheia Azul — Escuro
+  3. `lua_cheia` — Lua Cheia Preto — Claro
+  4. `lua_cheia_noturno` — Lua Cheia Preto — Escuro
+  5. Demais temas preservados em *Configurações e Temas*: `casino_verde`, `casino_verde_escuro`, `ginkgo_auditoria`, `clean_neutro`, `modo_escuro`, `auditoria_tce`, `pje_tjmg`.
+- **Portal Web (`templates/index.html`):** botão **Paleta: Preto / Azul** (`data-palette`) + botão **Modo escuro / Modo claro** (`data-theme`), cobrindo todas as 4 combinações com persistência em `localStorage`.
