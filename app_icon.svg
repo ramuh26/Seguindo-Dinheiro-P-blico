@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <!-- Fundo sólido flat Lua Cheia P&B -->
+  <rect x="16" y="16" width="480" height="480" rx="24" fill="#000000"/>
+  <!-- Moldura interna dupla concêntrica fina -->
+  <rect x="40" y="40" width="432" height="432" rx="14" fill="none" stroke="#FFFFFF" stroke-width="10"/>
+
+  <!-- Cabo da lupa reto a 45 graus -->
+  <line x1="308" y1="306" x2="388" y2="386" stroke="#FFFFFF" stroke-width="38" stroke-linecap="square"/>
+
+  <!-- Anel da lupa geométrico perfeito -->
+  <circle cx="226" cy="224" r="114" fill="#000000" stroke="#FFFFFF" stroke-width="30"/>
+
+  <!-- Três colunas retas ascendentes de rastreamento fiscal + linha de base -->
+  <rect x="164" y="232" width="28" height="46" fill="#FFFFFF"/>
+  <rect x="212" y="194" width="28" height="84" fill="#FFFFFF"/>
+  <rect x="260" y="156" width="28" height="122" fill="#FFFFFF"/>
+  <rect x="152" y="286" width="148" height="12" fill="#FFFFFF"/>
+</svg>
