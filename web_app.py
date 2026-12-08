@@ -368,6 +368,26 @@ def api_shows_comparativo():
     )
 
 
+@app.route("/api/shows-mesmo-artista")
+def api_shows_mesmo_artista():
+    import auditoria_shows
+    cfg = load_city_info()
+    report = auditoria_shows.build_shows_comparison_report(
+        DB_PATH,
+        city_ibge=cfg.get("city_ibge") or "3151206",
+        city_name=cfg.get("city_name") or "Pirapora",
+        city_uf=cfg.get("city_uf") or "MG",
+    )
+    return jsonify({
+        "ok": True,
+        "summary": report.get("summary"),
+        "target": report.get("target"),
+        "peers": report.get("peers"),
+        "updated_at": report.get("updated_at"),
+        "items": report.get("artist_comparison") or [],
+    })
+
+
 if __name__ == "__main__":
     port = int(os.environ.get("PORT", 5000))
     print(f"S.D.P Portal Web rodando em: http://127.0.0.1:{port}")

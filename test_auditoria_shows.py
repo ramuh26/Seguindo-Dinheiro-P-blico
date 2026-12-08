@@ -270,6 +270,40 @@ class TestAuditoriaShows(unittest.TestCase):
             finally:
                 web_app.DB_PATH = orig_db
 
+    def test_artist_phrase_matching_rejects_street_and_company_names(self):
+        txt_ok = "contratacao do cantor Alexandre Pires para show na Expo"
+        txt_bad = "em favor de EMMANUEL DE MORAIS ALEXANDRE com sede na Praca Ferreira Pires - Formiga"
+        self.assertTrue(auditoria_shows._card_matches_artist(txt_ok, "ALEXANDRE PIRES"))
+        self.assertFalse(auditoria_shows._card_matches_artist(txt_bad, "ALEXANDRE PIRES"))
+        self.assertTrue(auditoria_shows._card_matches_artist('show do Nadson "O Ferinha" na festa', 'NADSON "O FERINHA'))
+
+    def test_amount_for_artist_uses_table_row_value(self):
+        text = (
+            "ITEM 01 Show 07/08/2025: Dennis DJ 1 R$ 425.000,00 "
+            "02 Show 08/08/2025: Vitor Kley 1 R$ 150.000,00 "
+            "03 Show 09/08/2025: Belo 1 R$ 530.000,00 Valor total R$ 1.105.000,00"
+        )
+        self.assertEqual(auditoria_shows._amount_for_artist(text, "DENNIS DJ", 1105000.0), 425000.0)
+        # sem o artista na tabela com varios valores: ambiguo
+        self.assertEqual(auditoria_shows._amount_for_artist(text, "ARTISTA INEXISTENTE", 1105000.0), 0.0)
+        # valor unico: mantem o valor padrao
+        self.assertEqual(auditoria_shows._amount_for_artist("show por R$ 90.000,00", "QUALQUER NOME", 90000.0), 90000.0)
+
+    def test_build_artist_comparison_more_and_less(self):
+        local = [{"artista": "LEO SANTANA", "artista_busca": "LÉO SANTANA", "valor": 515000.0, "per_capita": 9.26, "ano": "2024"}]
+        peers = [
+            {"artista": "LÉO SANTANA", "valor": 250000.0, "per_capita": 4.0, "cidade": "Nova Ponte/MG", "populacao": 12000, "ano": "2021", "url": "u1"},
+            {"artista": "LÉO SANTANA", "valor": 625000.0, "per_capita": 20.0, "cidade": "Itatiaiuçu/MG", "populacao": 11000, "ano": "2025", "url": "u2"},
+            {"artista": "OUTRO ARTISTA", "valor": 100000.0, "per_capita": 1.0, "cidade": "X/MG", "populacao": 1, "ano": "2025", "url": "u3"},
+        ]
+        rows = auditoria_shows.build_artist_comparison(local, peers, city_name="Pirapora")
+        self.assertEqual(len(rows), 2)
+        by_city = {r["cidade"]: r for r in rows}
+        self.assertGreater(by_city["Nova Ponte/MG"]["diff_valor"], 0)
+        self.assertIn("a mais", by_city["Nova Ponte/MG"]["veredito"])
+        self.assertLess(by_city["Itatiaiuçu/MG"]["diff_valor"], 0)
+        self.assertIn("a menos", by_city["Itatiaiuçu/MG"]["veredito"])
+
 
 if __name__ == "__main__":
     unittest.main()

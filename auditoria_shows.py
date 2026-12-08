@@ -74,7 +74,7 @@ OFFLINE_MG_CITIES = [
 _STOPWORDS_ARTISTA = {
     "show", "shows", "artistico", "artistica", "artisticos", "artisticas",
     "musical", "musicais", "apresentacao", "apresentacoes", "atracao", "atracoes",
-    "cantor", "cantora", "dupla", "banda", "grupo", "sertaneja", "sertanejo",
+    "cantor", "cantora", "dupla", "banda", "grupo", "artista", "artistas", "sertaneja", "sertanejo",
     "nacional", "regional", "local", "publico", "publica", "evento", "eventos",
     "festa", "festividades", "festejos", "carnaval", "reveillon", "aniversario",
     "exposicao", "expo", "natal", "pirapora", "municipio", "prefeitura", "cidade",
@@ -223,6 +223,7 @@ def fetch_ibge_peer_cities(
         "source": source_label,
         "target": target,
         "peers": peers,
+        "cities": cities,
     }
     if cities:
         _IBGE_PEERS_CACHE[cache_key] = result
@@ -313,7 +314,7 @@ def _clean_artist_candidate(raw):
     txt = _clean_text(raw)
     # Remove trechos finais comuns que descrevem local, data ou evento
     txt = re.split(
-        r"\s+(?:para\s+(?:a\s+)?apresenta|para\s+(?:a\s+)?realiza|para\s+(?:a\s+)?festa|para\s+(?:as\s+)?festividades|para\s+o\s+evento|para\s+participa|durante|na\s+festa|no\s+evento|nas\s+festividades|no\s+carnaval|no\s+reveillon|no\s+natal|em\s+comemora|no\s+dia|nos\s+dias|em\s+pirapora|no\s+municipio|no\s+munic[ií]pio|na\s+cidade|na\s+celebra|promovido|integrante|com\s+o\s+objetivo|mediante|conforme|pelo\s+per[ií]odo)\b",
+        r"\s+(?:para|durante|conforme|mediante|promovido|integrante|pelo\s+per[ií]odo|no\s+dia|nos\s+dias|na\s+festa|no\s+evento|nas\s+festividades|no\s+carnaval|no\s+reveillon|no\s+natal|em\s+comemora|em\s+pirapora|no\s+munic[ií]pio|na\s+cidade|na\s+celebra|com\s+o\s+objetivo)(?=\s|$)",
         txt,
         maxsplit=1,
         flags=re.I,
@@ -359,7 +360,7 @@ def _clean_artist_candidate(raw):
     return txt
 
 
-def extract_artist_name(object_text, supplier=""):
+def extract_artist_name(object_text, supplier="", strict=False):
     """Extrai o nome provável do artista/banda do objeto contratual."""
     raw = _strip_css_noise(object_text)
     if raw:
@@ -384,6 +385,8 @@ def extract_artist_name(object_text, supplier=""):
                 if len(cand) >= 4 and _norm(cand) not in _STOPWORDS_ARTISTA:
                     return cand
 
+    if strict:
+        return ""
     sup = _clean_text(supplier)
     if sup:
         return sup[:60]
@@ -452,6 +455,7 @@ def extract_local_shows(contracts, city_name="Pirapora", city_uf="MG", city_ibge
             "ano": year,
             "date_text": _clean_text(c.get("date_text")),
             "artista": artist,
+            "artista_busca": _artist_query_from_obj(obj),
             "fornecedor": sup or "Não informado",
             "cnpj": _clean_text(c.get("cnpj")),
             "modalidade": mod or "Não informada",
@@ -555,6 +559,8 @@ def parse_sigpub_search_cards(html, base_url):
 
         organ_el = card.find("span", class_="materia-card__orgao")
         organ = _clean_text(organ_el.get_text(" ", strip=True) if organ_el else "")
+        ent_el = card.find("span", class_="materia-card__entidade")
+        entity = _clean_text(ent_el.get_text(" ", strip=True) if ent_el else "")
 
         exc_el = card.find("p", class_="materia-card__trecho")
         excerpt = _strip_css_noise(exc_el.get_text(" ", strip=True) if exc_el else "")
@@ -577,6 +583,7 @@ def parse_sigpub_search_cards(html, base_url):
         results.append({
             "title": title,
             "organ": organ,
+            "entity": entity,
             "excerpt": excerpt,
             "date_text": date_val,
             "url": full_url,
@@ -668,6 +675,7 @@ def parse_sigpub_matter_detail(html, card_meta=None):
         "date_text": date_text,
         "year": year,
         "url": _clean_text(card_meta.get("url")),
+        "full_text": text[:9000],
     }
 
 
@@ -696,7 +704,7 @@ def fetch_peer_city_shows(
     try:
         if progress_cb:
             progress_cb("Consultando índice de municípios no Diário Oficial...")
-        r_idx = http.get(pesquisar_url, headers=DEFAULT_HEADERS, timeout=timeout)
+        r_idx = _get_with_retry(http, pesquisar_url, headers=DEFAULT_HEADERS, timeout=timeout)
         r_idx.raise_for_status()
         entities = parse_sigpub_entities(r_idx.text)
     except Exception as exc:
@@ -721,8 +729,9 @@ def fetch_peer_city_shows(
         if progress_cb:
             progress_cb(f"Consultando shows em {peer['name']}/{peer['uf']} ({idx_city}/{len(matched_targets)})...")
         try:
-            time.sleep(0.12)
-            r_search = http.get(
+            time.sleep(0.3)
+            r_search = _get_with_retry(
+                http,
                 pesquisar_url,
                 params={
                     "busca_avancada[texto]": "show inexigibilidade",
@@ -745,9 +754,9 @@ def fetch_peer_city_shows(
             for card in cards:
                 if details_fetched >= max_details_per_city:
                     break
-                time.sleep(0.08)
+                time.sleep(0.2)
                 try:
-                    r_mat = http.get(card["url"], headers=DEFAULT_HEADERS, timeout=timeout)
+                    r_mat = _get_with_retry(http, card["url"], headers=DEFAULT_HEADERS, timeout=timeout)
                     if r_mat.status_code != 200:
                         continue
                     details_fetched += 1
@@ -972,28 +981,62 @@ def refresh_peer_shows_cache(
     city_uf="MG",
     max_cities=8,
     max_details_per_city=5,
+    max_artists=14,
     progress_cb=None,
 ):
-    """Atualiza ao vivo o perfil IBGE e coleta shows recentes de cidades similares no SIGPub."""
+    """
+    Atualiza ao vivo: (1) perfil IBGE; (2) shows recentes de cidades similares;
+    (3) busca de CADA artista contratado pela cidade-base em todos os municípios do estado.
+    """
     if progress_cb:
         progress_cb(f"Identificando municípios similares a {city_name}/{city_uf} no IBGE...")
     ibge_res = fetch_ibge_peer_cities(city_ibge=city_ibge, city_name=city_name, city_uf=city_uf)
     target = ibge_res["target"]
     peers = ibge_res["peers"]
+    uf = target.get("uf") or city_uf
 
     fetch_res = fetch_peer_city_shows(
         peers=peers,
-        city_uf=target.get("uf") or city_uf,
+        city_uf=uf,
         max_cities=max_cities,
         max_details_per_city=max_details_per_city,
         progress_cb=progress_cb,
     )
-    if db_path and (fetch_res.get("ok") or fetch_res.get("records")):
+    records = list(fetch_res.get("records") or [])
+    errors = list(fetch_res.get("errors") or [])
+
+    # Busca dirigida: mesmo artista contratado em outras cidades do estado
+    try:
+        local_shows = load_local_shows_from_db(
+            db_path, city_name=city_name, city_uf=city_uf, city_ibge=city_ibge,
+            target_pop=int(target.get("pop") or 55606),
+        )
+        artists = top_local_artists(local_shows, limit=max_artists)
+        cities_by_norm = {_norm(c["name"]): c for c in (ibge_res.get("cities") or [])}
+        art_res = fetch_same_artist_shows(
+            artists,
+            cities_by_norm,
+            city_uf=uf,
+            target_ibge=str(target.get("ibge") or city_ibge),
+            progress_cb=progress_cb,
+        )
+        errors.extend(art_res.get("errors") or [])
+        by_url = {r["url"]: r for r in records if r.get("url")}
+        for r in art_res.get("records") or []:
+            by_url[r["url"]] = r  # registro dirigido (nome canônico do artista) prevalece
+        records = list(by_url.values()) + [r for r in records if not r.get("url")]
+        fetch_res["artist_search"] = {"artists": [a["name"] for a in artists], "records": len(art_res.get("records") or [])}
+    except Exception as exc:
+        errors.append(f"Busca por artista: {exc}")
+
+    fetch_res["records"] = records
+    fetch_res["errors"] = errors
+    if db_path and (fetch_res.get("ok") or records):
         save_peer_shows_cache(
             db_path=db_path,
             target_info=target,
             peers=peers,
-            peer_records=fetch_res.get("records") or [],
+            peer_records=records,
             portal_source=fetch_res.get("portal") or ibge_res.get("source") or "",
         )
     return build_shows_comparison_report(
@@ -1076,7 +1119,8 @@ def analyze_shows_vs_peers(local_shows, peer_shows, target_pop=55606):
         pc = round(val / float(pop), 2)
         row["per_capita"] = pc
 
-        matches = [p for p in norm_peers if p["valor"] > 0 and is_same_artist(artist, p["artista"])]
+        artist_key = row.get("artista_busca") or artist
+        matches = [p for p in norm_peers if p["valor"] > 0 and is_same_artist(artist_key, p["artista"])]
         row["same_artist_matches"] = matches
 
         if matches:
@@ -1290,6 +1334,16 @@ def build_shows_comparison_report(
     )
     analysis = analyze_shows_vs_peers(local_shows, cache.get("records") or [], target_pop=target_pop)
 
+    artist_rows = build_artist_comparison(
+        analysis["local_shows"], analysis["peer_shows"], city_name=city_name
+    )
+    analysis["summary"].update({
+        "artists_compared": len({r["artista"] for r in artist_rows}),
+        "artist_matches": len(artist_rows),
+        "paid_more_here": sum(1 for r in artist_rows if r["diff_valor"] > 0),
+        "paid_less_here": sum(1 for r in artist_rows if r["diff_valor"] < 0),
+    })
+
     combined = []
     for row in analysis["local_shows"]:
         item = dict(row)
@@ -1306,8 +1360,261 @@ def build_shows_comparison_report(
         "target": target,
         "peers": peers,
         "summary": analysis["summary"],
+        "artist_comparison": artist_rows,
         "updated_at": cache.get("updated_at") or "",
         "portal_source": cache.get("portal_source") or SIGPUB_PORTALS.get((city_uf or "MG").upper(), ""),
         "fetch_status": fetch_status or {},
         "items": combined,
     }
+
+
+# ============================================================
+# BUSCA DIRIGIDA: MESMO ARTISTA EM OUTRAS CIDADES
+# ============================================================
+
+def _artist_query_from_obj(obj):
+    """Nome do artista adequado para busca textual (vazio quando não confiável)."""
+    nm = extract_artist_name(obj or "", "", strict=True)
+    if not nm:
+        return ""
+    nm = re.sub(r"\s+(?:e|&)\s+banda\b.*$", "", nm, flags=re.I).strip()
+    nm = re.sub(r"^(?:banda|dupla|grupo|cantor|cantora)\s+", "", nm, flags=re.I).strip()
+    toks = _artist_tokens(nm)
+    if not toks:
+        return ""
+    if len(toks) == 1 and len(next(iter(toks))) < 5:
+        return ""
+    if "..." in nm or len(nm) < 4:
+        return ""
+    return nm
+
+
+def top_local_artists(local_shows, limit=14):
+    """Artistas distintos da cidade-base, do maior cachê para o menor."""
+    seen = set()
+    out = []
+    for sh in sorted(local_shows or [], key=lambda r: r.get("valor") or 0, reverse=True):
+        name = sh.get("artista_busca") or _artist_query_from_obj(sh.get("objeto"))
+        if not name:
+            continue
+        key = " ".join(sorted(_artist_tokens(name)))
+        if not key or key in seen:
+            continue
+        seen.add(key)
+        out.append({"name": name, "local_value": sh.get("valor") or 0.0})
+        if len(out) >= limit:
+            break
+    return out
+
+
+def _fold(text):
+    """Minúsculas sem acentos, preservando posições (sem colapsar espaços)."""
+    n = unicodedata.normalize("NFKD", str(text or ""))
+    return "".join(ch for ch in n if not unicodedata.combining(ch)).lower()
+
+
+def _artist_phrase_regex(artist_name):
+    toks = [t for t in re.findall(r"[a-z0-9]+", _fold(artist_name))
+            if (len(t) >= 2 and t not in _STOPWORDS_ARTISTA) or t == "dj"]
+    toks = [t for t in toks if t not in {"o", "a"}]
+    if len(toks) > 2 and toks[0] == "dj":
+        toks = toks[1:]
+    if not toks:
+        return None
+    glue = r"(?:\W+(?:e|o|a|de|da|do|and))?\W+"
+    return re.compile(r"\b" + glue.join(re.escape(t) for t in toks) + r"\b")
+
+
+def _card_matches_artist(text, artist_name):
+    """O nome completo do artista aparece como frase contígua (evita nome em rua/empresa)."""
+    rx = _artist_phrase_regex(artist_name)
+    return bool(rx and rx.search(_fold(text)))
+
+
+def _card_loose_match(text, artist_name):
+    """Pré-filtro barato: todas as palavras do artista aparecem no trecho do card."""
+    words = set(re.findall(r"[a-z0-9]+", _fold(text)))
+    toks = [t for t in re.findall(r"[a-z0-9]+", _fold(artist_name))
+            if len(t) >= 3 and t not in _STOPWORDS_ARTISTA]
+    return bool(toks) and all(t in words for t in toks)
+
+
+def _amount_for_artist(full_text, artist_name, default_amount):
+    """
+    Em extratos com várias atrações (tabela de itens), usa o valor da linha do artista.
+    Se houver vários valores e nenhum próximo ao nome, devolve 0 (ambíguo -> descartado).
+    """
+    folded = _fold(full_text)
+    values = {_parse_brl_amount(v) for v in re.findall(r"R\$\s*([\d\.]+,\d{2})", full_text or "")}
+    values.discard(0.0)
+    if len(values) <= 1:
+        return default_amount
+    rx = _artist_phrase_regex(artist_name)
+    m = rx.search(folded) if rx else None
+    if m:
+        seg = full_text[m.end(): m.end() + 260]
+        near = re.search(r"R\$\s*([\d\.]+,\d{2})", seg)
+        if near:
+            return _parse_brl_amount(near.group(1))
+    return 0.0
+
+
+def _entity_to_city(entity):
+    m = re.match(r"^(?:prefeitura|munic[ií]pio)\s+(?:municipal\s+)?de\s+(.+)$", _clean_text(entity), flags=re.I)
+    return _clean_text(m.group(1)) if m else ""
+
+
+def _get_with_retry(http, url, retries=3, base_wait=2.5, **kwargs):
+    """GET com espera progressiva quando o portal limita a taxa (HTTP 429/503)."""
+    resp = None
+    for attempt in range(retries + 1):
+        resp = http.get(url, **kwargs)
+        if resp.status_code not in (429, 503):
+            return resp
+        time.sleep(base_wait * (attempt + 1))
+    return resp
+
+
+def fetch_same_artist_shows(
+    artists,
+    cities_by_norm,
+    city_uf="MG",
+    target_ibge="3151206",
+    years_start=2021,
+    max_details_per_artist=8,
+    session=None,
+    timeout=12,
+    progress_cb=None,
+):
+    """
+    Para cada artista contratado pela cidade-base, pesquisa no Diário Oficial estadual (todas as cidades)
+    e coleta valor, data e link das contratações do MESMO artista em outros municípios.
+    """
+    base_url = SIGPUB_PORTALS.get((city_uf or "MG").upper())
+    if not base_url or not artists:
+        return {"records": [], "errors": []}
+    http = session or requests.Session()
+    pesquisar_url = f"{base_url}/pesquisar"
+    end_str = datetime.now().date().strftime("%Y-%m-%d")
+    records, errors, seen = [], [], set()
+
+    for i, art in enumerate(artists, start=1):
+        name = art["name"]
+        if progress_cb:
+            progress_cb(f"Procurando '{name}' em outras cidades ({i}/{len(artists)})...")
+        try:
+            time.sleep(0.35)
+            r = _get_with_retry(
+                http,
+                pesquisar_url,
+                params={
+                    "busca_avancada[texto]": f"{name} show inexigibilidade",
+                    "busca_avancada[dataInicio]": f"{years_start}-01-01",
+                    "busca_avancada[dataFim]": end_str,
+                    "busca_avancada[ordenacao]": "relevancia",
+                    "busca_avancada[pagina]": "1",
+                },
+                headers=DEFAULT_HEADERS,
+                timeout=timeout,
+            )
+            if r.status_code != 200:
+                errors.append(f"{name}: HTTP {r.status_code}")
+                continue
+            cards = parse_sigpub_search_cards(r.text, base_url)
+        except Exception as exc:
+            errors.append(f"{name}: {exc}")
+            continue
+
+        fetched = 0
+        for card in cards:
+            if fetched >= max_details_per_artist:
+                break
+            city_name = _entity_to_city(card.get("entity"))
+            city = cities_by_norm.get(_norm(city_name)) if city_name else None
+            if not city or str(city["ibge"]) == str(target_ibge):
+                continue
+            if not _card_loose_match(f"{card.get('title', '')} {card.get('excerpt', '')}", name):
+                continue
+            try:
+                time.sleep(0.2)
+                rm = _get_with_retry(http, card["url"], headers=DEFAULT_HEADERS, timeout=timeout)
+                if rm.status_code != 200:
+                    continue
+                fetched += 1
+                parsed = parse_sigpub_matter_detail(rm.text, card)
+                if not parsed or parsed["amount"] <= 0:
+                    continue
+                if not _card_matches_artist(f"{parsed['object_text']} {card.get('excerpt', '')} {parsed.get('full_text', '')}", name):
+                    continue
+                parsed["amount"] = _amount_for_artist(parsed.get("full_text", ""), name, parsed["amount"])
+                if parsed["amount"] <= 0:
+                    continue
+                sig = (city["ibge"], _norm(name), round(parsed["amount"], 2), parsed["year"])
+                if sig in seen:
+                    continue
+                seen.add(sig)
+                records.append({
+                    "record_key": _make_record_key(city["ibge"], parsed["url"], name, parsed["amount"]),
+                    "peer_city": city["name"],
+                    "peer_uf": city.get("uf") or city_uf,
+                    "peer_ibge": city["ibge"],
+                    "peer_pop": int(city["pop"]),
+                    "year": parsed["year"],
+                    "date_text": parsed["date_text"],
+                    "artist": name,
+                    "supplier": parsed["supplier"],
+                    "cnpj": parsed["cnpj"],
+                    "modality": parsed["modality"],
+                    "object_text": parsed["object_text"],
+                    "amount": parsed["amount"],
+                    "source": f"Diário Oficial ({(city_uf or 'MG').upper()})",
+                    "url": parsed["url"],
+                })
+            except Exception:
+                continue
+    return {"records": records, "errors": errors}
+
+
+def build_artist_comparison(local_shows, peer_rows, city_name="Pirapora"):
+    """Cruza cada show local com o MESMO artista contratado em outras cidades (valor e diferença)."""
+    rows = []
+    for sh in local_shows or []:
+        val = float(sh.get("valor") or 0.0)
+        if val <= 0:
+            continue
+        key = sh.get("artista_busca") or sh.get("artista") or ""
+        for p in peer_rows or []:
+            pv = float(p.get("valor") or 0.0)
+            if pv <= 0 or not is_same_artist(key, p.get("artista")):
+                continue
+            diff = val - pv
+            pct = diff / pv * 100.0
+            if diff > 0:
+                verdict = f"{city_name} pagou {pct:.0f}% a mais ({_fmt_brl(diff)})"
+            elif diff < 0:
+                verdict = f"{city_name} pagou {abs(pct):.0f}% a menos ({_fmt_brl(abs(diff))})"
+            else:
+                verdict = "Mesmo valor"
+            rows.append({
+                "artista": p.get("artista") or key,
+                "ano_local": sh.get("ano") or "",
+                "valor_local": round(val, 2),
+                "per_capita_local": round(float(sh.get("per_capita") or 0.0), 2),
+                "cidade": p.get("cidade") or "",
+                "populacao": p.get("populacao") or 0,
+                "ano_cidade": p.get("ano") or "",
+                "valor_cidade": round(pv, 2),
+                "per_capita_cidade": round(float(p.get("per_capita") or 0.0), 2),
+                "diff_valor": round(diff, 2),
+                "diff_pct": round(pct, 1),
+                "veredito": verdict,
+                "fornecedor": p.get("fornecedor") or "",
+                "cnpj": p.get("cnpj") or "",
+                "modalidade": p.get("modalidade") or "",
+                "objeto": p.get("objeto") or "",
+                "fonte": p.get("fonte") or "",
+                "url": p.get("url") or "",
+                "date_text": p.get("date_text") or "",
+            })
+    rows.sort(key=lambda r: abs(r["diff_pct"]), reverse=True)
+    return rows

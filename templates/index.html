@@ -1034,6 +1034,7 @@
       <button class="nav-tab" data-tab="veiculos" type="button">Frota</button>
       <button class="nav-tab" data-tab="diarios" type="button">Diário Oficial</button>
       <button class="nav-tab" data-tab="destino" type="button">Destino dos impostos</button>
+      <button class="nav-tab" data-tab="artistas" type="button">Mesmo artista, outras cidades</button>
       <button class="nav-tab" data-tab="shows" type="button">Shows e cidades similares</button>
     </nav>
 
@@ -1220,6 +1221,21 @@
           { key: "principais_destinos", label: "Principais credores / aplicações" }
         ]
       },
+      artistas: {
+        endpoint: "/api/shows-mesmo-artista",
+        cols: [
+          { key: "artista", label: "Artista" },
+          { key: "ano_local", label: "Ano (base)", type: "mono" },
+          { key: "valor_local", label: "Pago na cidade-base", type: "money" },
+          { key: "cidade", label: "Outra cidade" },
+          { key: "populacao", label: "Pop. IBGE", type: "mono" },
+          { key: "ano_cidade", label: "Ano", type: "mono" },
+          { key: "valor_cidade", label: "Pago na outra cidade", type: "money" },
+          { key: "diff_valor", label: "Diferença", type: "money" },
+          { key: "diff_pct", label: "Diferença (%)", type: "mono" },
+          { key: "veredito", label: "Resultado" }
+        ]
+      },
       shows: {
         endpoint: "/api/shows-comparativo",
         cols: [
@@ -1360,8 +1376,8 @@
 
       const btnRefreshShows = document.getElementById("btn-refresh-shows");
       const showsBanner = document.getElementById("shows-banner");
-      if (btnRefreshShows) btnRefreshShows.style.display = tabKey === "shows" ? "inline-flex" : "none";
-      if (showsBanner) showsBanner.style.display = tabKey === "shows" ? "block" : "none";
+      if (btnRefreshShows) btnRefreshShows.style.display = (tabKey === "shows" || tabKey === "artistas") ? "inline-flex" : "none";
+      if (showsBanner) showsBanner.style.display = (tabKey === "shows" || tabKey === "artistas") ? "block" : "none";
 
       const body = document.getElementById("table-body");
       body.innerHTML = '<tr><td class="state-msg" colspan="10">Carregando registros...</td></tr>';
@@ -1371,7 +1387,7 @@
         const res = await fetch(cfg.endpoint);
         const data = await res.json();
         currentRows = Array.isArray(data) ? data : (data.items || data.dados || data.areas || []);
-        if (tabKey === "shows" && showsBanner) {
+        if ((tabKey === "shows" || tabKey === "artistas") && showsBanner) {
           updateShowsBanner(data);
         }
         applyFilter();
@@ -1480,7 +1496,13 @@
       try {
         const res = await fetch("/api/shows-comparativo?refresh=1");
         const data = await res.json();
-        currentRows = data.items || [];
+        if (currentTab === "artistas") {
+          const r2 = await fetch("/api/shows-mesmo-artista");
+          const d2 = await r2.json();
+          currentRows = d2.items || [];
+        } else {
+          currentRows = data.items || [];
+        }
         updateShowsBanner(data);
         applyFilter();
       } catch (e) {
