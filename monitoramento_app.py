@@ -6658,20 +6658,17 @@ class MonitoramentoApp:
             try:
                 self.shows_card.configure(bg=th["card_bg"], highlightbackground=th["card_border"])
                 self.shows_hdr.configure(bg=th["card_bg"])
-                self.shows_title_lbl.configure(bg=th["card_bg"], fg=th["card_value"])
-                self.shows_btn_refresh.configure(bg=th["btn_primary_bg"], fg=th["btn_primary_fg"])
-                self.shows_filter_bar.configure(bg=th["card_bg"])
-                self.shows_filter_lbl.configure(bg=th["card_bg"], fg=th["card_value"])
+                self.shows_search_lbl.configure(bg=th["card_bg"], fg=th["card_value"])
                 self.shows_summary_lbl.configure(bg=th["card_bg"], fg=th["card_value"])
-                self.shows_note_lbl.configure(bg=th["card_bg"], fg=th["card_title"])
-                self.shows_extra_frame.configure(bg=th["card_bg"])
-                self.shows_hint_lbl.configure(bg=th["card_bg"], fg=th["card_title"])
-                self.shows_btn_toggle.configure(bg=th["card_bg"], fg=th["card_title"], highlightbackground=th["card_border"])
-                self.shows_paned.configure(bg=th["card_border"])
-                self.shows_cmp_pane.configure(bg=th["tree_bg"])
-                self.shows_list_pane.configure(bg=th["tree_bg"])
-                for _lbl in (self.shows_cmp_title, self.shows_list_title):
-                    _lbl.configure(bg=th["card_bg"], fg=th["card_value"])
+                self.shows_btn_refresh.configure(bg=th["btn_primary_bg"], fg=th["btn_primary_fg"])
+                if hasattr(self, "shows_cmp_bar"):
+                    self.shows_cmp_bar.configure(bg=th["card_bg"], highlightbackground=th["card_border"])
+                    self.shows_cmp_bar_lbl.configure(bg=th["card_bg"], fg=th["card_value"])
+                    self.shows_cmp_hint_lbl.configure(bg=th["card_bg"], fg=th["card_title"])
+                if hasattr(self, "shows_all_bar"):
+                    self.shows_all_bar.configure(bg=th["card_bg"], highlightbackground=th["card_border"])
+                    self.shows_all_bar_lbl.configure(bg=th["card_bg"], fg=th["card_value"])
+                    self.shows_all_hint_lbl.configure(bg=th["card_bg"], fg=th["card_title"])
             except Exception:
                 pass
 
@@ -9142,44 +9139,61 @@ class MonitoramentoApp:
         self.shows_cmp_rows = []
         self.shows_sort = {"col": None, "desc": False}
         self.shows_cmp_sort = {"col": "diff_pct", "desc": True}
-        self.shows_filters_visible = True
 
-        # Painel vertical com barras arrastáveis: o usuário ajusta a altura de cada bloco
-        self.shows_paned = tk.PanedWindow(
-            self.tab_shows,
-            orient="vertical",
-            sashwidth=10,
-            sashrelief="raised",
-            bd=0,
-            bg=th["card_border"],
-            opaqueresize=True,
-        )
-        self.shows_paned.pack(fill="both", expand=True, padx=6, pady=6)
-
+        # Barra superior única e enxuta (1 linha apenas para deixar quase 100% da altura às tabelas)
         self.shows_card = tk.Frame(
-            self.shows_paned,
+            self.tab_shows,
             bg=th["card_bg"],
             highlightbackground=th["card_border"],
             highlightthickness=1,
-            padx=14,
-            pady=8,
+            padx=12,
+            pady=6,
         )
+        self.shows_card.pack(fill="x", padx=6, pady=(6, 4))
 
         self.shows_hdr = tk.Frame(self.shows_card, bg=th["card_bg"])
         self.shows_hdr.pack(fill="x")
 
-        self.shows_title_lbl = tk.Label(
+        self.shows_search_lbl = tk.Label(
             self.shows_hdr,
-            text=f"Shows Artísticos — mesmo artista em outras cidades — {CITY_NAME}/{CITY_UF}",
+            text="Buscar:",
             bg=th["card_bg"],
             fg=th["card_value"],
-            font=("Segoe UI", 11, "bold"),
+            font=("Segoe UI", 9, "bold"),
         )
-        self.shows_title_lbl.pack(side="left")
+        self.shows_search_lbl.pack(side="left", padx=(0, 6))
+
+        self.shows_search_var = tk.StringVar()
+        ent_search = tk.Entry(
+            self.shows_hdr,
+            textvariable=self.shows_search_var,
+            bg=th["window_bg"],
+            fg=th["card_value"],
+            highlightbackground=th["card_border"],
+            highlightthickness=1,
+            relief="flat",
+            width=24,
+            font=("Segoe UI", 9),
+        )
+        ent_search.pack(side="left", padx=(0, 12), ipady=2)
+        if hasattr(self, "theme_text_entries"):
+            self.theme_text_entries.append(ent_search)
+        self.shows_search_var.trace_add("write", lambda *_: (self.render_shows_cmp(), self.filter_shows_tree()))
+
+        self.shows_summary_var = tk.StringVar(value="Carregando comparativo de shows...")
+        self.shows_summary_lbl = tk.Label(
+            self.shows_hdr,
+            textvariable=self.shows_summary_var,
+            bg=th["card_bg"],
+            fg=th["card_value"],
+            font=("Segoe UI", 9, "bold"),
+            anchor="w",
+        )
+        self.shows_summary_lbl.pack(side="left", fill="x", expand=True)
 
         self.shows_btn_refresh = tk.Button(
             self.shows_hdr,
-            text="Consultar Cidades Similares (IBGE + Diário Oficial)",
+            text="Atualizar Cidades Similares",
             command=lambda: self.refresh_shows_tab(live_fetch=True),
             bg=th["btn_primary_bg"],
             fg=th["btn_primary_fg"],
@@ -9189,56 +9203,106 @@ class MonitoramentoApp:
             pady=4,
             cursor="hand2",
         )
-        self.shows_btn_refresh.pack(side="right")
+        self.shows_btn_refresh.pack(side="right", padx=(8, 0))
 
-        self.shows_btn_toggle = tk.Button(
-            self.shows_hdr,
-            text="Recolher filtros",
-            command=self.toggle_shows_filters,
+        # Dois espaços amplos em sub-abas (tela cheia para leitura confortável)
+        self.nb_shows = FluidRoundedNotebook(self.tab_shows, style="Sub.TNotebook", theme=th, app_ref=self)
+        self.nb_shows.pack(fill="both", expand=True, padx=4, pady=(0, 4))
+
+        self.tab_shows_cmp = ttk.Frame(self.nb_shows)
+        self.tab_shows_all = ttk.Frame(self.nb_shows)
+        self.nb_shows.add(self.tab_shows_cmp, text=f"  Mesmo Artista ({CITY_NAME} x Outras Cidades)  ")
+        self.nb_shows.add(self.tab_shows_all, text=f"  Artistas em {CITY_NAME} & Cidades Similares  ")
+
+        # --- Espaço 1: Comparativo Mesmo Artista x Outras Cidades (com opção de exibir todos na mesma tela) ---
+        self.shows_cmp_bar = tk.Frame(
+            self.tab_shows_cmp,
             bg=th["card_bg"],
-            fg=th["card_title"],
-            relief="flat",
-            highlightthickness=1,
             highlightbackground=th["card_border"],
-            font=("Segoe UI", 9),
+            highlightthickness=1,
             padx=10,
-            pady=3,
-            cursor="hand2",
+            pady=4,
         )
-        self.shows_btn_toggle.pack(side="right", padx=(0, 8))
+        self.shows_cmp_bar.pack(fill="x", padx=4, pady=(4, 4))
 
-        self.shows_summary_var = tk.StringVar(value="Carregando comparativo de shows e perfil demográfico...")
-        self.shows_summary_lbl = tk.Label(
-            self.shows_card,
-            textvariable=self.shows_summary_var,
-            bg=th["card_bg"],
-            fg=th["card_value"],
-            font=("Segoe UI", 10, "bold"),
-            anchor="w",
-        )
-        self.shows_summary_lbl.pack(fill="x", pady=(4, 0))
-
-        self.shows_extra_frame = tk.Frame(self.shows_card, bg=th["card_bg"])
-        self.shows_extra_frame.pack(fill="x")
-
-        self.shows_filter_bar = tk.Frame(self.shows_extra_frame, bg=th["card_bg"])
-        self.shows_filter_bar.pack(fill="x", pady=(6, 4))
-
-        self.shows_filter_lbl = tk.Label(
-            self.shows_filter_bar,
-            text="Lista de baixo:",
+        self.shows_cmp_bar_lbl = tk.Label(
+            self.shows_cmp_bar,
+            text="Exibir:",
             bg=th["card_bg"],
             fg=th["card_value"],
             font=("Segoe UI", 9, "bold"),
         )
-        self.shows_filter_lbl.pack(side="left", padx=(0, 6))
+        self.shows_cmp_bar_lbl.pack(side="left", padx=(0, 6))
+
+        self.shows_cmp_mode_var = tk.StringVar(value="Somente com comparação encontrada")
+        self.shows_cmp_mode_combo = ttk.Combobox(
+            self.shows_cmp_bar,
+            textvariable=self.shows_cmp_mode_var,
+            state="readonly",
+            width=40,
+            values=[
+                "Somente com comparação encontrada",
+                f"Todos os artistas de {CITY_NAME} (mesma tela)",
+            ],
+        )
+        self.shows_cmp_mode_combo.pack(side="left")
+        self.shows_cmp_mode_combo.bind("<<ComboboxSelected>>", lambda *_: self.render_shows_cmp())
+
+        self.shows_cmp_hint_lbl = tk.Label(
+            self.shows_cmp_bar,
+            text="Clique no título de qualquer coluna para ordenar. Duplo clique na linha abre a ficha completa e o link oficial.",
+            bg=th["card_bg"],
+            fg=th["card_title"],
+            font=("Segoe UI", 8),
+        )
+        self.shows_cmp_hint_lbl.pack(side="right")
+
+        self.tree_shows_cmp, self.shows_cmp_headers = self.create_treeview(
+            self.tab_shows_cmp,
+            [
+                ("artista", "Artista", 180),
+                ("ano_local", f"Ano {CITY_NAME}", 75),
+                ("valor_local", f"Pago em {CITY_NAME}", 120),
+                ("per_capita_local", f"R$/hab. {CITY_NAME}", 95),
+                ("cidade", "Outra Cidade", 150),
+                ("populacao", "Pop. IBGE", 80),
+                ("ano_cidade", "Ano Cidade", 75),
+                ("valor_cidade", "Pago na Cidade", 120),
+                ("per_capita_cidade", "R$/hab. Cidade", 95),
+                ("diff_valor", "Diferença (R$)", 120),
+                ("diff_pct", "Diferença (%)", 90),
+                ("veredito", "Resultado", 280),
+            ],
+            sort_callback=self.on_sort_shows_cmp,
+        )
+        self.tree_shows_cmp.bind("<Double-1>", self.open_show_cmp_details)
+
+        # --- Espaço 2: Artistas na cidade-base e shows das cidades similares ---
+        self.shows_all_bar = tk.Frame(
+            self.tab_shows_all,
+            bg=th["card_bg"],
+            highlightbackground=th["card_border"],
+            highlightthickness=1,
+            padx=10,
+            pady=4,
+        )
+        self.shows_all_bar.pack(fill="x", padx=4, pady=(4, 4))
+
+        self.shows_all_bar_lbl = tk.Label(
+            self.shows_all_bar,
+            text="Visualização:",
+            bg=th["card_bg"],
+            fg=th["card_value"],
+            font=("Segoe UI", 9, "bold"),
+        )
+        self.shows_all_bar_lbl.pack(side="left", padx=(0, 6))
 
         self.shows_scope_var = tk.StringVar(value="Todos (Base + Similares)")
         self.shows_scope_combo = ttk.Combobox(
-            self.shows_filter_bar,
+            self.shows_all_bar,
             textvariable=self.shows_scope_var,
             state="readonly",
-            width=28,
+            width=30,
             values=[
                 "Todos (Base + Similares)",
                 f"Somente {CITY_NAME}/{CITY_UF}",
@@ -9248,105 +9312,23 @@ class MonitoramentoApp:
         self.shows_scope_combo.pack(side="left")
         self.shows_scope_combo.bind("<<ComboboxSelected>>", self.filter_shows_tree)
 
-        self.shows_search_var = tk.StringVar()
-        ent_search = tk.Entry(
-            self.shows_filter_bar,
-            textvariable=self.shows_search_var,
-            bg=th["window_bg"],
-            fg=th["card_value"],
-            highlightbackground=th["card_border"],
-            highlightthickness=1,
-            relief="flat",
-            width=36,
-            font=("Segoe UI", 9),
-        )
-        ent_search.pack(side="left", padx=(12, 0), ipady=2)
-        if hasattr(self, "theme_text_entries"):
-            self.theme_text_entries.append(ent_search)
-        self.shows_search_var.trace_add("write", lambda *_: (self.filter_shows_tree(), self.render_shows_cmp()))
-
-        self.shows_hint_lbl = tk.Label(
-            self.shows_filter_bar,
-            text="Clique no título da coluna para ordenar. Arraste a barra cinza entre os blocos para ajustar a altura.",
+        self.shows_all_hint_lbl = tk.Label(
+            self.shows_all_bar,
+            text="Clique na coluna para ordenar. Duplo clique abre a ficha e a fonte oficial.",
             bg=th["card_bg"],
             fg=th["card_title"],
             font=("Segoe UI", 8),
         )
-        self.shows_hint_lbl.pack(side="left", padx=(14, 0))
+        self.shows_all_hint_lbl.pack(side="right")
 
-        self.shows_note_var = tk.StringVar(
-            value=(
-                "Critério: pesquisa cada artista contratado por Pirapora nos Diários Oficiais de todas as cidades do estado e compara "
-                "o valor pago (Art. 74, II e Art. 23, § 4º da Lei 14.133/2021). Duplo clique abre a ficha e o link oficial."
-            )
-        )
-        self.shows_note_lbl = tk.Label(
-            self.shows_extra_frame,
-            textvariable=self.shows_note_var,
-            bg=th["card_bg"],
-            fg=th["card_title"],
-            font=("Segoe UI", 9),
-            anchor="w",
-            justify="left",
-            wraplength=1100,
-        )
-        self.shows_note_lbl.pack(fill="x")
-
-        # Bloco 2: comparação mesmo artista x outras cidades
-        self.shows_cmp_pane = tk.Frame(self.shows_paned, bg=th["tree_bg"])
-        self.shows_cmp_title_var = tk.StringVar(value="Mesmo artista em outras cidades")
-        self.shows_cmp_title = tk.Label(
-            self.shows_cmp_pane,
-            textvariable=self.shows_cmp_title_var,
-            bg=th["card_bg"],
-            fg=th["card_value"],
-            font=("Segoe UI", 10, "bold"),
-            anchor="w",
-            padx=8,
-            pady=3,
-        )
-        self.shows_cmp_title.pack(fill="x")
-        self.tree_shows_cmp, self.shows_cmp_headers = self.create_treeview(
-            self.shows_cmp_pane,
-            [
-                ("artista", "Artista", 180),
-                ("ano_local", f"Ano {CITY_NAME}", 80),
-                ("valor_local", f"Pago em {CITY_NAME}", 120),
-                ("cidade", "Outra cidade", 150),
-                ("populacao", "Pop. IBGE", 80),
-                ("ano_cidade", "Ano", 55),
-                ("valor_cidade", "Pago na cidade", 120),
-                ("diff_valor", "Diferença (R$)", 120),
-                ("diff_pct", "Diferença (%)", 95),
-                ("per_capita_local", f"R$/hab. {CITY_NAME}", 100),
-                ("per_capita_cidade", "R$/hab. cidade", 100),
-                ("veredito", "Resultado", 280),
-            ],
-            sort_callback=self.on_sort_shows_cmp,
-        )
-        self.tree_shows_cmp.bind("<Double-1>", self.open_show_cmp_details)
-
-        # Bloco 3: lista completa de shows
-        self.shows_list_pane = tk.Frame(self.shows_paned, bg=th["tree_bg"])
-        self.shows_list_title = tk.Label(
-            self.shows_list_pane,
-            text="Todos os shows (cidade-base e cidades similares)",
-            bg=th["card_bg"],
-            fg=th["card_value"],
-            font=("Segoe UI", 10, "bold"),
-            anchor="w",
-            padx=8,
-            pady=3,
-        )
-        self.shows_list_title.pack(fill="x")
         self.tree_shows, self.shows_headers = self.create_treeview(
-            self.shows_list_pane,
+            self.tab_shows_all,
             [
                 ("origem_label", "Origem", 115),
                 ("cidade", "Município / UF", 150),
                 ("populacao", "Pop. IBGE", 90),
                 ("ano", "Ano", 55),
-                ("artista", "Artista / Evento", 200),
+                ("artista", "Artista / Evento", 210),
                 ("fornecedor", "Produtora / Fornecedor", 190),
                 ("valor", "Valor (R$)", 125),
                 ("per_capita", "R$ / Hab.", 90),
@@ -9357,20 +9339,7 @@ class MonitoramentoApp:
         )
         self.tree_shows.bind("<Double-1>", self.open_show_details)
 
-        self.shows_paned.add(self.shows_card, minsize=60, stretch="never")
-        self.shows_paned.add(self.shows_cmp_pane, minsize=110, stretch="always", height=210)
-        self.shows_paned.add(self.shows_list_pane, minsize=110, stretch="always", height=250)
-
         self.refresh_shows_tab(live_fetch=False)
-
-    def toggle_shows_filters(self):
-        self.shows_filters_visible = not self.shows_filters_visible
-        if self.shows_filters_visible:
-            self.shows_extra_frame.pack(fill="x")
-            self.shows_btn_toggle.configure(text="Recolher filtros")
-        else:
-            self.shows_extra_frame.pack_forget()
-            self.shows_btn_toggle.configure(text="Mostrar filtros")
 
     _SHOWS_NUMERIC_COLS = {
         "populacao", "valor", "per_capita", "ano", "ano_local", "ano_cidade",
@@ -9407,33 +9376,20 @@ class MonitoramentoApp:
         self.shows_cmp_cache = list(report.get("artist_comparison") or [])
         summary = report.get("summary") or {}
         target = report.get("target") or {}
-        peers = report.get("peers") or []
-        updated_at = report.get("updated_at") or "ainda não sincronizado ao vivo"
-
         target_pop_txt = f"{int(target.get('pop') or 0):,}".replace(",", ".")
-        peer_names = ", ".join(p.get("name", "") for p in peers[:6] if p.get("name"))
-        if len(peers) > 6:
-            peer_names += f" (+{len(peers) - 6})"
 
         self.shows_summary_var.set(
             f"{CITY_NAME}/{CITY_UF} ({target_pop_txt} hab.): {summary.get('local_count', 0)} show(s) = "
             f"{format_amount(summary.get('local_total'))} ({format_amount(summary.get('local_per_capita'))}/hab.)  |  "
-            f"Mesmo artista em outras cidades: {summary.get('artist_matches', 0)} comparação(ões) com "
-            f"{summary.get('artists_compared', 0)} artista(s) — {CITY_NAME} pagou mais em {summary.get('paid_more_here', 0)} "
-            f"e menos em {summary.get('paid_less_here', 0)}"
+            f"Comparações mesmo artista: {summary.get('artist_matches', 0)} ({summary.get('artists_compared', 0)} artistas) — "
+            f"{CITY_NAME} pagou + em {summary.get('paid_more_here', 0)} e - em {summary.get('paid_less_here', 0)}"
         )
-        self.shows_note_var.set(
-            f"Cidades de porte semelhante (IBGE Censo 2022, ±30% hab.): {peer_names or 'sem similares carregados'} | "
-            f"Última coleta: {updated_at}. Duplo clique em qualquer linha abre a ficha e o link oficial."
-        )
-        if self.shows_cmp_cache:
-            self.shows_cmp_title_var.set(
-                f"Mesmo artista em outras cidades — {len(self.shows_cmp_cache)} comparação(ões)"
-            )
-        else:
-            self.shows_cmp_title_var.set(
-                "Mesmo artista em outras cidades — nenhuma comparação ainda. Clique em 'Consultar Cidades Similares' (leva ~1 min)."
-            )
+        if hasattr(self, "nb_shows"):
+            try:
+                self.nb_shows.tab(self.tab_shows_cmp, text=f"  Mesmo Artista ({len(self.shows_cmp_cache)})  ")
+                self.nb_shows.tab(self.tab_shows_all, text=f"  Artistas em {CITY_NAME} & Similares ({len(self.shows_items_cache)})  ")
+            except Exception:
+                pass
         self.render_shows_cmp()
         self.filter_shows_tree()
 
@@ -9441,8 +9397,40 @@ class MonitoramentoApp:
         if not hasattr(self, "tree_shows_cmp"):
             return
         q = normalize(self.shows_search_var.get() if hasattr(self, "shows_search_var") else "")
+        mode = self.shows_cmp_mode_var.get() if hasattr(self, "shows_cmp_mode_var") else "Somente com comparação encontrada"
+        include_all_local = mode.startswith("Todos os artistas")
+
+        source_rows = list(getattr(self, "shows_cmp_cache", []))
+        if include_all_local:
+            matched_local = {
+                (normalize(r.get("artista")), str(r.get("ano_local") or ""), round(float(r.get("valor_local") or 0.0), 2))
+                for r in source_rows
+            }
+            for sh in getattr(self, "shows_items_cache", []):
+                if sh.get("origem") != "local":
+                    continue
+                sig_a = (normalize(sh.get("artista")), str(sh.get("ano") or ""), round(float(sh.get("valor") or 0.0), 2))
+                sig_b = (normalize(sh.get("artista_busca")), str(sh.get("ano") or ""), round(float(sh.get("valor") or 0.0), 2))
+                if sig_a in matched_local or sig_b in matched_local:
+                    continue
+                source_rows.append({
+                    "artista": sh.get("artista") or "",
+                    "ano_local": sh.get("ano") or "—",
+                    "valor_local": sh.get("valor") or 0.0,
+                    "per_capita_local": sh.get("per_capita") or 0.0,
+                    "cidade": "—",
+                    "populacao": 0,
+                    "ano_cidade": "—",
+                    "valor_cidade": 0.0,
+                    "per_capita_cidade": 0.0,
+                    "diff_valor": 0.0,
+                    "diff_pct": 0.0,
+                    "veredito": sh.get("comparativo") or "Sem outro município localizado",
+                    "_local_row": sh,
+                })
+
         rows = []
-        for item in getattr(self, "shows_cmp_cache", []):
+        for item in source_rows:
             if q:
                 blob = normalize(" ".join([
                     str(item.get("artista") or ""), str(item.get("cidade") or ""),
@@ -9458,6 +9446,7 @@ class MonitoramentoApp:
         self.tree_shows_cmp.delete(*self.tree_shows_cmp.get_children())
         for idx, it in enumerate(rows):
             tag = "evenrow" if idx % 2 == 0 else "oddrow"
+            has_peer = str(it.get("cidade") or "—") != "—"
             diff = float(it.get("diff_valor") or 0.0)
             sign = "+" if diff > 0 else ("-" if diff < 0 else "")
             self.tree_shows_cmp.insert(
@@ -9469,14 +9458,14 @@ class MonitoramentoApp:
                     it.get("artista") or "",
                     it.get("ano_local") or "—",
                     format_amount(it.get("valor_local")),
-                    it.get("cidade") or "",
-                    f"{int(it.get('populacao') or 0):,}".replace(",", "."),
-                    it.get("ano_cidade") or "—",
-                    format_amount(it.get("valor_cidade")),
-                    f"{sign}{format_amount(abs(diff))}",
-                    f"{float(it.get('diff_pct') or 0.0):+.0f}%",
                     format_amount(it.get("per_capita_local")),
-                    format_amount(it.get("per_capita_cidade")),
+                    it.get("cidade") or "—",
+                    f"{int(it.get('populacao') or 0):,}".replace(",", ".") if has_peer else "—",
+                    it.get("ano_cidade") or "—",
+                    format_amount(it.get("valor_cidade")) if has_peer else "—",
+                    format_amount(it.get("per_capita_cidade")) if has_peer else "—",
+                    f"{sign}{format_amount(abs(diff))}" if has_peer else "—",
+                    f"{float(it.get('diff_pct') or 0.0):+.0f}%" if has_peer else "—",
                     it.get("veredito") or "",
                 ),
             )
@@ -9584,7 +9573,7 @@ class MonitoramentoApp:
                 if hasattr(self, "shows_btn_refresh"):
                     self.shows_btn_refresh.configure(
                         state="normal",
-                        text="Consultar Cidades Similares (IBGE + Diário Oficial)",
+                        text="Atualizar Cidades Similares",
                     )
                 if report:
                     self._apply_shows_report(report)
@@ -9615,6 +9604,9 @@ class MonitoramentoApp:
         try:
             it = self.shows_cmp_rows[int(sel[0])]
         except Exception:
+            return
+        if it.get("_local_row"):
+            self.open_show_details(row=it["_local_row"])
             return
         row = {
             "origem_label": f"Cidade Similar (comparação com {CITY_NAME})",
