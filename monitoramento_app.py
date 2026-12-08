@@ -6574,8 +6574,12 @@ class MonitoramentoApp:
             )
         if hasattr(self, "btn_settings"):
             self.btn_settings.configure(bg=th["badge_bg"], fg=th["badge_fg"])
+        if hasattr(self, "btn_summary_drawer"):
+            self.btn_summary_drawer.configure(bg=th["badge_bg"], fg=th["badge_fg"])
 
         # 5. Re-estilizar Faixa Única de Indicadores (Ledger Strip)
+        if hasattr(self, "summary_drawer_frame"):
+            self.summary_drawer_frame.configure(bg=th["window_bg"])
         if hasattr(self, "kpi_container"):
             self.kpi_container.configure(bg=th["window_bg"])
         if hasattr(self, "kpi_strip"):
@@ -6680,6 +6684,33 @@ class MonitoramentoApp:
         # 9. Salvar configuração persistente
         self.settings["theme"] = theme_key
         save_app_settings(self.settings)
+
+    def toggle_summary_drawer(self, show=None):
+        """Exibe ou oculta o quadro de amostragem, resumo e controles para liberar espaço visual."""
+        if not hasattr(self, "summary_drawer_frame"):
+            return
+        target = (not getattr(self, "summary_drawer_visible", False)) if show is None else bool(show)
+        self.summary_drawer_visible = target
+        if target:
+            anchor_widget = None
+            for cand in (getattr(self, "filter_frame", None), getattr(self, "notebook", None)):
+                if cand is not None:
+                    try:
+                        if cand.winfo_manager() == "pack":
+                            anchor_widget = cand
+                            break
+                    except Exception:
+                        pass
+            if anchor_widget is not None:
+                self.summary_drawer_frame.pack(fill="x", before=anchor_widget)
+            else:
+                self.summary_drawer_frame.pack(fill="x")
+            if hasattr(self, "btn_summary_drawer"):
+                self.btn_summary_drawer.configure(text="Ocultar Resumo")
+        else:
+            self.summary_drawer_frame.pack_forget()
+            if hasattr(self, "btn_summary_drawer"):
+                self.btn_summary_drawer.configure(text="Resumo e Controles")
 
     def toggle_dark_mode(self):
         """Alternância rápida entre Claro e Escuro preservando a paleta atual (Azul ou Preto)."""
@@ -6998,8 +7029,29 @@ class MonitoramentoApp:
         )
         self.btn_palette_toggle.pack(side="right", padx=4)
 
+        # Botão para abrir/recolher o quadro de amostragem, resumo e controles (oculto por padrão)
+        self.btn_summary_drawer = tk.Button(
+            self.header_frame,
+            text="Resumo e Controles",
+            command=self.toggle_summary_drawer,
+            bg=th["badge_bg"],
+            fg=th["badge_fg"],
+            activebackground=th["header_bg"],
+            activeforeground="#FFFFFF",
+            font=("Segoe UI", 9),
+            relief="flat",
+            padx=10,
+            pady=4,
+            cursor="hand2",
+        )
+        self.btn_summary_drawer.pack(side="right", padx=4)
+
+        # Quadro recolhível de amostragem, resumo e controles (inicia oculto para ampliar a área das tabelas)
+        self.summary_drawer_frame = tk.Frame(self.root, bg=th["window_bg"])
+        self.summary_drawer_visible = False
+
         # 2. Faixa Única de Indicadores (Ledger Strip sem listras arco-íris)
-        self.kpi_container = tk.Frame(self.root, bg=th["window_bg"], padx=12, pady=6)
+        self.kpi_container = tk.Frame(self.summary_drawer_frame, bg=th["window_bg"], padx=12, pady=6)
         self.kpi_container.pack(fill="x")
 
         self.kpi_strip = tk.Frame(
@@ -7041,7 +7093,7 @@ class MonitoramentoApp:
             self.theme_kpi_cards.append((card, c_inner, lbl_t, lbl_v))
 
         # 3. Painel de Controle e Coleta
-        self.ctrl_panel = tk.Frame(self.root, bg=th["card_bg"], padx=16, pady=8, relief="flat", bd=0, highlightbackground=th["card_border"], highlightthickness=2)
+        self.ctrl_panel = tk.Frame(self.summary_drawer_frame, bg=th["card_bg"], padx=16, pady=8, relief="flat", bd=0, highlightbackground=th["card_border"], highlightthickness=2)
         self.ctrl_panel.pack(fill="x", padx=12, pady=(4, 6))
 
         # Seletor de Período
@@ -7227,7 +7279,7 @@ class MonitoramentoApp:
         self.btn_busca_fts5.pack(side="right", padx=2)
 
         # Barra de Progresso e Tempo de Carregamento
-        self.progress_frame = tk.Frame(self.root, bg=th["window_bg"], padx=12, pady=2)
+        self.progress_frame = tk.Frame(self.summary_drawer_frame, bg=th["window_bg"], padx=12, pady=2)
         self.progress_frame.pack(fill="x", pady=(2, 4))
 
         self.status_var = tk.StringVar(value="Pronto para consulta. Dados do banco local carregados.")
@@ -7253,7 +7305,7 @@ class MonitoramentoApp:
         self.timer_label.pack(side="right", padx=(8, 4))
 
         self.progress_bar = ttk.Progressbar(
-            self.root,
+            self.summary_drawer_frame,
             orient="horizontal",
             mode="determinate",
             maximum=100,
