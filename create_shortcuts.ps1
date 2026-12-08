@@ -1,4 +1,4 @@
-﻿$baseDir = if ($PSScriptRoot) { $PSScriptRoot } else { "C:\Users\JoeSo\OneDrive\Área de Trabalho\Instante\IA Projects\Sistema_Pirapora" }
+﻿$baseDir = if ($PSScriptRoot) { $PSScriptRoot } else { "C:\Users\JoeSo\OneDrive\Área de Trabalho\Instante\IA Projects\Seguindo Dinheiro Público" }
 $targetExe = Join-Path (Join-Path $baseDir "dist") "SDP.exe"
 $workingDir = Join-Path $baseDir "dist"
 $iconLocation = Join-Path $baseDir "app_icon.ico"
@@ -34,8 +34,10 @@ foreach ($loc in $locations) {
         } else {
             $shortcut.IconLocation = "$targetExe,0"
         }
-        $shortcut.Description = "S.D.P"
+        $shortcut.Description = "S.D.P — Seguindo Dinheiro Público"
         $shortcut.Save()
         Write-Output "Criado: $shortcutFile"
     }
 }
+try { & ie4uinit.exe -ClearIconCache 2>$null } catch {}
+try { & ie4uinit.exe -show 2>$null } catch {}

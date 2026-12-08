@@ -1034,6 +1034,7 @@
       <button class="nav-tab" data-tab="veiculos" type="button">Frota</button>
       <button class="nav-tab" data-tab="diarios" type="button">Diário Oficial</button>
       <button class="nav-tab" data-tab="destino" type="button">Destino dos impostos</button>
+      <button class="nav-tab" data-tab="shows" type="button">Shows e cidades similares</button>
     </nav>
 
     <section id="ledgerSection" class="ledger-panel" aria-label="Tabela de registros públicos">
@@ -1049,9 +1050,11 @@
         </div>
         <div class="toolbar-right">
           <span class="record-count" id="record-count" aria-live="polite">0 registros</span>
+          <button class="btn-primary" id="btn-refresh-shows" type="button" style="display:none;" onclick="refreshPeerShows()">Atualizar cidades similares</button>
           <button class="btn-primary" type="button" onclick="exportCurrentCsv()">Exportar CSV</button>
         </div>
       </div>
+      <div id="shows-banner" style="display:none;margin-bottom:12px;padding:10px 14px;border:1px solid var(--border-solid);background:var(--surface-elevated);font-size:0.86rem;color:var(--ink);"></div>
 
       <div class="table-wrap">
         <table id="data-table">
@@ -1216,6 +1219,21 @@
           { key: "percentual", label: "% do total", type: "mono" },
           { key: "principais_destinos", label: "Principais credores / aplicações" }
         ]
+      },
+      shows: {
+        endpoint: "/api/shows-comparativo",
+        cols: [
+          { key: "origem_label", label: "Origem" },
+          { key: "cidade", label: "Município / UF" },
+          { key: "populacao", label: "Pop. IBGE", type: "mono" },
+          { key: "ano", label: "Ano", type: "mono" },
+          { key: "artista", label: "Artista / Evento" },
+          { key: "fornecedor", label: "Produtora" },
+          { key: "valor", label: "Valor", type: "money" },
+          { key: "per_capita_fmt", label: "R$ / Hab.", type: "mono" },
+          { key: "comparativo", label: "Sinal / Comparativo" },
+          { key: "fonte", label: "Fonte" }
+        ]
       }
     };
 
@@ -1340,6 +1358,11 @@
         btn.classList.toggle("active", btn.dataset.dockTab === tabKey);
       });
 
+      const btnRefreshShows = document.getElementById("btn-refresh-shows");
+      const showsBanner = document.getElementById("shows-banner");
+      if (btnRefreshShows) btnRefreshShows.style.display = tabKey === "shows" ? "inline-flex" : "none";
+      if (showsBanner) showsBanner.style.display = tabKey === "shows" ? "block" : "none";
+
       const body = document.getElementById("table-body");
       body.innerHTML = '<tr><td class="state-msg" colspan="10">Carregando registros...</td></tr>';
 
@@ -1348,6 +1371,9 @@
         const res = await fetch(cfg.endpoint);
         const data = await res.json();
         currentRows = Array.isArray(data) ? data : (data.items || data.dados || data.areas || []);
+        if (tabKey === "shows" && showsBanner) {
+          updateShowsBanner(data);
+        }
         applyFilter();
       } catch (e) {
         body.innerHTML = '<tr><td class="state-msg" colspan="10">Não foi possível carregar os dados desta seção.</td></tr>';
@@ -1434,13 +1460,43 @@
         .replace(/"/g, "&quot;");
     }
 
+    function updateShowsBanner(data) {
+      const banner = document.getElementById("shows-banner");
+      if (!banner || !data) return;
+      const t = data.target || {};
+      const s = data.summary || {};
+      const peers = (data.peers || []).slice(0, 6).map(p => p.name).join(", ");
+      banner.innerHTML = `<strong>Perfil IBGE Censo 2022 (${escapeHtml(t.name || "Município")}/${escapeHtml(t.uf || "")} — ${fmtNum(t.pop || 0)} hab.):</strong> ` +
+        `${fmtNum(s.local_count || 0)} show(s) locais = <strong>${fmtBRL(s.local_total || 0)}</strong> (${fmtBRL(s.local_per_capita || 0)}/hab.) | ` +
+        `Cidades similares (${escapeHtml(peers || "—")}): ${fmtNum(s.peer_shows_count || 0)} show(s), mediana ${fmtBRL(s.peer_median || 0)}. ` +
+        `<span style="color:var(--ink-secondary);">Última coleta: ${escapeHtml(data.updated_at || "ainda não sincronizado")}</span>`;
+    }
+
+    async function refreshPeerShows() {
+      const btn = document.getElementById("btn-refresh-shows");
+      const banner = document.getElementById("shows-banner");
+      if (btn) { btn.disabled = true; btn.textContent = "Consultando similares..."; }
+      if (banner) banner.textContent = "Consultando IBGE e diários oficiais de municípios com perfil semelhante...";
+      try {
+        const res = await fetch("/api/shows-comparativo?refresh=1");
+        const data = await res.json();
+        currentRows = data.items || [];
+        updateShowsBanner(data);
+        applyFilter();
+      } catch (e) {
+        if (banner) banner.textContent = "Não foi possível consultar as cidades similares agora.";
+      } finally {
+        if (btn) { btn.disabled = false; btn.textContent = "Atualizar cidades similares"; }
+      }
+    }
+
     async function openDetail(idx) {
       const row = filteredRows[idx];
       if (!row) return;
       const modal = document.getElementById("detail-modal");
       const body = document.getElementById("modal-body");
       document.getElementById("modal-title").textContent =
-        row.area || row.title || row.rule || row.supplier || row.nome || row.credor || row.parlamentar || row.beneficiario || "Ficha do registro";
+        row.artista || row.area || row.title || row.rule || row.supplier || row.nome || row.credor || row.parlamentar || row.beneficiario || "Ficha do registro";
 
       let html = Object.entries(row).map(([k, v]) => {
         const valStr = String(v ?? "—");

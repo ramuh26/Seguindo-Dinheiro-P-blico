@@ -340,6 +340,34 @@ def api_destino_impostos_detalhes():
     return jsonify({"area": area, "items": items, "total": len(items)})
 
 
+@app.route("/api/shows-comparativo")
+def api_shows_comparativo():
+    import auditoria_shows
+    cfg = load_city_info()
+    city = cfg.get("city_name") or "Pirapora"
+    uf = cfg.get("city_uf") or "MG"
+    ibge = cfg.get("city_ibge") or "3151206"
+    if (request.args.get("refresh") or "").strip() == "1":
+        return jsonify(
+            auditoria_shows.refresh_peer_shows_cache(
+                DB_PATH,
+                city_ibge=ibge,
+                city_name=city,
+                city_uf=uf,
+                max_cities=8,
+                max_details_per_city=5,
+            )
+        )
+    return jsonify(
+        auditoria_shows.build_shows_comparison_report(
+            DB_PATH,
+            city_ibge=ibge,
+            city_name=city,
+            city_uf=uf,
+        )
+    )
+
+
 if __name__ == "__main__":
     port = int(os.environ.get("PORT", 5000))
     print(f"S.D.P Portal Web rodando em: http://127.0.0.1:{port}")

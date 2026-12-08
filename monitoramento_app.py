@@ -1261,6 +1261,11 @@ def initialize_database():
             _intel_br.ensure_fts5_and_intel_schema(conn)
         except Exception as _fts_exc:
             logging.warning("Aviso ao inicializar módulo intel_br_apis/FTS5: %s", _fts_exc)
+        try:
+            import auditoria_shows as _aud_shows
+            _aud_shows.init_peer_shows_table(str(DATABASE_PATH))
+        except Exception as _sh_exc:
+            logging.warning("Aviso ao inicializar módulo auditoria_shows: %s", _sh_exc)
     finally:
         conn.close()
 
@@ -4374,6 +4379,26 @@ def generate_explainable_alerts(contracts, gazettes):
     except Exception as exc:
         logger.warning(f"Falha ao executar análise de valores médios: {exc}")
 
+    # 9. Comparativo de Shows Artísticos com Cidades Similares (IBGE + Diários Oficiais)
+    try:
+        import auditoria_shows
+        _cache_shows = auditoria_shows.load_peer_shows_cache(str(DATABASE_PATH), CITY_IBGE)
+        _target_pop = int(((_cache_shows.get("target") or {}).get("pop")) or 55606)
+        if _target_pop <= 0:
+            _target_pop = 55606
+        alerts.extend(
+            auditoria_shows.generate_show_peer_alerts(
+                contracts,
+                peer_shows=_cache_shows.get("records") or [],
+                city_name=CITY_NAME,
+                city_uf=CITY_UF,
+                city_ibge=CITY_IBGE,
+                target_pop=_target_pop,
+            )
+        )
+    except Exception as exc:
+        logger.warning(f"Falha ao executar análise comparativa de shows: {exc}")
+
     return alerts
 
 
@@ -4384,6 +4409,24 @@ def generate_explainable_alerts(contracts, gazettes):
 
 def get_didactic_audit_guide(alert_type, entity, rule, reason, evidence):
     norm_type = normalize(alert_type)
+
+    if "show" in norm_type or "cache" in norm_type or "cidades similares" in norm_type:
+        conceito = (
+            "COMPARATIVO DE SHOWS ARTÍSTICOS ENTRE CIDADES SIMILARES (LEI Nº 14.133/2021): "
+            "A contratação direta de artistas por inexigibilidade (Art. 74, inciso II) dispensa disputa de lances, "
+            "mas exige obrigatoriamente que o gestor comprove a razoabilidade do cachê mediante pesquisa de preços "
+            "(Art. 23, § 4º) em apresentações equivalentes em municípios de porte demográfico semelhante."
+        )
+        por_que = (
+            "POR QUE ESTE ALERTA FOI ACIONADO?\n"
+            "O valor contratado ou o gasto por habitante destacou-se frente aos registros levantados em municípios do "
+            "mesmo estado com população equivalente no Censo 2022 (IBGE), ou frente ao cachê do mesmo artista em outra cidade.\n\n"
+            "COMO CONFERIR NA PRÁTICA:\n"
+            "1. Verifique no processo de inexigibilidade se foram anexadas notas fiscais ou contratos anteriores do artista em cidades de porte parecido.\n"
+            "2. Confira se o valor inclui apenas o cachê artístico ou também estrutura (palco, som, iluminação, hotel e transporte).\n"
+            "3. Verifique a origem dos recursos (Tesouro Municipal, convênio estadual/federal ou Emenda Pix) e a publicação no Diário Oficial / PNCP."
+        )
+        return f"{conceito}\n\n{por_que}"
 
     if "acima da media" in norm_type or "acima do teto" in norm_type:
         conceito = (
@@ -6606,6 +6649,20 @@ class MonitoramentoApp:
             except Exception:
                 pass
 
+        # 7b. Re-estilizar Painel de Shows & Cidades Similares
+        if hasattr(self, "shows_card"):
+            try:
+                self.shows_card.configure(bg=th["card_bg"], highlightbackground=th["card_border"])
+                self.shows_hdr.configure(bg=th["card_bg"])
+                self.shows_title_lbl.configure(bg=th["card_bg"], fg=th["card_value"])
+                self.shows_btn_refresh.configure(bg=th["btn_primary_bg"], fg=th["btn_primary_fg"])
+                self.shows_filter_bar.configure(bg=th["card_bg"])
+                self.shows_filter_lbl.configure(bg=th["card_bg"], fg=th["card_value"])
+                self.shows_summary_lbl.configure(bg=th["card_bg"], fg=th["card_value"])
+                self.shows_note_lbl.configure(bg=th["card_bg"], fg=th["card_title"])
+            except Exception:
+                pass
+
         # 8. Re-estilizar Rodapé
         if hasattr(self, "footer"):
             self.footer.configure(bg=th["footer_bg"])
@@ -7356,6 +7413,10 @@ class MonitoramentoApp:
         self.tab_impostometro = ttk.Frame(self.notebook)
         self.notebook.add(self.tab_impostometro, text="  Impostômetro & Destino  ")
 
+        # GUIA DEDICADA: SHOWS & CIDADES SIMILARES
+        self.tab_shows = ttk.Frame(self.notebook)
+        self.notebook.add(self.tab_shows, text="  Shows & Cidades Similares  ")
+
         # EIXO 5: AUDITORIA & CONTROLE
         self.tab_eixo_auditoria = ttk.Frame(self.notebook)
         self.notebook.add(self.tab_eixo_auditoria, text="  Auditoria & Fontes  ")
@@ -7697,6 +7758,7 @@ class MonitoramentoApp:
         self.build_veiculos_tab()
         self.build_emendas_tab()
         self.build_impostometro_tab()
+        self.build_shows_tab()
 
         # Rodapé Explicativo (Discreto e Neutro)
         self.footer = tk.Frame(self.root, bg=th["footer_bg"], padx=12, pady=4)
@@ -8231,6 +8293,8 @@ class MonitoramentoApp:
         self.apply_obras_filters()
         self.apply_veiculos_filters()
         self.apply_emendas_filters()
+        if hasattr(self, "tree_shows"):
+            self.refresh_shows_tab(live_fetch=False)
 
         # Atualizar Cartões de Métricas (KPIs)
         total_val = sum(c.get("amount") or 0.0 for c in self.contracts if c.get("amount") is not None)
@@ -8629,6 +8693,8 @@ class MonitoramentoApp:
         self.apply_obras_filters()
         self.apply_veiculos_filters()
         self.apply_emendas_filters()
+        if hasattr(self, "tree_shows"):
+            self.refresh_shows_tab(live_fetch=False)
 
         total_val = sum(c.get("amount") or 0.0 for c in self.contracts if c.get("amount") is not None)
         self.kpi_contratos_var.set(f"{len(self.contracts)} Registros")
@@ -9007,6 +9073,382 @@ class MonitoramentoApp:
                 pass
 
         threading.Thread(target=_worker, daemon=True).start()
+
+    def build_shows_tab(self):
+        th = getattr(self, "theme", THEMES["lua_cheia_azul"])
+        self.shows_items_cache = []
+        self.shows_filtered_rows = []
+
+        self.shows_card = tk.Frame(
+            self.tab_shows,
+            bg=th["card_bg"],
+            highlightbackground=th["card_border"],
+            highlightthickness=1,
+            padx=16,
+            pady=12,
+        )
+        self.shows_card.pack(fill="x", padx=8, pady=(8, 6))
+
+        self.shows_hdr = tk.Frame(self.shows_card, bg=th["card_bg"])
+        self.shows_hdr.pack(fill="x")
+
+        self.shows_title_lbl = tk.Label(
+            self.shows_hdr,
+            text=f"Shows Artísticos e Comparativo com Cidades Similares — {CITY_NAME}/{CITY_UF}",
+            bg=th["card_bg"],
+            fg=th["card_value"],
+            font=("Segoe UI", 11, "bold"),
+        )
+        self.shows_title_lbl.pack(side="left")
+
+        self.shows_btn_refresh = tk.Button(
+            self.shows_hdr,
+            text="Consultar Cidades Similares (IBGE + Diário Oficial)",
+            command=lambda: self.refresh_shows_tab(live_fetch=True),
+            bg=th["btn_primary_bg"],
+            fg=th["btn_primary_fg"],
+            relief="flat",
+            font=("Segoe UI", 9, "bold"),
+            padx=12,
+            pady=4,
+            cursor="hand2",
+        )
+        self.shows_btn_refresh.pack(side="right")
+
+        self.shows_filter_bar = tk.Frame(self.shows_card, bg=th["card_bg"])
+        self.shows_filter_bar.pack(fill="x", pady=(8, 4))
+
+        self.shows_filter_lbl = tk.Label(
+            self.shows_filter_bar,
+            text="Visualização:",
+            bg=th["card_bg"],
+            fg=th["card_value"],
+            font=("Segoe UI", 9, "bold"),
+        )
+        self.shows_filter_lbl.pack(side="left", padx=(0, 6))
+
+        self.shows_scope_var = tk.StringVar(value="Todos (Base + Similares)")
+        self.shows_scope_combo = ttk.Combobox(
+            self.shows_filter_bar,
+            textvariable=self.shows_scope_var,
+            state="readonly",
+            width=28,
+            values=[
+                "Todos (Base + Similares)",
+                f"Somente {CITY_NAME}/{CITY_UF}",
+                "Somente Cidades Similares",
+            ],
+        )
+        self.shows_scope_combo.pack(side="left")
+        self.shows_scope_combo.bind("<<ComboboxSelected>>", self.filter_shows_tree)
+
+        self.shows_search_var = tk.StringVar()
+        ent_search = tk.Entry(
+            self.shows_filter_bar,
+            textvariable=self.shows_search_var,
+            bg=th["window_bg"],
+            fg=th["card_value"],
+            highlightbackground=th["card_border"],
+            highlightthickness=1,
+            relief="flat",
+            width=36,
+            font=("Segoe UI", 9),
+        )
+        ent_search.pack(side="left", padx=(12, 0), ipady=2)
+        if hasattr(self, "theme_text_entries"):
+            self.theme_text_entries.append(ent_search)
+        self.shows_search_var.trace_add("write", lambda *_: self.filter_shows_tree())
+
+        self.shows_summary_var = tk.StringVar(
+            value="Carregando comparativo de shows e perfil demográfico..."
+        )
+        self.shows_summary_lbl = tk.Label(
+            self.shows_card,
+            textvariable=self.shows_summary_var,
+            bg=th["card_bg"],
+            fg=th["card_value"],
+            font=("Segoe UI", 10, "bold"),
+            anchor="w",
+        )
+        self.shows_summary_lbl.pack(fill="x", pady=(4, 2))
+
+        self.shows_note_var = tk.StringVar(
+            value=(
+                "Critério: identifica municípios da mesma UF com porte semelhante no Censo 2022 (IBGE) e compara cachês de shows, "
+                "mediana de mercado e custo por habitante (Art. 74, II e Art. 23, § 4º da Lei 14.133/2021). Duplo clique abre a ficha e a fonte oficial."
+            )
+        )
+        self.shows_note_lbl = tk.Label(
+            self.shows_card,
+            textvariable=self.shows_note_var,
+            bg=th["card_bg"],
+            fg=th["card_title"],
+            font=("Segoe UI", 9),
+            anchor="w",
+            justify="left",
+        )
+        self.shows_note_lbl.pack(fill="x")
+
+        self.tree_shows, self.shows_headers = self.create_treeview(
+            self.tab_shows,
+            [
+                ("origem", "Origem", 115),
+                ("cidade", "Município / UF", 150),
+                ("populacao", "Pop. IBGE", 90),
+                ("ano", "Ano", 55),
+                ("artista", "Artista / Evento", 200),
+                ("fornecedor", "Produtora / Fornecedor", 190),
+                ("valor", "Valor (R$)", 125),
+                ("per_capita", "R$ / Hab.", 90),
+                ("comparativo", "Sinal / Comparativo", 230),
+                ("fonte", "Fonte Oficial", 150),
+            ],
+        )
+        self.tree_shows.bind("<Double-1>", self.open_show_details)
+        self.refresh_shows_tab(live_fetch=False)
+
+    def _apply_shows_report(self, report):
+        if not report or not hasattr(self, "tree_shows"):
+            return
+        self.shows_items_cache = list(report.get("items") or [])
+        summary = report.get("summary") or {}
+        target = report.get("target") or {}
+        peers = report.get("peers") or []
+        updated_at = report.get("updated_at") or "ainda não sincronizado ao vivo"
+
+        target_pop_txt = f"{int(target.get('pop') or 0):,}".replace(",", ".")
+        peer_names = ", ".join(p.get("name", "") for p in peers[:6] if p.get("name"))
+        if len(peers) > 6:
+            peer_names += f" (+{len(peers) - 6})"
+
+        self.shows_summary_var.set(
+            f"{CITY_NAME}/{CITY_UF} ({target_pop_txt} hab.): {summary.get('local_count', 0)} show(s) = "
+            f"{format_amount(summary.get('local_total'))} ({format_amount(summary.get('local_per_capita'))}/hab.)  |  "
+            f"Similares: {summary.get('peer_shows_count', 0)} show(s) em {summary.get('peer_cities_with_shows', 0)} cidade(s), "
+            f"mediana {format_amount(summary.get('peer_median'))}"
+        )
+        self.shows_note_var.set(
+            f"Perfil IBGE Censo 2022 (±30% hab.): {peer_names or 'Sem similares carregados'} | "
+            f"Última coleta de similares: {updated_at}. Duplo clique em qualquer linha abre os detalhes e o link oficial."
+        )
+        self.filter_shows_tree()
+
+    def filter_shows_tree(self, *args):
+        if not hasattr(self, "tree_shows"):
+            return
+        scope = self.shows_scope_var.get() if hasattr(self, "shows_scope_var") else "Todos (Base + Similares)"
+        q = normalize(self.shows_search_var.get() if hasattr(self, "shows_search_var") else "")
+
+        rows = []
+        for item in getattr(self, "shows_items_cache", []):
+            if scope.startswith("Somente ") and scope != "Somente Cidades Similares":
+                if item.get("origem") != "local":
+                    continue
+            elif scope == "Somente Cidades Similares":
+                if item.get("origem") != "similar":
+                    continue
+            if q:
+                blob = normalize(" ".join([
+                    str(item.get("cidade") or ""),
+                    str(item.get("artista") or ""),
+                    str(item.get("fornecedor") or ""),
+                    str(item.get("objeto") or ""),
+                    str(item.get("comparativo") or ""),
+                ]))
+                if q not in blob:
+                    continue
+            rows.append(item)
+
+        self.shows_filtered_rows = rows
+        self.tree_shows.delete(*self.tree_shows.get_children())
+        for idx, item in enumerate(rows):
+            tag = "evenrow" if idx % 2 == 0 else "oddrow"
+            pop_txt = f"{int(item.get('populacao') or 0):,}".replace(",", ".")
+            self.tree_shows.insert(
+                "",
+                "end",
+                iid=str(idx),
+                tags=(tag,),
+                values=(
+                    item.get("origem_label") or ("Município Base" if item.get("origem") == "local" else "Cidade Similar"),
+                    item.get("cidade") or "",
+                    pop_txt,
+                    item.get("ano") or "—",
+                    item.get("artista") or "",
+                    item.get("fornecedor") or "",
+                    format_amount(item.get("valor")),
+                    format_amount(item.get("per_capita")),
+                    item.get("comparativo") or "",
+                    item.get("fonte") or "",
+                ),
+            )
+
+    def refresh_shows_tab(self, live_fetch=False):
+        if not hasattr(self, "tree_shows"):
+            return
+        if not live_fetch:
+            try:
+                import auditoria_shows
+                report = auditoria_shows.build_shows_comparison_report(
+                    str(DATABASE_PATH),
+                    city_ibge=CITY_IBGE,
+                    city_name=CITY_NAME,
+                    city_uf=CITY_UF,
+                )
+                self._apply_shows_report(report)
+            except Exception as exc:
+                logger.warning(f"Falha ao carregar comparativo local de shows: {exc}")
+            return
+
+        if hasattr(self, "shows_btn_refresh"):
+            self.shows_btn_refresh.configure(state="disabled", text="Consultando IBGE e Diários Oficiais...")
+        self.shows_summary_var.set(f"Consultando municípios similares a {CITY_NAME}/{CITY_UF} no IBGE e nos Diários Oficiais...")
+
+        def _worker():
+            try:
+                import auditoria_shows
+                def _prog(msg):
+                    try:
+                        self.root.after(0, lambda m=msg: self.shows_summary_var.set(m))
+                    except Exception:
+                        pass
+
+                report = auditoria_shows.refresh_peer_shows_cache(
+                    str(DATABASE_PATH),
+                    city_ibge=CITY_IBGE,
+                    city_name=CITY_NAME,
+                    city_uf=CITY_UF,
+                    max_cities=8,
+                    max_details_per_city=5,
+                    progress_cb=_prog,
+                )
+                err = ""
+            except Exception as exc:
+                report = None
+                err = str(exc)
+
+            def _done():
+                if hasattr(self, "shows_btn_refresh"):
+                    self.shows_btn_refresh.configure(
+                        state="normal",
+                        text="Consultar Cidades Similares (IBGE + Diário Oficial)",
+                    )
+                if report:
+                    self._apply_shows_report(report)
+                    # Regera alertas explicáveis com os novos dados de cidades similares
+                    try:
+                        all_c = load_contracts_from_db(ALL_YEARS)
+                        all_g = load_gazettes_from_db(ALL_YEARS)
+                        new_alerts = generate_explainable_alerts(all_c, all_g)
+                        replace_alerts(new_alerts)
+                        self.alerts = new_alerts
+                        self.render_alerts()
+                        self.kpi_alertas_var.set(f"{len(self.alerts)} Sinais de Atenção")
+                    except Exception:
+                        pass
+                else:
+                    self.shows_summary_var.set(f"Não foi possível consultar cidades similares agora: {err}")
+
+            try:
+                self.root.after(0, _done)
+            except Exception:
+                pass
+
+        threading.Thread(target=_worker, daemon=True).start()
+
+    def open_show_details(self, event=None):
+        sel = self.tree_shows.selection() if hasattr(self, "tree_shows") else ()
+        if not sel:
+            return
+        try:
+            idx = int(sel[0])
+            row = self.shows_filtered_rows[idx]
+        except Exception:
+            return
+
+        th = getattr(self, "theme", THEMES["lua_cheia_azul"])
+        win = tk.Toplevel(self.root)
+        win.title(f"Ficha de Show — {row.get('artista') or 'Atração'}")
+        win.geometry("760x520")
+        win.configure(bg=th["window_bg"])
+
+        box = tk.Frame(
+            win,
+            bg=th["card_bg"],
+            highlightbackground=th["card_border"],
+            highlightthickness=1,
+            padx=16,
+            pady=14,
+        )
+        box.pack(fill="both", expand=True, padx=12, pady=12)
+
+        tk.Label(
+            box,
+            text=f"{row.get('artista') or 'Atração'} — {row.get('cidade') or ''}",
+            bg=th["card_bg"],
+            fg=th["card_value"],
+            font=("Segoe UI", 12, "bold"),
+            anchor="w",
+        ).pack(fill="x", pady=(0, 8))
+
+        pop_txt = f"{int(row.get('populacao') or 0):,}".replace(",", ".")
+        fields = [
+            ("Origem", row.get("origem_label") or ""),
+            ("Município / População (IBGE)", f"{row.get('cidade')} ({pop_txt} habitantes)"),
+            ("Ano / Data", f"{row.get('ano') or '—'} | {row.get('date_text') or '—'}"),
+            ("Produtora / Contratada", f"{row.get('fornecedor') or '—'} (CNPJ: {row.get('cnpj') or 'Não informado'})"),
+            ("Modalidade", row.get("modalidade") or "—"),
+            ("Valor Contratado", f"{format_amount(row.get('valor'))} ({format_amount(row.get('per_capita'))} por habitante)"),
+            ("Análise Comparativa", row.get("comparativo") or "—"),
+            ("Fonte Oficial", row.get("fonte") or "—"),
+            ("Objeto do Contrato / Extrato", row.get("objeto") or "—"),
+            ("URL Oficial", row.get("url") or "Não informada"),
+        ]
+
+        txt = tk.Text(
+            box,
+            wrap="word",
+            height=16,
+            bg=th["window_bg"],
+            fg=th["card_value"],
+            relief="solid",
+            bd=1,
+            font=("Segoe UI", 9),
+            padx=10,
+            pady=8,
+        )
+        for k, v in fields:
+            txt.insert("end", f"{k}: {v}\n\n")
+        txt.configure(state="disabled")
+        txt.pack(fill="both", expand=True, pady=(0, 10))
+
+        foot = tk.Frame(box, bg=th["card_bg"])
+        foot.pack(fill="x")
+        url_val = str(row.get("url") or "").strip()
+        tk.Button(
+            foot,
+            text="Abrir Fonte Oficial no Navegador",
+            command=lambda u=url_val: webbrowser.open(u) if u.startswith("http") else messagebox.showinfo("Fonte Oficial", "Este registro não possui URL direta.", parent=win),
+            bg=th["btn_primary_bg"],
+            fg=th["btn_primary_fg"],
+            relief="flat",
+            font=("Segoe UI", 9, "bold"),
+            padx=12,
+            pady=5,
+            cursor="hand2",
+        ).pack(side="right")
+        tk.Button(
+            foot,
+            text="Fechar",
+            command=win.destroy,
+            bg=th["btn_cancel_bg"],
+            fg=th["btn_cancel_fg"],
+            relief="flat",
+            font=("Segoe UI", 9),
+            padx=12,
+            pady=5,
+            cursor="hand2",
+        ).pack(side="right", padx=(0, 8))
 
     def build_impostometro_panel(self, parent):
         th = getattr(self, "theme", THEMES["lua_cheia_azul"])

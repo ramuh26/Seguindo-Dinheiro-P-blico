@@ -11,7 +11,7 @@ a = Analysis(
         ('fish_header.png', '.'),
         ('config_cidade.json', '.'),
     ],
-    hiddenimports=['intel_br_apis', 'ui_intel_modals', 'civic_studio'],
+    hiddenimports=['intel_br_apis', 'ui_intel_modals', 'civic_studio', 'auditoria_valores', 'auditoria_shows'],
     hookspath=[],
     hooksconfig={},
     runtime_hooks=[],
