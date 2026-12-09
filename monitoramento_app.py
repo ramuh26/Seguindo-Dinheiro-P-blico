@@ -58,471 +58,134 @@ from PIL import Image, ImageDraw, ImageTk
 SETTINGS_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "app_settings.json")
 
 THEMES = {
-    "lua_cheia_azul": {
-        "name": "Lua Cheia Azul — Claro (Padrão)",
-        "desc": "Estilo editorial suíço flat em Azul Institucional Profundo (#0A2A66) sobre branco puro, sem sombras ou gradientes.",
+    "azul_cariano": {
+        "name": "Azul Cariano (Padrão Lua Cheia)",
+        "desc": "Tema 1 oficial do Lua Cheia: azul petróleo profundo (#0C2539) com superfícies #133147 e acento água fria (#B4D7D8).",
         "flat_corners": True,
-        "window_bg": "#FFFFFF",
-        "header_bg": "#0A2A66",
-        "header_fg": "#FFFFFF",
-        "header_sub_fg": "#C7D5EC",
-        "card_bg": "#FFFFFF",
-        "card_border": "#0A2A66",
-        "card_title": "#4A5A75",
-        "card_value": "#0A2A66",
-        "btn_primary_bg": "#0A2A66",
-        "btn_primary_fg": "#FFFFFF",
-        "btn_cancel_bg": "#52627D",
-        "btn_cancel_fg": "#FFFFFF",
-        "badge_bg": "#12387F",
-        "badge_fg": "#FFFFFF",
-        "filter_bar_bg": "#FFFFFF",
-        "filter_bar_border": "#0A2A66",
-        "tab_master_bg": "#0A2A66",
-        "tab_master_tab_bg": "#12387F",
-        "tab_master_tab_fg": "#D4E0F3",
-        "tab_master_tab_sel_bg": "#FFFFFF",
-        "tab_master_tab_sel_fg": "#0A2A66",
-        "tab_sub_bg": "#F3F6FB",
-        "tab_sub_tab_bg": "#FFFFFF",
-        "tab_sub_tab_fg": "#0A2A66",
-        "tab_sub_tab_sel_bg": "#0A2A66",
-        "tab_sub_tab_sel_fg": "#FFFFFF",
-        "banner_bg": "#0A2A66",
-        "banner_fg": "#FFFFFF",
-        "banner_sub_fg": "#D4E0F3",
-        "tree_bg": "#FFFFFF",
-        "tree_fg": "#0A2A66",
-        "tree_odd_bg": "#F3F6FB",
-        "tree_head_bg": "#0A2A66",
-        "tree_head_fg": "#FFFFFF",
-        "tree_sel_bg": "#0A2A66",
-        "tree_sel_fg": "#FFFFFF",
-        "footer_bg": "#0A2A66",
-        "footer_fg": "#FFFFFF",
+        "window_bg": "#0C2539",
+        "header_bg": "#071724",
+        "header_fg": "#EEF6F7",
+        "header_sub_fg": "#B4D7D8",
+        "card_bg": "#133147",
+        "card_border": "#B4D7D8",
+        "card_title": "#B4D7D8",
+        "card_value": "#EEF6F7",
+        "btn_primary_bg": "#B4D7D8",
+        "btn_primary_fg": "#0C2539",
+        "btn_cancel_bg": "#2B5566",
+        "btn_cancel_fg": "#EEF6F7",
+        "badge_bg": "#133147",
+        "badge_fg": "#EEF6F7",
+        "filter_bar_bg": "#133147",
+        "filter_bar_border": "#2B5566",
+        "tab_master_bg": "#071724",
+        "tab_master_tab_bg": "#133147",
+        "tab_master_tab_fg": "#B4D7D8",
+        "tab_master_tab_sel_bg": "#B4D7D8",
+        "tab_master_tab_sel_fg": "#0C2539",
+        "tab_sub_bg": "#0C2539",
+        "tab_sub_tab_bg": "#133147",
+        "tab_sub_tab_fg": "#B4D7D8",
+        "tab_sub_tab_sel_bg": "#B4D7D8",
+        "tab_sub_tab_sel_fg": "#0C2539",
+        "banner_bg": "#071724",
+        "banner_fg": "#EEF6F7",
+        "banner_sub_fg": "#B4D7D8",
+        "tree_bg": "#0C2539",
+        "tree_fg": "#EEF6F7",
+        "tree_odd_bg": "#133147",
+        "tree_head_bg": "#2B5566",
+        "tree_head_fg": "#EEF6F7",
+        "tree_sel_bg": "#B4D7D8",
+        "tree_sel_fg": "#0C2539",
+        "footer_bg": "#071724",
+        "footer_fg": "#B4D7D8",
     },
-    "lua_cheia_azul_noturno": {
-        "name": "Lua Cheia Azul — Escuro",
-        "desc": "Modo noturno em azul-marinho profundo (#061126) com bordas e texto claros de alto contraste.",
+    "azul_lunar": {
+        "name": "Azul Lunar (The Moon)",
+        "desc": "Tema 2 oficial do Lua Cheia: índigo lunar noturno (#1B1C30) com superfícies #292A44 e acento lunar (#DCE3EF).",
         "flat_corners": True,
-        "window_bg": "#061126",
-        "header_bg": "#040B1A",
-        "header_fg": "#FFFFFF",
-        "header_sub_fg": "#A8BDE0",
-        "card_bg": "#0B1B38",
-        "card_border": "#D4E2FA",
-        "card_title": "#A8BDE0",
-        "card_value": "#FFFFFF",
-        "btn_primary_bg": "#FFFFFF",
-        "btn_primary_fg": "#0A2A66",
-        "btn_cancel_bg": "#1E355E",
-        "btn_cancel_fg": "#FFFFFF",
-        "badge_bg": "#102854",
-        "badge_fg": "#FFFFFF",
-        "filter_bar_bg": "#0B1B38",
-        "filter_bar_border": "#D4E2FA",
-        "tab_master_bg": "#040B1A",
-        "tab_master_tab_bg": "#0D2042",
-        "tab_master_tab_fg": "#A8BDE0",
-        "tab_master_tab_sel_bg": "#FFFFFF",
-        "tab_master_tab_sel_fg": "#0A2A66",
-        "tab_sub_bg": "#08152E",
-        "tab_sub_tab_bg": "#0F244A",
-        "tab_sub_tab_fg": "#D4E2FA",
-        "tab_sub_tab_sel_bg": "#FFFFFF",
-        "tab_sub_tab_sel_fg": "#0A2A66",
-        "banner_bg": "#0D2042",
-        "banner_fg": "#FFFFFF",
-        "banner_sub_fg": "#C7D5EC",
-        "tree_bg": "#0B1B38",
-        "tree_fg": "#FFFFFF",
-        "tree_odd_bg": "#0F244A",
-        "tree_head_bg": "#FFFFFF",
-        "tree_head_fg": "#0A2A66",
-        "tree_sel_bg": "#FFFFFF",
-        "tree_sel_fg": "#0A2A66",
-        "footer_bg": "#040B1A",
-        "footer_fg": "#C7D5EC",
+        "window_bg": "#1B1C30",
+        "header_bg": "#121322",
+        "header_fg": "#F2F4F8",
+        "header_sub_fg": "#B8C0CF",
+        "card_bg": "#292A44",
+        "card_border": "#DCE3EF",
+        "card_title": "#B8C0CF",
+        "card_value": "#F2F4F8",
+        "btn_primary_bg": "#DCE3EF",
+        "btn_primary_fg": "#1B1C30",
+        "btn_cancel_bg": "#373959",
+        "btn_cancel_fg": "#F2F4F8",
+        "badge_bg": "#292A44",
+        "badge_fg": "#F2F4F8",
+        "filter_bar_bg": "#292A44",
+        "filter_bar_border": "#434668",
+        "tab_master_bg": "#121322",
+        "tab_master_tab_bg": "#292A44",
+        "tab_master_tab_fg": "#B8C0CF",
+        "tab_master_tab_sel_bg": "#DCE3EF",
+        "tab_master_tab_sel_fg": "#1B1C30",
+        "tab_sub_bg": "#1B1C30",
+        "tab_sub_tab_bg": "#292A44",
+        "tab_sub_tab_fg": "#B8C0CF",
+        "tab_sub_tab_sel_bg": "#DCE3EF",
+        "tab_sub_tab_sel_fg": "#1B1C30",
+        "banner_bg": "#121322",
+        "banner_fg": "#F2F4F8",
+        "banner_sub_fg": "#B8C0CF",
+        "tree_bg": "#1B1C30",
+        "tree_fg": "#F2F4F8",
+        "tree_odd_bg": "#292A44",
+        "tree_head_bg": "#373959",
+        "tree_head_fg": "#F2F4F8",
+        "tree_sel_bg": "#DCE3EF",
+        "tree_sel_fg": "#1B1C30",
+        "footer_bg": "#121322",
+        "footer_fg": "#B8C0CF",
     },
-    "lua_cheia": {
-        "name": "Lua Cheia Preto — Claro",
-        "desc": "Minimalismo editorial suíço/jurídico em Preto & Branco estrito (flat), alto contraste, bordas sólidas e leitura limpa sem gradientes.",
+    "dark_miami": {
+        "name": "Dark Miami (Matte Ceramic)",
+        "desc": "Tema 3 oficial do Lua Cheia: bordô/ameixa fosco (#220B14) com superfícies #2D101B, subtons frios (#DCE3EA) e metálico (#C8B6AB).",
         "flat_corners": True,
-        "window_bg": "#FFFFFF",
-        "header_bg": "#000000",
-        "header_fg": "#FFFFFF",
-        "header_sub_fg": "#BFBFBF",
-        "card_bg": "#FFFFFF",
-        "card_border": "#000000",
-        "card_title": "#525252",
-        "card_value": "#000000",
-        "btn_primary_bg": "#000000",
-        "btn_primary_fg": "#FFFFFF",
-        "btn_cancel_bg": "#525252",
-        "btn_cancel_fg": "#FFFFFF",
-        "badge_bg": "#1A1A1A",
-        "badge_fg": "#FFFFFF",
-        "filter_bar_bg": "#FFFFFF",
-        "filter_bar_border": "#000000",
-        "tab_master_bg": "#000000",
-        "tab_master_tab_bg": "#141414",
-        "tab_master_tab_fg": "#CCCCCC",
-        "tab_master_tab_sel_bg": "#FFFFFF",
-        "tab_master_tab_sel_fg": "#000000",
-        "tab_sub_bg": "#F5F5F5",
-        "tab_sub_tab_bg": "#FFFFFF",
-        "tab_sub_tab_fg": "#000000",
-        "tab_sub_tab_sel_bg": "#000000",
-        "tab_sub_tab_sel_fg": "#FFFFFF",
-        "banner_bg": "#000000",
-        "banner_fg": "#FFFFFF",
-        "banner_sub_fg": "#E5E4E4",
-        "tree_bg": "#FFFFFF",
-        "tree_fg": "#000000",
-        "tree_odd_bg": "#F5F5F5",
-        "tree_head_bg": "#000000",
-        "tree_head_fg": "#FFFFFF",
-        "tree_sel_bg": "#000000",
-        "tree_sel_fg": "#FFFFFF",
-        "footer_bg": "#000000",
-        "footer_fg": "#FFFFFF",
-    },
-    "lua_cheia_noturno": {
-        "name": "Lua Cheia Preto — Escuro",
-        "desc": "Modo noturno de alto contraste binário inspirado no Lua Cheia: preto absoluto com bordas brancas nítidas.",
-        "flat_corners": True,
-        "window_bg": "#000000",
-        "header_bg": "#000000",
-        "header_fg": "#FFFFFF",
-        "header_sub_fg": "#A8A8A8",
-        "card_bg": "#0F0F0F",
-        "card_border": "#FFFFFF",
-        "card_title": "#B3B3B3",
-        "card_value": "#FFFFFF",
-        "btn_primary_bg": "#FFFFFF",
-        "btn_primary_fg": "#000000",
-        "btn_cancel_bg": "#2E2E2E",
-        "btn_cancel_fg": "#FFFFFF",
-        "badge_bg": "#1A1A1A",
-        "badge_fg": "#FFFFFF",
-        "filter_bar_bg": "#0F0F0F",
-        "filter_bar_border": "#FFFFFF",
-        "tab_master_bg": "#000000",
-        "tab_master_tab_bg": "#141414",
-        "tab_master_tab_fg": "#A8A8A8",
-        "tab_master_tab_sel_bg": "#FFFFFF",
-        "tab_master_tab_sel_fg": "#000000",
-        "tab_sub_bg": "#0A0A0A",
-        "tab_sub_tab_bg": "#141414",
-        "tab_sub_tab_fg": "#D4D4D4",
-        "tab_sub_tab_sel_bg": "#FFFFFF",
-        "tab_sub_tab_sel_fg": "#000000",
-        "banner_bg": "#141414",
-        "banner_fg": "#FFFFFF",
-        "banner_sub_fg": "#CCCCCC",
-        "tree_bg": "#0F0F0F",
-        "tree_fg": "#FFFFFF",
-        "tree_odd_bg": "#171717",
-        "tree_head_bg": "#FFFFFF",
-        "tree_head_fg": "#000000",
-        "tree_sel_bg": "#FFFFFF",
-        "tree_sel_fg": "#000000",
-        "footer_bg": "#000000",
-        "footer_fg": "#CCCCCC",
-    },
-    "casino_verde": {
-        "name": "Casino Verde & Latão (Padrão)",
-        "desc": "Cerâmica fosca Casino Verde (2411 U) justaposta ao papel quente 7527 U com acentos em latão escovado. Máximo conforto visual e sobriedade.",
-        "window_bg": "#F3EFE6",
-        "header_bg": "#152E24",
-        "header_fg": "#F7F3EA",
-        "header_sub_fg": "#B5C7BE",
-        "card_bg": "#FBF9F4",
-        "card_border": "#DDD6C7",
-        "card_title": "#5A6B63",
-        "card_value": "#16221D",
-        "btn_primary_bg": "#1C4A39",
-        "btn_primary_fg": "#FAF7F0",
-        "btn_cancel_bg": "#66746D",
-        "btn_cancel_fg": "#FFFFFF",
-        "badge_bg": "#214235",
-        "badge_fg": "#EED492",
-        "filter_bar_bg": "#FBF9F4",
-        "filter_bar_border": "#CFC7B6",
-        "tab_master_bg": "#152E24",
-        "tab_master_tab_bg": "#1F3F32",
-        "tab_master_tab_fg": "#B8C9C0",
-        "tab_master_tab_sel_bg": "#B8862D",
-        "tab_master_tab_sel_fg": "#111D18",
-        "tab_sub_bg": "#EDE7DA",
-        "tab_sub_tab_bg": "#E3DCCD",
-        "tab_sub_tab_fg": "#475951",
-        "tab_sub_tab_sel_bg": "#FBF9F4",
-        "tab_sub_tab_sel_fg": "#152E24",
-        "banner_bg": "#152E24",
-        "banner_fg": "#F7F3EA",
-        "banner_sub_fg": "#E7CB87",
-        "tree_bg": "#FBF9F4",
-        "tree_fg": "#16221D",
-        "tree_odd_bg": "#F5F1E7",
-        "tree_head_bg": "#1D3B2F",
-        "tree_head_fg": "#F7F3EA",
-        "tree_sel_bg": "#E6DFCE",
-        "tree_sel_fg": "#152E24",
-        "footer_bg": "#E7E1D4",
-        "footer_fg": "#4F5E57",
-    },
-    "casino_verde_escuro": {
-        "name": "Casino Verde Noturno",
-        "desc": "Superfície fosca verde-esmeralda profunda combinada com latão claro para longas jornadas noturnas de auditoria.",
-        "window_bg": "#0C1713",
-        "header_bg": "#09120F",
-        "header_fg": "#F5F1E8",
-        "header_sub_fg": "#98AEA3",
-        "card_bg": "#14261F",
-        "card_border": "#264237",
-        "card_title": "#9BB0A6",
-        "card_value": "#F5F1E8",
-        "btn_primary_bg": "#C7963B",
-        "btn_primary_fg": "#0C1713",
-        "btn_cancel_bg": "#3A5248",
-        "btn_cancel_fg": "#F5F1E8",
-        "badge_bg": "#1B342A",
-        "badge_fg": "#ECC978",
-        "filter_bar_bg": "#14261F",
-        "filter_bar_border": "#2A493D",
-        "tab_master_bg": "#09120F",
-        "tab_master_tab_bg": "#14261F",
-        "tab_master_tab_fg": "#98AEA3",
-        "tab_master_tab_sel_bg": "#C7963B",
-        "tab_master_tab_sel_fg": "#0B1511",
-        "tab_sub_bg": "#101F1A",
-        "tab_sub_tab_bg": "#182D25",
-        "tab_sub_tab_fg": "#9BB0A6",
-        "tab_sub_tab_sel_bg": "#213D32",
-        "tab_sub_tab_sel_fg": "#ECC978",
-        "banner_bg": "#14261F",
-        "banner_fg": "#F5F1E8",
-        "banner_sub_fg": "#ECC978",
-        "tree_bg": "#12221C",
-        "tree_fg": "#F3EFE6",
-        "tree_odd_bg": "#162A22",
-        "tree_head_bg": "#0A1511",
-        "tree_head_fg": "#E8D29D",
-        "tree_sel_bg": "#264A3C",
-        "tree_sel_fg": "#FAF6EE",
-        "footer_bg": "#09120F",
-        "footer_fg": "#849A8F",
-    },
-    "ginkgo_auditoria": {
-        "name": "Ginkgo Editorial (Pantone)",
-        "desc": "Paleta Pantone 2411 U (verde musgo) + 7527 U (bege quente) + 2347 U (acento terracota) com legibilidade editorial.",
-        "window_bg": "#F4EFE6",
-        "header_bg": "#213B30",
-        "header_fg": "#FAF7F0",
-        "header_sub_fg": "#C3D1C9",
-        "card_bg": "#FCFBF7",
-        "card_border": "#DFD8C8",
-        "card_title": "#5D6D65",
-        "card_value": "#1A2B23",
-        "btn_primary_bg": "#C9462B",
-        "btn_primary_fg": "#FFFFFF",
-        "btn_cancel_bg": "#65746C",
-        "btn_cancel_fg": "#FFFFFF",
-        "badge_bg": "#2D4F40",
-        "badge_fg": "#F8D3C8",
-        "filter_bar_bg": "#FCFBF7",
-        "filter_bar_border": "#D1C9B7",
-        "tab_master_bg": "#213B30",
-        "tab_master_tab_bg": "#2B4C3E",
-        "tab_master_tab_fg": "#C3D1C9",
-        "tab_master_tab_sel_bg": "#C9462B",
-        "tab_master_tab_sel_fg": "#FFFFFF",
-        "tab_sub_bg": "#EDE7DA",
-        "tab_sub_tab_bg": "#E2DACB",
-        "tab_sub_tab_fg": "#47584F",
-        "tab_sub_tab_sel_bg": "#FCFBF7",
-        "tab_sub_tab_sel_fg": "#C9462B",
-        "banner_bg": "#213B30",
-        "banner_fg": "#FAF7F0",
-        "banner_sub_fg": "#F4B8A8",
-        "tree_bg": "#FCFBF7",
-        "tree_fg": "#1A2B23",
-        "tree_odd_bg": "#F6F2E9",
-        "tree_head_bg": "#213B30",
-        "tree_head_fg": "#FAF7F0",
-        "tree_sel_bg": "#F6E2DC",
-        "tree_sel_fg": "#8E2D19",
-        "footer_bg": "#E8E1D3",
-        "footer_fg": "#55645C",
-    },
-    "clean_neutro": {
-        "name": "Claro Neutro (Editorial)",
-        "desc": "Visual claro com papel mineral e azul institucional sóbrio. Prioriza leitura prolongada de tabelas e contraste nítido.",
-        "window_bg": "#F5F6F8",
-        "header_bg": "#142133",
-        "header_fg": "#F8FAFC",
-        "header_sub_fg": "#9CA8B8",
-        "card_bg": "#FFFFFF",
-        "card_border": "#E2E6EC",
-        "card_title": "#64748B",
-        "card_value": "#111827",
-        "btn_primary_bg": "#0F3D6E",
-        "btn_primary_fg": "#FFFFFF",
-        "btn_cancel_bg": "#64748B",
-        "btn_cancel_fg": "#FFFFFF",
-        "badge_bg": "#1F3047",
-        "badge_fg": "#D5DFEB",
-        "filter_bar_bg": "#FFFFFF",
-        "filter_bar_border": "#CBD2DC",
-        "tab_master_bg": "#142133",
-        "tab_master_tab_bg": "#1E2F45",
-        "tab_master_tab_fg": "#A8B5C5",
-        "tab_master_tab_sel_bg": "#0F3D6E",
-        "tab_master_tab_sel_fg": "#FFFFFF",
-        "tab_sub_bg": "#F5F6F8",
-        "tab_sub_tab_bg": "#E6EAF0",
-        "tab_sub_tab_fg": "#475569",
-        "tab_sub_tab_sel_bg": "#FFFFFF",
-        "tab_sub_tab_sel_fg": "#0F3D6E",
-        "banner_bg": "#142133",
-        "banner_fg": "#F8FAFC",
-        "banner_sub_fg": "#B8CDE5",
-        "tree_bg": "#FFFFFF",
-        "tree_fg": "#111827",
-        "tree_odd_bg": "#F9FAFB",
-        "tree_head_bg": "#243447",
-        "tree_head_fg": "#FFFFFF",
-        "tree_sel_bg": "#E3ECF7",
-        "tree_sel_fg": "#0F3D6E",
-        "footer_bg": "#EDF0F4",
-        "footer_fg": "#64748B",
-    },
-    "modo_escuro": {
-        "name": "Noturno (Ardósia)",
-        "desc": "Fundo escuro suave com alto contraste de leitura. Ideal para ambientes de baixa luminosidade.",
-        "window_bg": "#0D1117",
-        "header_bg": "#0B1120",
-        "header_fg": "#F8FAFC",
-        "header_sub_fg": "#94A3B8",
-        "card_bg": "#1E293B",
-        "card_border": "#334155",
-        "card_title": "#94A3B8",
-        "card_value": "#F1F5F9",
-        "btn_primary_bg": "#3B82F6",
-        "btn_primary_fg": "#FFFFFF",
-        "btn_cancel_bg": "#475569",
-        "btn_cancel_fg": "#F8FAFC",
-        "badge_bg": "#1E293B",
-        "badge_fg": "#38BDF8",
-        "filter_bar_bg": "#1E293B",
-        "filter_bar_border": "#334155",
-        "tab_master_bg": "#0B1120",
-        "tab_master_tab_bg": "#1E293B",
-        "tab_master_tab_fg": "#94A3B8",
-        "tab_master_tab_sel_bg": "#3B82F6",
-        "tab_master_tab_sel_fg": "#FFFFFF",
-        "tab_sub_bg": "#0F172A",
-        "tab_sub_tab_bg": "#1E293B",
-        "tab_sub_tab_fg": "#94A3B8",
-        "tab_sub_tab_sel_bg": "#334155",
-        "tab_sub_tab_sel_fg": "#60A5FA",
-        "banner_bg": "#1E293B",
-        "banner_fg": "#F8FAFC",
-        "banner_sub_fg": "#38BDF8",
-        "tree_bg": "#1E293B",
-        "tree_fg": "#F1F5F9",
-        "tree_odd_bg": "#172033",
-        "tree_head_bg": "#0F172A",
-        "tree_head_fg": "#E2E8F0",
-        "tree_sel_bg": "#1E3A8A",
-        "tree_sel_fg": "#FFFFFF",
-        "footer_bg": "#0B1120",
-        "footer_fg": "#64748B",
-    },
-    "auditoria_tce": {
-        "name": "Auditoria Institucional (TCE)",
-        "desc": "Visual clássico em azul marinho e cinzas nobres, no padrão de relatórios técnicos de órgãos de fiscalização e controle público.",
-        "window_bg": "#F1F5F9",
-        "header_bg": "#1E3A8A",
-        "header_fg": "#FFFFFF",
-        "header_sub_fg": "#BFDBFE",
-        "card_bg": "#FFFFFF",
-        "card_border": "#CBD5E1",
-        "card_title": "#475569",
-        "card_value": "#1E293B",
-        "btn_primary_bg": "#1E40AF",
-        "btn_primary_fg": "#FFFFFF",
-        "btn_cancel_bg": "#64748B",
-        "btn_cancel_fg": "#FFFFFF",
-        "badge_bg": "#1E40AF",
-        "badge_fg": "#DBEAFE",
-        "filter_bar_bg": "#FFFFFF",
-        "filter_bar_border": "#94A3B8",
-        "tab_master_bg": "#0F172A",
-        "tab_master_tab_bg": "#1E293B",
-        "tab_master_tab_fg": "#94A3B8",
-        "tab_master_tab_sel_bg": "#1E40AF",
-        "tab_master_tab_sel_fg": "#FFFFFF",
-        "tab_sub_bg": "#F1F5F9",
-        "tab_sub_tab_bg": "#E2E8F0",
-        "tab_sub_tab_fg": "#334155",
-        "tab_sub_tab_sel_bg": "#FFFFFF",
-        "tab_sub_tab_sel_fg": "#1E40AF",
-        "banner_bg": "#1E3A8A",
-        "banner_fg": "#FFFFFF",
-        "banner_sub_fg": "#93C5FD",
-        "tree_bg": "#FFFFFF",
-        "tree_fg": "#1E293B",
-        "tree_odd_bg": "#F8FAFC",
-        "tree_head_bg": "#1E293B",
-        "tree_head_fg": "#FFFFFF",
-        "tree_sel_bg": "#DBEAFE",
-        "tree_sel_fg": "#1E3A8A",
-        "footer_bg": "#E2E8F0",
-        "footer_fg": "#475569",
-    },
-    "pje_tjmg": {
-        "name": "PJe TJMG (Judicial)",
-        "desc": "Inspirado na identidade visual do PJe TJMG: azul marinho institucional (#0C326F), cinza claro neutro (#F1F5F9), cartões nítidos (#FFFFFF) com bordas ardósia (#CBD5E1) e cabeçalhos judiciais sóbrios.",
-        "window_bg": "#F4F6F9",
-        "header_bg": "#0C326F",
-        "header_fg": "#FFFFFF",
-        "header_sub_fg": "#C8D9EE",
-        "card_bg": "#FFFFFF",
-        "card_border": "#CBD5E1",
-        "card_title": "#4B5563",
-        "card_value": "#0C326F",
-        "btn_primary_bg": "#0C326F",
-        "btn_primary_fg": "#FFFFFF",
-        "btn_cancel_bg": "#64748B",
-        "btn_cancel_fg": "#FFFFFF",
-        "badge_bg": "#08234D",
-        "badge_fg": "#E2E8F0",
-        "filter_bar_bg": "#FFFFFF",
-        "filter_bar_border": "#CBD5E1",
-        "tab_master_bg": "#0C326F",
-        "tab_master_tab_bg": "#154289",
-        "tab_master_tab_fg": "#D1D5DB",
-        "tab_master_tab_sel_bg": "#FFFFFF",
-        "tab_master_tab_sel_fg": "#0C326F",
-        "tab_sub_bg": "#F4F6F9",
-        "tab_sub_tab_bg": "#E2E8F0",
-        "tab_sub_tab_fg": "#374151",
-        "tab_sub_tab_sel_bg": "#FFFFFF",
-        "tab_sub_tab_sel_fg": "#0C326F",
-        "banner_bg": "#0C326F",
-        "banner_fg": "#FFFFFF",
-        "banner_sub_fg": "#93C5FD",
-        "tree_bg": "#FFFFFF",
-        "tree_fg": "#111827",
-        "tree_odd_bg": "#F8FAFC",
-        "tree_head_bg": "#1E3A8A",
-        "tree_head_fg": "#FFFFFF",
-        "tree_sel_bg": "#DBEAFE",
-        "tree_sel_fg": "#0C326F",
-        "footer_bg": "#E5E7EB",
-        "footer_fg": "#374151",
+        "window_bg": "#220B14",
+        "header_bg": "#15050B",
+        "header_fg": "#F5F2F0",
+        "header_sub_fg": "#C8B6AB",
+        "card_bg": "#2D101B",
+        "card_border": "#DCE3EA",
+        "card_title": "#C7B8C0",
+        "card_value": "#F5F2F0",
+        "btn_primary_bg": "#DCE3EA",
+        "btn_primary_fg": "#220B14",
+        "btn_cancel_bg": "#3D1726",
+        "btn_cancel_fg": "#F5F2F0",
+        "badge_bg": "#2D101B",
+        "badge_fg": "#F5F2F0",
+        "filter_bar_bg": "#2D101B",
+        "filter_bar_border": "#4B2031",
+        "tab_master_bg": "#15050B",
+        "tab_master_tab_bg": "#2D101B",
+        "tab_master_tab_fg": "#C7B8C0",
+        "tab_master_tab_sel_bg": "#DCE3EA",
+        "tab_master_tab_sel_fg": "#220B14",
+        "tab_sub_bg": "#220B14",
+        "tab_sub_tab_bg": "#2D101B",
+        "tab_sub_tab_fg": "#C7B8C0",
+        "tab_sub_tab_sel_bg": "#DCE3EA",
+        "tab_sub_tab_sel_fg": "#220B14",
+        "banner_bg": "#15050B",
+        "banner_fg": "#F5F2F0",
+        "banner_sub_fg": "#C8B6AB",
+        "tree_bg": "#220B14",
+        "tree_fg": "#F5F2F0",
+        "tree_odd_bg": "#2D101B",
+        "tree_head_bg": "#3D1726",
+        "tree_head_fg": "#F5F2F0",
+        "tree_sel_bg": "#DCE3EA",
+        "tree_sel_fg": "#220B14",
+        "footer_bg": "#15050B",
+        "footer_fg": "#C7B8C0",
     },
 }
 
@@ -533,7 +196,7 @@ def load_app_settings():
                 return json.load(f)
         except Exception:
             pass
-    return {"theme": "lua_cheia_azul"}
+    return {"theme": "azul_cariano"}
 
 def save_app_settings(settings):
     try:
@@ -5493,7 +5156,7 @@ class FluidRoundedNotebook(tk.Frame):
 
     def __init__(self, master=None, style="Sub.TNotebook", theme=None, app_ref=None, **kw):
         self._style_name = style or "Sub.TNotebook"
-        self._theme = dict(theme or THEMES.get("lua_cheia_azul", {}))
+        self._theme = dict(theme or THEMES.get("azul_cariano", {}))
         self._app_ref = app_ref
         self._is_master = ("Master" in self._style_name)
 
@@ -6303,11 +5966,11 @@ class MonitoramentoApp:
         self.kpi_orgaos_var = tk.StringVar(value="2 Órgãos (Executivo + Legislativo)")
         self.kpi_atricon_var = tk.StringVar(value="61,15% a 62,80% (Intermediário)")
 
-        # Sistema de Temas e Configurações (Lua Cheia Azul padrão + Preto disponível)
+        # Sistema de Temas do Lua Cheia (apenas Azul Cariano, Azul Lunar e Dark Miami)
         self.settings = load_app_settings()
-        self.current_theme_key = self.settings.get("theme", "lua_cheia_azul")
+        self.current_theme_key = self.settings.get("theme", "azul_cariano")
         if self.current_theme_key not in THEMES:
-            self.current_theme_key = "lua_cheia_azul"
+            self.current_theme_key = "azul_cariano"
         self.theme = THEMES[self.current_theme_key]
 
         # Listas de rastreamento de widgets para alternância dinâmica
@@ -6345,7 +6008,7 @@ class MonitoramentoApp:
         except Exception:
             pass
 
-        th = getattr(self, "theme", THEMES["lua_cheia_azul"])
+        th = getattr(self, "theme", THEMES["azul_cariano"])
 
         # Configuração da Treeview (Tabela com visual editorial, espaçoso e neutro)
         self.style.configure(
@@ -6559,18 +6222,19 @@ class MonitoramentoApp:
         if hasattr(self, "lbl_badge"):
             self.lbl_badge.configure(bg=th["badge_bg"], fg=th["badge_fg"])
         if hasattr(self, "btn_theme_toggle"):
-            is_dark_now = self.current_theme_key in ("lua_cheia_azul_noturno", "lua_cheia_noturno", "modo_escuro", "casino_verde_escuro")
-            self.btn_theme_toggle.configure(
-                text="Modo Claro" if is_dark_now else "Modo Escuro",
-                bg=th["badge_bg"],
-                fg=th["badge_fg"]
-            )
+            self.btn_theme_toggle.configure(bg=th["badge_bg"], fg=th["badge_fg"])
         if hasattr(self, "btn_palette_toggle"):
-            is_black_now = self.current_theme_key in ("lua_cheia", "lua_cheia_noturno")
             self.btn_palette_toggle.configure(
-                text="Paleta: Azul" if is_black_now else "Paleta: Preto",
+                text=f"Tema: {THEMES[self.current_theme_key]['name'].split(' (')[0]}",
                 bg=th["badge_bg"],
-                fg=th["badge_fg"]
+                fg=th["badge_fg"],
+            )
+        for tkey, tbtn in getattr(self, "theme_quick_buttons", []):
+            is_sel = (tkey == self.current_theme_key)
+            tbtn.configure(
+                bg=th["btn_primary_bg"] if is_sel else th["badge_bg"],
+                fg=th["btn_primary_fg"] if is_sel else th["badge_fg"],
+                highlightbackground=th["card_border"],
             )
         if hasattr(self, "btn_settings"):
             self.btn_settings.configure(bg=th["badge_bg"], fg=th["badge_fg"])
@@ -6710,26 +6374,15 @@ class MonitoramentoApp:
                 self.btn_summary_drawer.configure(text="Resumo e Controles")
 
     def toggle_dark_mode(self):
-        """Alternância rápida entre Claro e Escuro preservando a paleta atual (Azul ou Preto)."""
-        dark_themes = ("lua_cheia_azul_noturno", "lua_cheia_noturno", "modo_escuro", "casino_verde_escuro")
-        if self.current_theme_key == "lua_cheia":
-            self.apply_theme("lua_cheia_noturno")
-        elif self.current_theme_key == "lua_cheia_noturno":
-            self.apply_theme("lua_cheia")
-        elif self.current_theme_key in dark_themes:
-            self.apply_theme("lua_cheia_azul")
-        else:
-            self.apply_theme("lua_cheia_azul_noturno")
+        """Mantido por compatibilidade: avança para o próximo tema do Lua Cheia."""
+        self.toggle_palette()
 
     def toggle_palette(self):
-        """Alternância rápida entre paleta Azul Institucional e Preto & Branco preservando Claro/Escuro."""
-        dark_themes = ("lua_cheia_azul_noturno", "lua_cheia_noturno", "modo_escuro", "casino_verde_escuro")
-        is_dark = self.current_theme_key in dark_themes
-        is_black = self.current_theme_key in ("lua_cheia", "lua_cheia_noturno")
-        if is_black:
-            self.apply_theme("lua_cheia_azul_noturno" if is_dark else "lua_cheia_azul")
-        else:
-            self.apply_theme("lua_cheia_noturno" if is_dark else "lua_cheia")
+        """Cicla apenas entre os 3 temas do Lua Cheia: Azul Cariano -> Azul Lunar -> Dark Miami."""
+        order = ("azul_cariano", "azul_lunar", "dark_miami")
+        cur = self.current_theme_key if self.current_theme_key in order else "azul_cariano"
+        nxt = order[(order.index(cur) + 1) % len(order)]
+        self.apply_theme(nxt)
 
     def open_global_fts5_search(self):
         """Abre modal de Busca Global Instantânea (SQLite FTS5 / BM25)."""
@@ -7055,42 +6708,28 @@ class MonitoramentoApp:
         )
         self.btn_settings.pack(side="right", padx=6)
 
-        # Botão Alternância Rápida Claro / Escuro
-        is_dark_now = self.current_theme_key in ("lua_cheia_azul_noturno", "lua_cheia_noturno", "modo_escuro", "casino_verde_escuro")
-        toggle_text = "Modo Claro" if is_dark_now else "Modo Escuro"
-        self.btn_theme_toggle = tk.Button(
-            self.header_frame,
-            text=toggle_text,
-            command=self.toggle_dark_mode,
-            bg=th["badge_bg"],
-            fg=th["badge_fg"],
-            activebackground=th["header_bg"],
-            activeforeground="#FFFFFF",
-            font=("Segoe UI", 9),
-            relief="flat",
-            padx=10,
-            pady=4,
-            cursor="hand2",
-        )
-        self.btn_theme_toggle.pack(side="right", padx=4)
-
-        # Botão Alternância Rápida Paleta Azul / Preto
-        is_black_now = self.current_theme_key in ("lua_cheia", "lua_cheia_noturno")
-        self.btn_palette_toggle = tk.Button(
-            self.header_frame,
-            text="Paleta: Azul" if is_black_now else "Paleta: Preto",
-            command=self.toggle_palette,
-            bg=th["badge_bg"],
-            fg=th["badge_fg"],
-            activebackground=th["header_bg"],
-            activeforeground="#FFFFFF",
-            font=("Segoe UI", 9),
-            relief="flat",
-            padx=10,
-            pady=4,
-            cursor="hand2",
-        )
-        self.btn_palette_toggle.pack(side="right", padx=4)
+        # Seletores diretos dos 3 temas oficiais do Lua Cheia (Azul Cariano, Azul Lunar e Dark Miami)
+        self.theme_quick_buttons = []
+        for tkey, tlabel in (("dark_miami", "Dark Miami"), ("azul_lunar", "Azul Lunar"), ("azul_cariano", "Azul Cariano")):
+            is_sel = (self.current_theme_key == tkey)
+            qbtn = tk.Button(
+                self.header_frame,
+                text=tlabel,
+                command=lambda k=tkey: self.apply_theme(k),
+                bg=th["btn_primary_bg"] if is_sel else th["badge_bg"],
+                fg=th["btn_primary_fg"] if is_sel else th["badge_fg"],
+                activebackground=th["btn_primary_bg"],
+                activeforeground=th["btn_primary_fg"],
+                font=("Segoe UI", 9, "bold"),
+                relief="flat",
+                highlightthickness=1,
+                highlightbackground=th["card_border"],
+                padx=9,
+                pady=4,
+                cursor="hand2",
+            )
+            qbtn.pack(side="right", padx=3)
+            self.theme_quick_buttons.append((tkey, qbtn))
 
         # Botão para abrir/recolher o quadro de amostragem, resumo e controles (oculto por padrão)
         self.btn_summary_drawer = tk.Button(
@@ -7900,7 +7539,7 @@ class MonitoramentoApp:
         self.footer_label.pack(side="left")
 
     def create_treeview(self, parent, columns, sort_callback=None):
-        th = getattr(self, "theme", THEMES["lua_cheia_azul"])
+        th = getattr(self, "theme", THEMES["azul_cariano"])
         frame = tk.Frame(parent, bg=th["tree_bg"])
         frame.pack(fill="both", expand=True)
 
@@ -8862,7 +8501,7 @@ class MonitoramentoApp:
         self.build_impostometro_panel_impl = None
 
     def build_impostometro_tab(self):
-        th = getattr(self, "theme", THEMES["lua_cheia_azul"])
+        th = getattr(self, "theme", THEMES["azul_cariano"])
         top_card = tk.Frame(
             self.tab_impostometro,
             bg=th["card_bg"],
@@ -8971,7 +8610,7 @@ class MonitoramentoApp:
             or (PORTALS[0]["base_url"] if PORTALS else "https://impostometro.com.br/")
         ).strip()
 
-        th = getattr(self, "theme", THEMES["lua_cheia_azul"])
+        th = getattr(self, "theme", THEMES["azul_cariano"])
         win = tk.Toplevel(self.root)
         win.title(f"Destino dos Impostos — {area}")
         win.geometry("1040x620")
@@ -9198,7 +8837,7 @@ class MonitoramentoApp:
         threading.Thread(target=_worker, daemon=True).start()
 
     def build_shows_tab(self):
-        th = getattr(self, "theme", THEMES["lua_cheia_azul"])
+        th = getattr(self, "theme", THEMES["azul_cariano"])
         self.shows_items_cache = []
         self.shows_filtered_rows = []
         self.shows_cmp_cache = []
@@ -9706,7 +9345,7 @@ class MonitoramentoApp:
             except Exception:
                 return
 
-        th = getattr(self, "theme", THEMES["lua_cheia_azul"])
+        th = getattr(self, "theme", THEMES["azul_cariano"])
         win = tk.Toplevel(self.root)
         win.title(f"Ficha de Show — {row.get('artista') or 'Atração'}")
         win.geometry("760x520")
@@ -9791,7 +9430,7 @@ class MonitoramentoApp:
         ).pack(side="right", padx=(0, 8))
 
     def build_impostometro_panel(self, parent):
-        th = getattr(self, "theme", THEMES["lua_cheia_azul"])
+        th = getattr(self, "theme", THEMES["azul_cariano"])
         box = tk.Frame(
             parent,
             bg=th["card_bg"],

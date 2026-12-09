@@ -14,36 +14,37 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Plus+Jakarta+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
   <style>
-    /* Lua Cheia Azul Institucional (#0A2A66) padrão + alternativa Preto (#000000), ambos em Claro e Escuro */
-    :root {
-      --bg: #FFFFFF;
-      --surface: #FFFFFF;
-      --surface-elevated: #F3F6FB;
-      --surface-hover: #EAF0FA;
-      --surface-structural: #D8E0EE;
-      --bg-dark: #0A2A66;
-      --footer-band-bg: #0A2A66;
-      --border: #D8E0EE;
-      --border-solid: #0A2A66;
-      --border-strong: #0A2A66;
-      --ink: #0A2A66;
-      --ink-inverse: #FFFFFF;
-      --ink-secondary: #4A5A75;
-      --ink-muted: #4A5A75;
-      --header-bg: rgba(255, 255, 255, 0.96);
-      --header-fg: #0A2A66;
-      --header-sub: #4A5A75;
-      --accent: #0A2A66;
-      --accent-soft: #F3F6FB;
-      --positive: #1B5E20;
-      --positive-soft: #E8F5E9;
-      --warning: #B45309;
-      --warning-soft: #FEF3C7;
-      --danger: #E74E18;
-      --danger-soft: #FDECE6;
-      --dock-bg: #0A2A66;
-      --dock-ink: #FFFFFF;
-      --dock-muted: #D4E0F3;
+    /* 3 temas oficiais do Lua Cheia: Azul Cariano (padrão), Azul Lunar e Dark Miami */
+    :root,
+    :root[data-theme="azul-cariano"] {
+      --bg: #0c2539;
+      --surface: #133147;
+      --surface-elevated: #173b54;
+      --surface-hover: #1d4866;
+      --surface-structural: #2b5566;
+      --bg-dark: #b4d7d8;
+      --footer-band-bg: #071724;
+      --border: #2b5566;
+      --border-solid: #b4d7d8;
+      --border-strong: #b4d7d8;
+      --ink: #eef6f7;
+      --ink-inverse: #0c2539;
+      --ink-secondary: #b4d7d8;
+      --ink-muted: #598dac;
+      --header-bg: rgba(12, 37, 57, 0.95);
+      --header-fg: #eef6f7;
+      --header-sub: #b4d7d8;
+      --accent: #b4d7d8;
+      --accent-soft: #133147;
+      --positive: #a3d977;
+      --positive-soft: rgba(163, 217, 119, 0.16);
+      --warning: #ffb74d;
+      --warning-soft: rgba(255, 183, 77, 0.16);
+      --danger: #ff7a59;
+      --danger-soft: rgba(255, 122, 89, 0.16);
+      --dock-bg: #071724;
+      --dock-ink: #eef6f7;
+      --dock-muted: #b4d7d8;
       --shadow-card: none;
       --font-display: 'Barlow Condensed', 'Bahnschrift SemiCondensed', 'Arial Narrow', sans-serif;
       --font-sans: 'Plus Jakarta Sans', 'Segoe UI', system-ui, sans-serif;
@@ -52,86 +53,68 @@
       --radius: 0px;
     }
 
-    :root[data-theme="dark"] {
-      --bg: #061126;
-      --surface: #0B1B38;
-      --surface-elevated: #0F244A;
-      --surface-hover: #142D5C;
-      --surface-structural: #1F3660;
-      --bg-dark: #FFFFFF;
-      --footer-band-bg: #040B1A;
-      --border: #1F3660;
-      --border-solid: #D4E2FA;
-      --border-strong: #D4E2FA;
-      --ink: #FFFFFF;
-      --ink-inverse: #0A2A66;
-      --ink-secondary: #A8BDE0;
-      --ink-muted: #A8BDE0;
-      --header-bg: rgba(6, 17, 38, 0.96);
-      --header-fg: #FFFFFF;
-      --header-sub: #A8BDE0;
-      --accent: #FFFFFF;
-      --accent-soft: #0F244A;
-      --positive: #66BB6A;
-      --positive-soft: rgba(102, 187, 106, 0.16);
-      --warning: #FFB74D;
+    :root[data-theme="azul-lunar"] {
+      --bg: #1b1c30;
+      --surface: #292a44;
+      --surface-elevated: #313352;
+      --surface-hover: #373959;
+      --surface-structural: #373959;
+      --bg-dark: #dce3ef;
+      --footer-band-bg: #121322;
+      --border: #434668;
+      --border-solid: #dce3ef;
+      --border-strong: #dce3ef;
+      --ink: #f2f4f8;
+      --ink-inverse: #1b1c30;
+      --ink-secondary: #b8c0cf;
+      --ink-muted: #9aa6ba;
+      --header-bg: rgba(27, 28, 48, 0.95);
+      --header-fg: #f2f4f8;
+      --header-sub: #b8c0cf;
+      --accent: #dce3ef;
+      --accent-soft: #292a44;
+      --positive: #a3d977;
+      --positive-soft: rgba(163, 217, 119, 0.16);
+      --warning: #ffb74d;
       --warning-soft: rgba(255, 183, 77, 0.16);
-      --danger: #FF6B3D;
-      --danger-soft: rgba(255, 107, 61, 0.16);
-      --dock-bg: #040B1A;
-      --dock-ink: #FFFFFF;
-      --dock-muted: #A8BDE0;
+      --danger: #ff7a59;
+      --danger-soft: rgba(255, 122, 89, 0.16);
+      --dock-bg: #121322;
+      --dock-ink: #f2f4f8;
+      --dock-muted: #b8c0cf;
       --shadow-card: none;
     }
 
-    :root[data-palette="black"] {
-      --bg: #FFFFFF;
-      --surface: #FFFFFF;
-      --surface-elevated: #F5F5F5;
-      --surface-hover: #F5F5F5;
-      --surface-structural: #E5E4E4;
-      --bg-dark: #000000;
-      --footer-band-bg: #000000;
-      --border: #E5E4E4;
-      --border-solid: #000000;
-      --border-strong: #000000;
-      --ink: #000000;
-      --ink-inverse: #FFFFFF;
-      --ink-secondary: #525252;
-      --ink-muted: #525252;
-      --header-bg: rgba(255, 255, 255, 0.96);
-      --header-fg: #000000;
-      --header-sub: #525252;
-      --accent: #000000;
-      --accent-soft: #F5F5F5;
-      --dock-bg: #000000;
-      --dock-ink: #FFFFFF;
-      --dock-muted: #CCCCCC;
-    }
-
-    :root[data-palette="black"][data-theme="dark"] {
-      --bg: #000000;
-      --surface: #0F0F0F;
-      --surface-elevated: #1A1A1A;
-      --surface-hover: #1A1A1A;
-      --surface-structural: #2E2E2E;
-      --bg-dark: #FFFFFF;
-      --footer-band-bg: #000000;
-      --border: #2E2E2E;
-      --border-solid: #FFFFFF;
-      --border-strong: #FFFFFF;
-      --ink: #FFFFFF;
-      --ink-inverse: #000000;
-      --ink-secondary: #B3B3B3;
-      --ink-muted: #B3B3B3;
-      --header-bg: rgba(0, 0, 0, 0.96);
-      --header-fg: #FFFFFF;
-      --header-sub: #B3B3B3;
-      --accent: #FFFFFF;
-      --accent-soft: #1A1A1A;
-      --dock-bg: #0F0F0F;
-      --dock-ink: #FFFFFF;
-      --dock-muted: #A8A8A8;
+    :root[data-theme="dark-miami"] {
+      --bg: #220b14;
+      --surface: #2d101b;
+      --surface-elevated: #361321;
+      --surface-hover: #3d1726;
+      --surface-structural: #3d1726;
+      --bg-dark: #dce3ea;
+      --footer-band-bg: #15050b;
+      --border: #4b2031;
+      --border-solid: #dce3ea;
+      --border-strong: #dce3ea;
+      --ink: #f5f2f0;
+      --ink-inverse: #220b14;
+      --ink-secondary: #c7b8c0;
+      --ink-muted: #c8b6ab;
+      --header-bg: rgba(34, 11, 20, 0.95);
+      --header-fg: #f5f2f0;
+      --header-sub: #c8b6ab;
+      --accent: #dce3ea;
+      --accent-soft: #2d101b;
+      --positive: #a3d977;
+      --positive-soft: rgba(163, 217, 119, 0.16);
+      --warning: #ffb74d;
+      --warning-soft: rgba(255, 183, 77, 0.16);
+      --danger: #ff7a59;
+      --danger-soft: rgba(255, 122, 89, 0.16);
+      --dock-bg: #15050b;
+      --dock-ink: #f5f2f0;
+      --dock-muted: #c8b6ab;
+      --shadow-card: none;
     }
 
     *, *::before, *::after {
@@ -215,7 +198,7 @@
       height: 40px;
       border-radius: 0;
       border: 2px solid var(--border-solid);
-      background: var(--bg-dark);
+      background: var(--footer-band-bg);
       display: grid;
       place-items: center;
       flex-shrink: 0;
@@ -313,11 +296,13 @@
       transition: height 250ms var(--ease-zachmann);
     }
 
-    .btn-ghost:hover {
+    .btn-ghost:hover,
+    .btn-ghost.active {
       color: var(--ink-inverse);
     }
 
-    .btn-ghost:hover::before {
+    .btn-ghost:hover::before,
+    .btn-ghost.active::before {
       height: 100%;
     }
 
@@ -974,8 +959,9 @@
 
       <div class="topbar-actions">
         <span class="status-line" id="sync-status">Base local SQLite</span>
-        <button class="btn-ghost" id="btn-palette" type="button" onclick="togglePalette()">Paleta: Preto</button>
-        <button class="btn-ghost" id="btn-theme" type="button" onclick="toggleTheme()">Modo escuro</button>
+        <button class="btn-ghost active" data-sdp-theme="azul-cariano" type="button" onclick="applyTheme('azul-cariano')">Azul Cariano</button>
+        <button class="btn-ghost" data-sdp-theme="azul-lunar" type="button" onclick="applyTheme('azul-lunar')">Azul Lunar</button>
+        <button class="btn-ghost" data-sdp-theme="dark-miami" type="button" onclick="applyTheme('dark-miami')">Dark Miami</button>
       </div>
     </div>
   </header>
@@ -1271,69 +1257,32 @@
     }
 
     function _syncMetaThemeColor() {
-      const html = document.documentElement;
       const meta = document.getElementById("meta-theme-color");
       if (!meta) return;
-      const isDark = html.getAttribute("data-theme") === "dark";
-      const isBlack = html.getAttribute("data-palette") === "black";
-      if (isDark) {
-        meta.setAttribute("content", isBlack ? "#000000" : "#061126");
-      } else {
-        meta.setAttribute("content", isBlack ? "#000000" : "#0A2A66");
-      }
+      const t = document.documentElement.getAttribute("data-theme") || "azul-cariano";
+      const colors = { "azul-cariano": "#0c2539", "azul-lunar": "#1b1c30", "dark-miami": "#220b14" };
+      meta.setAttribute("content", colors[t] || "#0c2539");
     }
 
-    function applyTheme(mode) {
-      const html = document.documentElement;
-      const btn = document.getElementById("btn-theme");
-      if (mode === "dark") {
-        html.setAttribute("data-theme", "dark");
-        if (btn) btn.textContent = "Modo claro";
-      } else {
-        html.setAttribute("data-theme", "light");
-        if (btn) btn.textContent = "Modo escuro";
-      }
+    function applyTheme(themeKey) {
+      const valid = ["azul-cariano", "azul-lunar", "dark-miami"];
+      const chosen = valid.includes(themeKey) ? themeKey : "azul-cariano";
+      document.documentElement.setAttribute("data-theme", chosen);
+      document.querySelectorAll("[data-sdp-theme]").forEach(btn => {
+        btn.classList.toggle("active", btn.getAttribute("data-sdp-theme") === chosen);
+      });
       _syncMetaThemeColor();
       try {
-        localStorage.setItem("sdp_theme", mode);
+        localStorage.setItem("sdp_theme", chosen);
       } catch (_) {}
-    }
-
-    function applyPalette(palette) {
-      const html = document.documentElement;
-      const btn = document.getElementById("btn-palette");
-      if (palette === "black") {
-        html.setAttribute("data-palette", "black");
-        if (btn) btn.textContent = "Paleta: Azul";
-      } else {
-        html.setAttribute("data-palette", "blue");
-        if (btn) btn.textContent = "Paleta: Preto";
-      }
-      _syncMetaThemeColor();
-      try {
-        localStorage.setItem("sdp_palette", palette);
-      } catch (_) {}
-    }
-
-    function toggleTheme() {
-      const next = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
-      applyTheme(next);
-    }
-
-    function togglePalette() {
-      const next = document.documentElement.getAttribute("data-palette") === "black" ? "blue" : "black";
-      applyPalette(next);
     }
 
     (function initTheme() {
-      let savedTheme = "light";
-      let savedPalette = "blue";
+      let savedTheme = "azul-cariano";
       try {
-        savedTheme = localStorage.getItem("sdp_theme") || "light";
-        savedPalette = localStorage.getItem("sdp_palette") || "blue";
+        savedTheme = localStorage.getItem("sdp_theme") || "azul-cariano";
       } catch (_) {}
-      applyPalette(savedPalette === "black" ? "black" : "blue");
-      applyTheme(savedTheme === "dark" ? "dark" : "light");
+      applyTheme(savedTheme);
     })();
 
     function focusSearchBar() {
