@@ -58,6 +58,94 @@ from PIL import Image, ImageDraw, ImageTk
 SETTINGS_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "app_settings.json")
 
 THEMES = {
+    "dark_miami": {
+        "name": "Dark Miami — Escuro (Padrão)",
+        "desc": "Tema noturno Dark Miami (#0B0E1A) com acentos em ciano elétrico (#00E5FF) e magenta (#FF2E93), flat e de alto contraste.",
+        "flat_corners": True,
+        "window_bg": "#0B0E1A",
+        "header_bg": "#080B16",
+        "header_fg": "#F5F8FF",
+        "header_sub_fg": "#00E5FF",
+        "logo_fg": "#00E5FF",
+        "card_bg": "#13182B",
+        "card_border": "#00D4EE",
+        "card_title": "#9BAAD0",
+        "card_value": "#F5F8FF",
+        "btn_primary_bg": "#FF2E93",
+        "btn_primary_fg": "#FFFFFF",
+        "btn_cancel_bg": "#252D4A",
+        "btn_cancel_fg": "#E2E8F8",
+        "badge_bg": "#1A213A",
+        "badge_fg": "#00E5FF",
+        "filter_bar_bg": "#13182B",
+        "filter_bar_border": "#00D4EE",
+        "tab_master_bg": "#080B16",
+        "tab_master_tab_bg": "#141A30",
+        "tab_master_tab_fg": "#9BAAD0",
+        "tab_master_tab_sel_bg": "#FF2E93",
+        "tab_master_tab_sel_fg": "#FFFFFF",
+        "tab_sub_bg": "#0F1426",
+        "tab_sub_tab_bg": "#171E38",
+        "tab_sub_tab_fg": "#C7D6F5",
+        "tab_sub_tab_sel_bg": "#00E5FF",
+        "tab_sub_tab_sel_fg": "#080B16",
+        "banner_bg": "#141A30",
+        "banner_fg": "#00E5FF",
+        "banner_sub_fg": "#E2E8F8",
+        "tree_bg": "#111629",
+        "tree_fg": "#F2F6FF",
+        "tree_odd_bg": "#171E36",
+        "tree_head_bg": "#1B2340",
+        "tree_head_fg": "#00E5FF",
+        "tree_sel_bg": "#FF2E93",
+        "tree_sel_fg": "#FFFFFF",
+        "footer_bg": "#080B16",
+        "footer_fg": "#9BAAD0",
+    },
+    "dark_miami_claro": {
+        "name": "Miami — Claro",
+        "desc": "Versão diurna clara inspirada na paleta Miami, com contraste nítido em magenta (#FF2E93) e ciano (#0097B2).",
+        "flat_corners": True,
+        "window_bg": "#FAF9FC",
+        "header_bg": "#14182E",
+        "header_fg": "#F5F8FF",
+        "header_sub_fg": "#00E5FF",
+        "logo_fg": "#00E5FF",
+        "card_bg": "#FFFFFF",
+        "card_border": "#0097B2",
+        "card_title": "#5A6585",
+        "card_value": "#14182E",
+        "btn_primary_bg": "#FF2E93",
+        "btn_primary_fg": "#FFFFFF",
+        "btn_cancel_bg": "#5A6585",
+        "btn_cancel_fg": "#FFFFFF",
+        "badge_bg": "#21284A",
+        "badge_fg": "#00E5FF",
+        "filter_bar_bg": "#FFFFFF",
+        "filter_bar_border": "#0097B2",
+        "tab_master_bg": "#14182E",
+        "tab_master_tab_bg": "#21284A",
+        "tab_master_tab_fg": "#C7D6F5",
+        "tab_master_tab_sel_bg": "#FF2E93",
+        "tab_master_tab_sel_fg": "#FFFFFF",
+        "tab_sub_bg": "#F1F5FA",
+        "tab_sub_tab_bg": "#FFFFFF",
+        "tab_sub_tab_fg": "#14182E",
+        "tab_sub_tab_sel_bg": "#0097B2",
+        "tab_sub_tab_sel_fg": "#FFFFFF",
+        "banner_bg": "#14182E",
+        "banner_fg": "#00E5FF",
+        "banner_sub_fg": "#F5F8FF",
+        "tree_bg": "#FFFFFF",
+        "tree_fg": "#14182E",
+        "tree_odd_bg": "#F2F7FA",
+        "tree_head_bg": "#14182E",
+        "tree_head_fg": "#00E5FF",
+        "tree_sel_bg": "#FF2E93",
+        "tree_sel_fg": "#FFFFFF",
+        "footer_bg": "#14182E",
+        "footer_fg": "#00E5FF",
+    },
     "lua_cheia_azul": {
         "name": "Lua Cheia Azul — Claro (Padrão)",
         "desc": "Estilo editorial suíço flat em Azul Institucional Profundo (#0A2A66) sobre branco puro, sem sombras ou gradientes.",
@@ -533,7 +621,7 @@ def load_app_settings():
                 return json.load(f)
         except Exception:
             pass
-    return {"theme": "lua_cheia_azul"}
+    return {"theme": "dark_miami"}
 
 def save_app_settings(settings):
     try:
@@ -6303,11 +6391,11 @@ class MonitoramentoApp:
         self.kpi_orgaos_var = tk.StringVar(value="2 Órgãos (Executivo + Legislativo)")
         self.kpi_atricon_var = tk.StringVar(value="61,15% a 62,80% (Intermediário)")
 
-        # Sistema de Temas e Configurações (Lua Cheia Azul padrão + Preto disponível)
+        # Sistema de Temas e Configurações (Dark Miami padrão + Azul e Preto disponíveis)
         self.settings = load_app_settings()
-        self.current_theme_key = self.settings.get("theme", "lua_cheia_azul")
+        self.current_theme_key = self.settings.get("theme", "dark_miami")
         if self.current_theme_key not in THEMES:
-            self.current_theme_key = "lua_cheia_azul"
+            self.current_theme_key = "dark_miami"
         self.theme = THEMES[self.current_theme_key]
 
         # Listas de rastreamento de widgets para alternância dinâmica
@@ -6548,7 +6636,7 @@ class MonitoramentoApp:
         if hasattr(self, "lbl_subtitle"):
             self.lbl_subtitle.configure(bg=th["header_bg"], fg=th["header_sub_fg"])
         if hasattr(self, "lbl_logo"):
-            new_logo = self._build_themed_header_logo(th["header_bg"], th.get("header_fg", "#FFFFFF"), size=88)
+            new_logo = self._build_themed_header_logo(th["header_bg"], th.get("logo_fg") or th.get("header_fg", "#FFFFFF"), size=88)
             if new_logo is not None:
                 self.header_fish_img = new_logo
                 self.lbl_logo.configure(image=self.header_fish_img, bg=th["header_bg"])
@@ -6559,16 +6647,15 @@ class MonitoramentoApp:
         if hasattr(self, "lbl_badge"):
             self.lbl_badge.configure(bg=th["badge_bg"], fg=th["badge_fg"])
         if hasattr(self, "btn_theme_toggle"):
-            is_dark_now = self.current_theme_key in ("lua_cheia_azul_noturno", "lua_cheia_noturno", "modo_escuro", "casino_verde_escuro")
+            is_dark_now = self.current_theme_key in ("dark_miami", "lua_cheia_azul_noturno", "lua_cheia_noturno", "modo_escuro", "casino_verde_escuro")
             self.btn_theme_toggle.configure(
                 text="Modo Claro" if is_dark_now else "Modo Escuro",
                 bg=th["badge_bg"],
                 fg=th["badge_fg"]
             )
         if hasattr(self, "btn_palette_toggle"):
-            is_black_now = self.current_theme_key in ("lua_cheia", "lua_cheia_noturno")
             self.btn_palette_toggle.configure(
-                text="Paleta: Azul" if is_black_now else "Paleta: Preto",
+                text=self._palette_button_label(),
                 bg=th["badge_bg"],
                 fg=th["badge_fg"]
             )
@@ -6709,27 +6796,40 @@ class MonitoramentoApp:
             if hasattr(self, "btn_summary_drawer"):
                 self.btn_summary_drawer.configure(text="Resumo e Controles")
 
+    def _palette_button_label(self):
+        if self.current_theme_key in ("dark_miami", "dark_miami_claro"):
+            return "Paleta: Azul"
+        if self.current_theme_key in ("lua_cheia_azul", "lua_cheia_azul_noturno"):
+            return "Paleta: Preto"
+        return "Paleta: Miami"
+
     def toggle_dark_mode(self):
-        """Alternância rápida entre Claro e Escuro preservando a paleta atual (Azul ou Preto)."""
-        dark_themes = ("lua_cheia_azul_noturno", "lua_cheia_noturno", "modo_escuro", "casino_verde_escuro")
-        if self.current_theme_key == "lua_cheia":
+        """Alternância rápida entre Claro e Escuro preservando a paleta atual (Miami, Azul ou Preto)."""
+        if self.current_theme_key == "dark_miami":
+            self.apply_theme("dark_miami_claro")
+        elif self.current_theme_key == "dark_miami_claro":
+            self.apply_theme("dark_miami")
+        elif self.current_theme_key == "lua_cheia":
             self.apply_theme("lua_cheia_noturno")
         elif self.current_theme_key == "lua_cheia_noturno":
             self.apply_theme("lua_cheia")
-        elif self.current_theme_key in dark_themes:
+        elif self.current_theme_key == "lua_cheia_azul_noturno":
             self.apply_theme("lua_cheia_azul")
-        else:
+        elif self.current_theme_key == "lua_cheia_azul":
             self.apply_theme("lua_cheia_azul_noturno")
+        else:
+            self.apply_theme("dark_miami")
 
     def toggle_palette(self):
-        """Alternância rápida entre paleta Azul Institucional e Preto & Branco preservando Claro/Escuro."""
-        dark_themes = ("lua_cheia_azul_noturno", "lua_cheia_noturno", "modo_escuro", "casino_verde_escuro")
+        """Cicla entre as paletas Dark Miami, Azul Institucional e Preto & Branco preservando Claro/Escuro."""
+        dark_themes = ("dark_miami", "lua_cheia_azul_noturno", "lua_cheia_noturno", "modo_escuro", "casino_verde_escuro")
         is_dark = self.current_theme_key in dark_themes
-        is_black = self.current_theme_key in ("lua_cheia", "lua_cheia_noturno")
-        if is_black:
+        if self.current_theme_key in ("dark_miami", "dark_miami_claro"):
             self.apply_theme("lua_cheia_azul_noturno" if is_dark else "lua_cheia_azul")
-        else:
+        elif self.current_theme_key in ("lua_cheia_azul", "lua_cheia_azul_noturno"):
             self.apply_theme("lua_cheia_noturno" if is_dark else "lua_cheia")
+        else:
+            self.apply_theme("dark_miami" if is_dark else "dark_miami_claro")
 
     def open_global_fts5_search(self):
         """Abre modal de Busca Global Instantânea (SQLite FTS5 / BM25)."""
@@ -6926,9 +7026,9 @@ class MonitoramentoApp:
         self.head_left = tk.Frame(self.header_frame, bg=th["header_bg"])
         self.head_left.pack(side="left", fill="y")
 
-        # Selo oficial S.D.P dinâmico acompanhando a paleta ativa (Azul ou Preto)
+        # Selo oficial S.D.P dinâmico acompanhando a paleta ativa (Dark Miami, Azul ou Preto)
         try:
-            self.header_fish_img = self._build_themed_header_logo(th["header_bg"], th.get("header_fg", "#FFFFFF"), size=88)
+            self.header_fish_img = self._build_themed_header_logo(th["header_bg"], th.get("logo_fg") or th.get("header_fg", "#FFFFFF"), size=88)
             if self.header_fish_img is not None:
                 self.lbl_logo = tk.Label(self.head_left, image=self.header_fish_img, bg=th["header_bg"])
                 self.lbl_logo.pack(side="left", padx=(0, 12))
@@ -6990,7 +7090,7 @@ class MonitoramentoApp:
         self.btn_settings.pack(side="right", padx=6)
 
         # Botão Alternância Rápida Claro / Escuro
-        is_dark_now = self.current_theme_key in ("lua_cheia_azul_noturno", "lua_cheia_noturno", "modo_escuro", "casino_verde_escuro")
+        is_dark_now = self.current_theme_key in ("dark_miami", "lua_cheia_azul_noturno", "lua_cheia_noturno", "modo_escuro", "casino_verde_escuro")
         toggle_text = "Modo Claro" if is_dark_now else "Modo Escuro"
         self.btn_theme_toggle = tk.Button(
             self.header_frame,
@@ -7008,11 +7108,10 @@ class MonitoramentoApp:
         )
         self.btn_theme_toggle.pack(side="right", padx=4)
 
-        # Botão Alternância Rápida Paleta Azul / Preto
-        is_black_now = self.current_theme_key in ("lua_cheia", "lua_cheia_noturno")
+        # Botão Alternância Rápida Paleta (Miami / Azul / Preto)
         self.btn_palette_toggle = tk.Button(
             self.header_frame,
-            text="Paleta: Azul" if is_black_now else "Paleta: Preto",
+            text=self._palette_button_label(),
             command=self.toggle_palette,
             bg=th["badge_bg"],
             fg=th["badge_fg"],

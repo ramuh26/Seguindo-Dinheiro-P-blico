@@ -134,6 +134,62 @@
       --dock-muted: #A8A8A8;
     }
 
+    :root[data-palette="miami"] {
+      --bg: #FAF9FC;
+      --surface: #FFFFFF;
+      --surface-elevated: #F2F7FA;
+      --surface-hover: #E6F4F8;
+      --surface-structural: #C5E8F0;
+      --bg-dark: #FF2E93;
+      --footer-band-bg: #14182E;
+      --border: #C5E8F0;
+      --border-solid: #0097B2;
+      --border-strong: #FF2E93;
+      --ink: #14182E;
+      --ink-inverse: #FFFFFF;
+      --ink-secondary: #5A6585;
+      --ink-muted: #5A6585;
+      --header-bg: rgba(20, 24, 46, 0.96);
+      --header-fg: #F5F8FF;
+      --header-sub: #00E5FF;
+      --accent: #FF2E93;
+      --accent-soft: #F2F7FA;
+      --dock-bg: #14182E;
+      --dock-ink: #F5F8FF;
+      --dock-muted: #00E5FF;
+    }
+
+    :root[data-palette="miami"][data-theme="dark"] {
+      --bg: #0B0E1A;
+      --surface: #13182B;
+      --surface-elevated: #171E36;
+      --surface-hover: #1F2847;
+      --surface-structural: #243054;
+      --bg-dark: #FF2E93;
+      --footer-band-bg: #080B16;
+      --border: #243054;
+      --border-solid: #00D4EE;
+      --border-strong: #FF2E93;
+      --ink: #F5F8FF;
+      --ink-inverse: #FFFFFF;
+      --ink-secondary: #9BAAD0;
+      --ink-muted: #9BAAD0;
+      --header-bg: rgba(8, 11, 22, 0.96);
+      --header-fg: #F5F8FF;
+      --header-sub: #00E5FF;
+      --accent: #00E5FF;
+      --accent-soft: #171E36;
+      --positive: #00E676;
+      --positive-soft: rgba(0, 230, 118, 0.16);
+      --warning: #FFB74D;
+      --warning-soft: rgba(255, 183, 77, 0.16);
+      --danger: #FF2E93;
+      --danger-soft: rgba(255, 46, 147, 0.16);
+      --dock-bg: #080B16;
+      --dock-ink: #F5F8FF;
+      --dock-muted: #00E5FF;
+    }
+
     *, *::before, *::after {
       box-sizing: border-box;
       margin: 0;
@@ -1275,11 +1331,13 @@
       const meta = document.getElementById("meta-theme-color");
       if (!meta) return;
       const isDark = html.getAttribute("data-theme") === "dark";
-      const isBlack = html.getAttribute("data-palette") === "black";
-      if (isDark) {
-        meta.setAttribute("content", isBlack ? "#000000" : "#061126");
+      const pal = html.getAttribute("data-palette");
+      if (pal === "miami") {
+        meta.setAttribute("content", isDark ? "#080B16" : "#14182E");
+      } else if (pal === "black") {
+        meta.setAttribute("content", "#000000");
       } else {
-        meta.setAttribute("content", isBlack ? "#000000" : "#0A2A66");
+        meta.setAttribute("content", isDark ? "#061126" : "#0A2A66");
       }
     }
 
@@ -1302,16 +1360,14 @@
     function applyPalette(palette) {
       const html = document.documentElement;
       const btn = document.getElementById("btn-palette");
-      if (palette === "black") {
-        html.setAttribute("data-palette", "black");
-        if (btn) btn.textContent = "Paleta: Azul";
-      } else {
-        html.setAttribute("data-palette", "blue");
-        if (btn) btn.textContent = "Paleta: Preto";
+      const pal = ["miami", "blue", "black"].includes(palette) ? palette : "miami";
+      html.setAttribute("data-palette", pal);
+      if (btn) {
+        btn.textContent = pal === "miami" ? "Paleta: Azul" : (pal === "blue" ? "Paleta: Preto" : "Paleta: Miami");
       }
       _syncMetaThemeColor();
       try {
-        localStorage.setItem("sdp_palette", palette);
+        localStorage.setItem("sdp_palette", pal);
       } catch (_) {}
     }
 
@@ -1321,18 +1377,19 @@
     }
 
     function togglePalette() {
-      const next = document.documentElement.getAttribute("data-palette") === "black" ? "blue" : "black";
+      const cur = document.documentElement.getAttribute("data-palette");
+      const next = cur === "miami" ? "blue" : (cur === "blue" ? "black" : "miami");
       applyPalette(next);
     }
 
     (function initTheme() {
-      let savedTheme = "light";
-      let savedPalette = "blue";
+      let savedTheme = "dark";
+      let savedPalette = "miami";
       try {
-        savedTheme = localStorage.getItem("sdp_theme") || "light";
-        savedPalette = localStorage.getItem("sdp_palette") || "blue";
+        savedTheme = localStorage.getItem("sdp_theme") || "dark";
+        savedPalette = localStorage.getItem("sdp_palette") || "miami";
       } catch (_) {}
-      applyPalette(savedPalette === "black" ? "black" : "blue");
+      applyPalette(["miami", "blue", "black"].includes(savedPalette) ? savedPalette : "miami");
       applyTheme(savedTheme === "dark" ? "dark" : "light");
     })();
 
