@@ -58,8 +58,51 @@ from PIL import Image, ImageDraw, ImageTk
 SETTINGS_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "app_settings.json")
 
 THEMES = {
+    "modo_claro": {
+        "name": "Modo Claro (Padrão)",
+        "desc": "Visual claro editorial de alto contraste sobre fundo branco (#FFFFFF) harmonizado com Azul Cariano (#0C2539).",
+        "flat_corners": True,
+        "window_bg": "#FFFFFF",
+        "header_bg": "#0C2539",
+        "header_fg": "#EEF6F7",
+        "header_sub_fg": "#B4D7D8",
+        "card_bg": "#FFFFFF",
+        "card_border": "#0C2539",
+        "card_title": "#355368",
+        "card_value": "#0C2539",
+        "btn_primary_bg": "#0C2539",
+        "btn_primary_fg": "#FFFFFF",
+        "btn_cancel_bg": "#4A6678",
+        "btn_cancel_fg": "#FFFFFF",
+        "badge_bg": "#133147",
+        "badge_fg": "#EEF6F7",
+        "filter_bar_bg": "#FFFFFF",
+        "filter_bar_border": "#0C2539",
+        "tab_master_bg": "#0C2539",
+        "tab_master_tab_bg": "#133147",
+        "tab_master_tab_fg": "#D4E8E9",
+        "tab_master_tab_sel_bg": "#FFFFFF",
+        "tab_master_tab_sel_fg": "#0C2539",
+        "tab_sub_bg": "#F2F7F8",
+        "tab_sub_tab_bg": "#FFFFFF",
+        "tab_sub_tab_fg": "#0C2539",
+        "tab_sub_tab_sel_bg": "#0C2539",
+        "tab_sub_tab_sel_fg": "#FFFFFF",
+        "banner_bg": "#0C2539",
+        "banner_fg": "#EEF6F7",
+        "banner_sub_fg": "#B4D7D8",
+        "tree_bg": "#FFFFFF",
+        "tree_fg": "#0C2539",
+        "tree_odd_bg": "#F2F7F8",
+        "tree_head_bg": "#0C2539",
+        "tree_head_fg": "#FFFFFF",
+        "tree_sel_bg": "#0C2539",
+        "tree_sel_fg": "#FFFFFF",
+        "footer_bg": "#0C2539",
+        "footer_fg": "#EEF6F7",
+    },
     "azul_cariano": {
-        "name": "Azul Cariano (Padrão Lua Cheia)",
+        "name": "Azul Cariano (Lua Cheia)",
         "desc": "Tema 1 oficial do Lua Cheia: azul petróleo profundo (#0C2539) com superfícies #133147 e acento água fria (#B4D7D8).",
         "flat_corners": True,
         "window_bg": "#0C2539",
@@ -196,7 +239,7 @@ def load_app_settings():
                 return json.load(f)
         except Exception:
             pass
-    return {"theme": "azul_cariano"}
+    return {"theme": "modo_claro"}
 
 def save_app_settings(settings):
     try:
@@ -5156,7 +5199,7 @@ class FluidRoundedNotebook(tk.Frame):
 
     def __init__(self, master=None, style="Sub.TNotebook", theme=None, app_ref=None, **kw):
         self._style_name = style or "Sub.TNotebook"
-        self._theme = dict(theme or THEMES.get("azul_cariano", {}))
+        self._theme = dict(theme or THEMES.get("modo_claro", {}))
         self._app_ref = app_ref
         self._is_master = ("Master" in self._style_name)
 
@@ -5966,11 +6009,11 @@ class MonitoramentoApp:
         self.kpi_orgaos_var = tk.StringVar(value="2 Órgãos (Executivo + Legislativo)")
         self.kpi_atricon_var = tk.StringVar(value="61,15% a 62,80% (Intermediário)")
 
-        # Sistema de Temas do Lua Cheia (apenas Azul Cariano, Azul Lunar e Dark Miami)
+        # Sistema de Temas (Modo Claro padrão + 3 temas escuros do Lua Cheia dentro de Configurações)
         self.settings = load_app_settings()
-        self.current_theme_key = self.settings.get("theme", "azul_cariano")
+        self.current_theme_key = self.settings.get("theme", "modo_claro")
         if self.current_theme_key not in THEMES:
-            self.current_theme_key = "azul_cariano"
+            self.current_theme_key = "modo_claro"
         self.theme = THEMES[self.current_theme_key]
 
         # Listas de rastreamento de widgets para alternância dinâmica
@@ -6008,7 +6051,7 @@ class MonitoramentoApp:
         except Exception:
             pass
 
-        th = getattr(self, "theme", THEMES["azul_cariano"])
+        th = getattr(self, "theme", THEMES["modo_claro"])
 
         # Configuração da Treeview (Tabela com visual editorial, espaçoso e neutro)
         self.style.configure(
@@ -6378,9 +6421,9 @@ class MonitoramentoApp:
         self.toggle_palette()
 
     def toggle_palette(self):
-        """Cicla apenas entre os 3 temas do Lua Cheia: Azul Cariano -> Azul Lunar -> Dark Miami."""
-        order = ("azul_cariano", "azul_lunar", "dark_miami")
-        cur = self.current_theme_key if self.current_theme_key in order else "azul_cariano"
+        """Cicla entre Modo Claro e os 3 temas escuros do Lua Cheia."""
+        order = ("modo_claro", "azul_cariano", "azul_lunar", "dark_miami")
+        cur = self.current_theme_key if self.current_theme_key in order else "modo_claro"
         nxt = order[(order.index(cur) + 1) % len(order)]
         self.apply_theme(nxt)
 
@@ -6708,28 +6751,8 @@ class MonitoramentoApp:
         )
         self.btn_settings.pack(side="right", padx=6)
 
-        # Seletores diretos dos 3 temas oficiais do Lua Cheia (Azul Cariano, Azul Lunar e Dark Miami)
+        # Seleção de cores fica apenas dentro de "Configurações e Temas" (sem poluir o cabeçalho inicial)
         self.theme_quick_buttons = []
-        for tkey, tlabel in (("dark_miami", "Dark Miami"), ("azul_lunar", "Azul Lunar"), ("azul_cariano", "Azul Cariano")):
-            is_sel = (self.current_theme_key == tkey)
-            qbtn = tk.Button(
-                self.header_frame,
-                text=tlabel,
-                command=lambda k=tkey: self.apply_theme(k),
-                bg=th["btn_primary_bg"] if is_sel else th["badge_bg"],
-                fg=th["btn_primary_fg"] if is_sel else th["badge_fg"],
-                activebackground=th["btn_primary_bg"],
-                activeforeground=th["btn_primary_fg"],
-                font=("Segoe UI", 9, "bold"),
-                relief="flat",
-                highlightthickness=1,
-                highlightbackground=th["card_border"],
-                padx=9,
-                pady=4,
-                cursor="hand2",
-            )
-            qbtn.pack(side="right", padx=3)
-            self.theme_quick_buttons.append((tkey, qbtn))
 
         # Botão para abrir/recolher o quadro de amostragem, resumo e controles (oculto por padrão)
         self.btn_summary_drawer = tk.Button(
@@ -7539,7 +7562,7 @@ class MonitoramentoApp:
         self.footer_label.pack(side="left")
 
     def create_treeview(self, parent, columns, sort_callback=None):
-        th = getattr(self, "theme", THEMES["azul_cariano"])
+        th = getattr(self, "theme", THEMES["modo_claro"])
         frame = tk.Frame(parent, bg=th["tree_bg"])
         frame.pack(fill="both", expand=True)
 
@@ -8501,7 +8524,7 @@ class MonitoramentoApp:
         self.build_impostometro_panel_impl = None
 
     def build_impostometro_tab(self):
-        th = getattr(self, "theme", THEMES["azul_cariano"])
+        th = getattr(self, "theme", THEMES["modo_claro"])
         top_card = tk.Frame(
             self.tab_impostometro,
             bg=th["card_bg"],
@@ -8610,7 +8633,7 @@ class MonitoramentoApp:
             or (PORTALS[0]["base_url"] if PORTALS else "https://impostometro.com.br/")
         ).strip()
 
-        th = getattr(self, "theme", THEMES["azul_cariano"])
+        th = getattr(self, "theme", THEMES["modo_claro"])
         win = tk.Toplevel(self.root)
         win.title(f"Destino dos Impostos — {area}")
         win.geometry("1040x620")
@@ -8837,7 +8860,7 @@ class MonitoramentoApp:
         threading.Thread(target=_worker, daemon=True).start()
 
     def build_shows_tab(self):
-        th = getattr(self, "theme", THEMES["azul_cariano"])
+        th = getattr(self, "theme", THEMES["modo_claro"])
         self.shows_items_cache = []
         self.shows_filtered_rows = []
         self.shows_cmp_cache = []
@@ -9345,7 +9368,7 @@ class MonitoramentoApp:
             except Exception:
                 return
 
-        th = getattr(self, "theme", THEMES["azul_cariano"])
+        th = getattr(self, "theme", THEMES["modo_claro"])
         win = tk.Toplevel(self.root)
         win.title(f"Ficha de Show — {row.get('artista') or 'Atração'}")
         win.geometry("760x520")
@@ -9430,7 +9453,7 @@ class MonitoramentoApp:
         ).pack(side="right", padx=(0, 8))
 
     def build_impostometro_panel(self, parent):
-        th = getattr(self, "theme", THEMES["azul_cariano"])
+        th = getattr(self, "theme", THEMES["modo_claro"])
         box = tk.Frame(
             parent,
             bg=th["card_bg"],

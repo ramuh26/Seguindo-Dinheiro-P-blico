@@ -14,8 +14,45 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Plus+Jakarta+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
   <style>
-    /* 3 temas oficiais do Lua Cheia: Azul Cariano (padrão), Azul Lunar e Dark Miami */
+    /* Modo Claro (padrão) + 3 temas oficiais do Lua Cheia dentro de Configurações */
     :root,
+    :root[data-theme="modo-claro"] {
+      --bg: #ffffff;
+      --surface: #ffffff;
+      --surface-elevated: #f2f7f8;
+      --surface-hover: #e5eff1;
+      --surface-structural: #cce0e3;
+      --bg-dark: #0c2539;
+      --footer-band-bg: #0c2539;
+      --border: #cce0e3;
+      --border-solid: #0c2539;
+      --border-strong: #0c2539;
+      --ink: #0c2539;
+      --ink-inverse: #ffffff;
+      --ink-secondary: #355368;
+      --ink-muted: #4a6678;
+      --header-bg: rgba(255, 255, 255, 0.96);
+      --header-fg: #0c2539;
+      --header-sub: #355368;
+      --accent: #0c2539;
+      --accent-soft: #f2f7f8;
+      --positive: #1b5e20;
+      --positive-soft: #e8f5e9;
+      --warning: #b45309;
+      --warning-soft: #fef3c7;
+      --danger: #e74e18;
+      --danger-soft: #fdece6;
+      --dock-bg: #0c2539;
+      --dock-ink: #ffffff;
+      --dock-muted: #b4d7d8;
+      --shadow-card: none;
+      --font-display: 'Barlow Condensed', 'Bahnschrift SemiCondensed', 'Arial Narrow', sans-serif;
+      --font-sans: 'Plus Jakarta Sans', 'Segoe UI', system-ui, sans-serif;
+      --font-mono: ui-monospace, 'Cascadia Mono', Consolas, monospace;
+      --ease-zachmann: cubic-bezier(0.65, 0, 0.35, 1);
+      --radius: 0px;
+    }
+
     :root[data-theme="azul-cariano"] {
       --bg: #0c2539;
       --surface: #133147;
@@ -959,9 +996,7 @@
 
       <div class="topbar-actions">
         <span class="status-line" id="sync-status">Base local SQLite</span>
-        <button class="btn-ghost active" data-sdp-theme="azul-cariano" type="button" onclick="applyTheme('azul-cariano')">Azul Cariano</button>
-        <button class="btn-ghost" data-sdp-theme="azul-lunar" type="button" onclick="applyTheme('azul-lunar')">Azul Lunar</button>
-        <button class="btn-ghost" data-sdp-theme="dark-miami" type="button" onclick="applyTheme('dark-miami')">Dark Miami</button>
+        <button class="btn-ghost" id="btn-web-settings" type="button" onclick="openWebSettings()">Configurações</button>
       </div>
     </div>
   </header>
@@ -1259,14 +1294,14 @@
     function _syncMetaThemeColor() {
       const meta = document.getElementById("meta-theme-color");
       if (!meta) return;
-      const t = document.documentElement.getAttribute("data-theme") || "azul-cariano";
-      const colors = { "azul-cariano": "#0c2539", "azul-lunar": "#1b1c30", "dark-miami": "#220b14" };
-      meta.setAttribute("content", colors[t] || "#0c2539");
+      const t = document.documentElement.getAttribute("data-theme") || "modo-claro";
+      const colors = { "modo-claro": "#ffffff", "azul-cariano": "#0c2539", "azul-lunar": "#1b1c30", "dark-miami": "#220b14" };
+      meta.setAttribute("content", colors[t] || "#ffffff");
     }
 
     function applyTheme(themeKey) {
-      const valid = ["azul-cariano", "azul-lunar", "dark-miami"];
-      const chosen = valid.includes(themeKey) ? themeKey : "azul-cariano";
+      const valid = ["modo-claro", "azul-cariano", "azul-lunar", "dark-miami"];
+      const chosen = valid.includes(themeKey) ? themeKey : "modo-claro";
       document.documentElement.setAttribute("data-theme", chosen);
       document.querySelectorAll("[data-sdp-theme]").forEach(btn => {
         btn.classList.toggle("active", btn.getAttribute("data-sdp-theme") === chosen);
@@ -1277,10 +1312,33 @@
       } catch (_) {}
     }
 
+    function openWebSettings() {
+      const modal = document.getElementById("detail-modal");
+      const body = document.getElementById("modal-body");
+      const cur = document.documentElement.getAttribute("data-theme") || "modo-claro";
+      document.getElementById("modal-title").textContent = "Configurações — Tema Visual";
+      const opts = [
+        ["modo-claro", "Modo Claro (Padrão)", "Fundo branco de alto contraste harmonizado com Azul Cariano."],
+        ["azul-cariano", "Azul Cariano (Lua Cheia)", "Azul petróleo profundo (#0C2539) com destaques #B4D7D8."],
+        ["azul-lunar", "Azul Lunar (Lua Cheia)", "Índigo lunar noturno (#1B1C30) com superfícies #292A44."],
+        ["dark-miami", "Dark Miami (Lua Cheia)", "Bordô/ameixa fosco (#220B14) com subtons frios #DCE3EA."]
+      ];
+      body.innerHTML = opts.map(([id, title, desc]) => `
+        <div class="detail-row" style="align-items:center;">
+          <div class="detail-key">${escapeHtml(title)}</div>
+          <div class="detail-val" style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">
+            <span>${escapeHtml(desc)}</span>
+            <button type="button" class="btn-primary" onclick="applyTheme('${id}');closeModal();">${cur === id ? "Ativo" : "Aplicar"}</button>
+          </div>
+        </div>
+      `).join("");
+      modal.classList.add("open");
+    }
+
     (function initTheme() {
-      let savedTheme = "azul-cariano";
+      let savedTheme = "modo-claro";
       try {
-        savedTheme = localStorage.getItem("sdp_theme") || "azul-cariano";
+        savedTheme = localStorage.getItem("sdp_theme") || "modo-claro";
       } catch (_) {}
       applyTheme(savedTheme);
     })();
