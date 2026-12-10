@@ -8,15 +8,23 @@ Compatível com qualquer município configurado via config_cidade.json.
 import json
 import os
 import sqlite3
+import sys
 from pathlib import Path
 from flask import Flask, jsonify, render_template, request, send_file
 
-BASE_DIR = Path(__file__).resolve().parent
-DB_PATH = BASE_DIR / "fiscal_povo.db"
-CONFIG_PATH = BASE_DIR / "config_cidade.json"
-ICON_PATH = BASE_DIR / "app_icon.png"
+if getattr(sys, "frozen", False):
+    RESOURCE_DIR = Path(getattr(sys, "_MEIPASS", Path(sys.executable).resolve().parent))
+    EXE_DIR = Path(sys.executable).resolve().parent
+    BASE_DIR = EXE_DIR if (EXE_DIR / "fiscal_povo.db").exists() else (EXE_DIR.parent if (EXE_DIR.parent / "fiscal_povo.db").exists() else EXE_DIR)
+else:
+    RESOURCE_DIR = Path(__file__).resolve().parent
+    BASE_DIR = RESOURCE_DIR
 
-app = Flask(__name__, template_folder=str(BASE_DIR / "templates"))
+DB_PATH = BASE_DIR / "fiscal_povo.db"
+CONFIG_PATH = BASE_DIR / "config_cidade.json" if (BASE_DIR / "config_cidade.json").exists() else RESOURCE_DIR / "config_cidade.json"
+ICON_PATH = RESOURCE_DIR / "app_icon.png"
+
+app = Flask(__name__, template_folder=str(RESOURCE_DIR / "templates"))
 app.config["JSON_AS_ASCII"] = False
 
 
@@ -119,6 +127,7 @@ def index():
 
 
 @app.route("/icon.png")
+@app.route("/favicon.png")
 def app_icon():
     if ICON_PATH.exists():
         return send_file(str(ICON_PATH), mimetype="image/png")
@@ -403,6 +412,251 @@ def api_shows_mesmo_artista():
         "updated_at": report.get("updated_at"),
         "items": report.get("artist_comparison") or [],
     })
+
+
+@app.route("/api/busca-global")
+def api_busca_global():
+    """Busca unificada instantânea (Ctrl+K) em contratos, despesas, alertas, emendas, servidores, obras e convênios."""
+    q = (request.args.get("q") or "").strip()
+    if len(q) < 2:
+        return jsonify({"ok": True, "query": q, "results": [], "total": 0})
+
+    try:
+        limit_per_group = min(10, max(3, int(request.args.get("limit", 6))))
+    except ValueError:
+        limit_per_group = 6
+
+    tokens = [t.strip() for t in q.split() if len(t.strip()) >= 2]
+    if not tokens:
+        tokens = [q]
+    groups = [
+        ("contratos", "Contrato", "contracts", ["number", "supplier", "cnpj", "object_text", "organ", "organ_name"],
+         lambda d: (d.get("supplier"), f"{d.get('number') or ''} · {d.get('organ') or d.get('organ_name') or d.get('source') or ''}", d.get("amount"), d.get("cnpj") or "")),
+        ("despesas", "Despesa", "public_expenses", ["number", "creditor", "cnpj_cpf", "descricao", "historico", "quem_destinou", "autoridade"],
+         lambda d: (d.get("creditor") or d.get("quem_destinou"), f"{d.get('number') or ''} · {d.get('orgao') or d.get('quem_destinou') or ''}", d.get("amount_pago"), d.get("cnpj_cpf") or "")),
+        ("alertas", "Alerta", "alerts", ["alert_type", "entity", "rule", "reason"],
+         lambda d: (d.get("entity"), f"{d.get('level') or ''} · {d.get('rule') or ''}", 0, "")),
+        ("emendas", "Emenda", "emendas", ["parlamentar", "identificacao", "objeto", "executor", "beneficiario"],
+         lambda d: (d.get("parlamentar"), f"{d.get('nivel') or ''} · {d.get('objeto') or ''}", d.get("valor"), "")),
+        ("servidores", "Servidor", "servants", ["nome", "cargo", "lotacao", "matricula"],
+         lambda d: (d.get("nome"), f"{d.get('cargo') or ''} · {d.get('lotacao') or ''}", d.get("total_proventos") or d.get("salario_base"), d.get("matricula") or "")),
+        ("diarias", "Diária", "diarias", ["beneficiario", "cargofuncao", "destino", "objetivo"],
+         lambda d: (d.get("beneficiario"), f"{d.get('destino') or ''} · {d.get('cargofuncao') or ''}", d.get("totalvalorpago") or d.get("valorpago"), "")),
+        ("convenios", "Convênio", "convenios", ["numeroconvenio", "beneficiario", "objeto", "secretaria_gestora", "emendas_resumo"],
+         lambda d: (d.get("beneficiario") or d.get("instit"), f"{d.get('numeroconvenio') or ''} · {d.get('objeto') or ''}", d.get("valor"), "")),
+        ("obras", "Obra", "obras", ["numeroobra", "contratado", "objeto", "situacao"],
+         lambda d: (d.get("contratado"), f"{d.get('numeroobra') or ''} · {d.get('situacao') or ''}", d.get("valor"), "")),
+    ]
+
+    results = []
+    if not DB_PATH.exists():
+        return jsonify({"ok": True, "query": q, "results": [], "total": 0})
+
+    conn = get_db()
+    try:
+        for tab, label, table, cols, mapper in groups:
+            if not _table_exists(conn, table):
+                continue
+            existing_cols = {r[1] for r in conn.execute(f"PRAGMA table_info({table})").fetchall()}
+            valid_cols = [c for c in cols if c in existing_cols]
+            if not valid_cols:
+                continue
+            token_clauses = []
+            params = []
+            for tok in tokens:
+                or_sql = " OR ".join(f"COALESCE({c}, '') LIKE ?" for c in valid_cols)
+                token_clauses.append(f"({or_sql})")
+                params.extend([f"%{tok}%"] * len(valid_cols))
+            where_sql = " AND ".join(token_clauses)
+            rows = conn.execute(
+                f"SELECT * FROM {table} WHERE {where_sql} LIMIT ?",
+                params + [limit_per_group],
+            ).fetchall()
+            for r in rows:
+                d = dict(r)
+                title, subtitle, value, doc = mapper(d)
+                results.append({
+                    "tab": tab,
+                    "category": label,
+                    "id": d.get("id"),
+                    "title": title or "Registro sem título",
+                    "subtitle": (subtitle or "").strip(" ·")[:140],
+                    "value": float(value or 0),
+                    "doc": doc or "",
+                })
+        return jsonify({"ok": True, "query": q, "results": results, "total": len(results)})
+    finally:
+        conn.close()
+
+
+@app.route("/api/dossie")
+def api_dossie():
+    """Consolida contratos, despesas, alertas e convênios de uma entidade/CNPJ para o Split-View."""
+    entidade = (request.args.get("entidade") or "").strip()
+    doc = (request.args.get("doc") or "").strip()
+    if not entidade and not doc:
+        return jsonify({"ok": False, "error": "Informe entidade ou doc."}), 400
+
+    if not DB_PATH.exists():
+        return jsonify({"ok": True, "entidade": entidade, "doc": doc, "contratos": [], "despesas": [], "alertas": [], "totals": {}})
+
+    conn = get_db()
+    try:
+        term_name = f"%{entidade}%" if entidade else ""
+        term_doc = f"%{doc}%" if doc else ""
+
+        def _match_clause(name_col, doc_col=None):
+            parts, prms = [], []
+            if doc and doc_col:
+                parts.append(f"COALESCE({doc_col}, '') LIKE ?")
+                prms.append(term_doc)
+            if entidade:
+                parts.append(f"COALESCE({name_col}, '') LIKE ?")
+                prms.append(term_name)
+            return "(" + " OR ".join(parts) + ")", prms
+
+        contratos = []
+        if _table_exists(conn, "contracts"):
+            w, p = _match_clause("supplier", "cnpj")
+            contratos = [dict(r) for r in conn.execute(
+                f"SELECT * FROM contracts WHERE {w} ORDER BY amount DESC LIMIT 30",
+                p,
+            ).fetchall()]
+
+        despesas = []
+        if _table_exists(conn, "public_expenses"):
+            parts, prms = [], []
+            if doc:
+                parts.append("COALESCE(cnpj_cpf, '') LIKE ?")
+                prms.append(term_doc)
+            if entidade:
+                parts.append("COALESCE(creditor, '') LIKE ?")
+                prms.append(term_name)
+                existing_exp = {r[1] for r in conn.execute("PRAGMA table_info(public_expenses)").fetchall()}
+                if "quem_destinou" in existing_exp:
+                    parts.append("COALESCE(quem_destinou, '') LIKE ?")
+                    prms.append(term_name)
+            w, p = "(" + " OR ".join(parts) + ")", prms
+            despesas = [dict(r) for r in conn.execute(
+                f"SELECT * FROM public_expenses WHERE {w} ORDER BY amount_pago DESC LIMIT 30",
+                p,
+            ).fetchall()]
+
+        alertas = []
+        if _table_exists(conn, "alerts"):
+            w, p = _match_clause("entity", None)
+            alertas = [dict(r) for r in conn.execute(
+                f"SELECT id, level, alert_type, rule, entity, reason, evidence FROM alerts WHERE {w} LIMIT 20",
+                p,
+            ).fetchall()]
+
+        tot_contratos = sum(float(c.get("amount") or 0) for c in contratos)
+        tot_pago = sum(float(d.get("amount_pago") or 0) for d in despesas)
+
+        return jsonify({
+            "ok": True,
+            "entidade": entidade or doc,
+            "doc": doc,
+            "totals": {
+                "contratos_qtd": len(contratos),
+                "contratos_valor": tot_contratos,
+                "despesas_qtd": len(despesas),
+                "despesas_valor": tot_pago,
+                "alertas_qtd": len(alertas),
+            },
+            "contratos": contratos,
+            "despesas": despesas,
+            "alertas": alertas,
+        })
+    finally:
+        conn.close()
+
+
+@app.route("/api/fluxo-dinheiro")
+def api_fluxo_dinheiro():
+    """Agrega fluxos Órgão -> Modalidade -> Fornecedor para o diagrama Sankey e grafo de conexões."""
+    if not DB_PATH.exists():
+        return jsonify({"ok": True, "nodes": [], "links": [], "top_suppliers": [], "total_flow": 0})
+
+    try:
+        limit = min(15, max(5, int(request.args.get("limit", 10))))
+    except ValueError:
+        limit = 10
+
+    conn = get_db()
+    try:
+        if not _table_exists(conn, "contracts"):
+            return jsonify({"ok": True, "nodes": [], "links": [], "top_suppliers": [], "total_flow": 0})
+
+        rows = conn.execute(
+            f"""
+            SELECT
+                COALESCE(NULLIF(TRIM({'organ' if 'organ' in {r[1] for r in conn.execute('PRAGMA table_info(contracts)').fetchall()} else 'organ_name'}), ''), COALESCE(NULLIF(TRIM(source), ''), 'Prefeitura')) AS orgao,
+                COALESCE(NULLIF(TRIM(modality), ''), 'Outros / Não informado') AS modalidade,
+                COALESCE(NULLIF(TRIM(supplier), ''), 'Fornecedor não identificado') AS fornecedor,
+                COALESCE(cnpj, '') AS cnpj,
+                SUM(COALESCE(amount, 0)) AS total_valor,
+                COUNT(*) AS qtd
+            FROM contracts
+            WHERE COALESCE(amount, 0) > 0
+            GROUP BY orgao, modalidade, fornecedor, cnpj
+            ORDER BY total_valor DESC
+            LIMIT 120
+            """
+        ).fetchall()
+
+        if not rows:
+            return jsonify({"ok": True, "nodes": [], "links": [], "top_suppliers": [], "total_flow": 0})
+
+        # Seleciona os top fornecedores por valor total para manter o Sankey legível
+        sup_totals = {}
+        for r in rows:
+            sup = r["fornecedor"]
+            sup_totals[sup] = sup_totals.get(sup, 0.0) + float(r["total_valor"] or 0)
+        top_sups = sorted(sup_totals.items(), key=lambda x: x[1], reverse=True)[:limit]
+        top_sup_set = {k for k, _ in top_sups}
+
+        links_om = {}
+        links_ms = {}
+        orgaos_set, mods_set = set(), set()
+        total_flow = 0.0
+
+        for r in rows:
+            sup = r["fornecedor"]
+            if sup not in top_sup_set:
+                continue
+            org = r["orgao"][:36]
+            mod = r["modalidade"][:32]
+            val = float(r["total_valor"] or 0)
+            total_flow += val
+            orgaos_set.add(org)
+            mods_set.add(mod)
+            links_om[(org, mod)] = links_om.get((org, mod), 0.0) + val
+            links_ms[(mod, sup)] = links_ms.get((mod, sup), 0.0) + val
+
+        nodes = []
+        for o in sorted(orgaos_set):
+            nodes.append({"id": f"org:{o}", "label": o, "layer": 0})
+        for m in sorted(mods_set):
+            nodes.append({"id": f"mod:{m}", "label": m, "layer": 1})
+        for s, val in top_sups:
+            nodes.append({"id": f"sup:{s}", "label": s, "layer": 2, "value": val})
+
+        links = []
+        for (o, m), v in links_om.items():
+            links.append({"source": f"org:{o}", "target": f"mod:{m}", "value": v})
+        for (m, s), v in links_ms.items():
+            links.append({"source": f"mod:{m}", "target": f"sup:{s}", "value": v})
+
+        return jsonify({
+            "ok": True,
+            "nodes": nodes,
+            "links": links,
+            "top_suppliers": [{"name": k, "value": v} for k, v in top_sups],
+            "total_flow": total_flow,
+        })
+    finally:
+        conn.close()
 
 
 if __name__ == "__main__":

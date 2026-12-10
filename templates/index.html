@@ -49,8 +49,11 @@
       --font-display: 'Barlow Condensed', 'Bahnschrift SemiCondensed', 'Arial Narrow', sans-serif;
       --font-sans: 'Plus Jakarta Sans', 'Segoe UI', system-ui, sans-serif;
       --font-mono: ui-monospace, 'Cascadia Mono', Consolas, monospace;
-      --ease-zachmann: cubic-bezier(0.65, 0, 0.35, 1);
-      --radius: 0px;
+      --ease-zachmann: cubic-bezier(0.22, 1, 0.36, 1);
+      --radius: 10px;
+      --radius-sm: 8px;
+      --radius-pill: 999px;
+      --shadow-subtle: 0 1px 2px rgba(12, 37, 57, 0.04), 0 8px 24px rgba(12, 37, 57, 0.04);
     }
 
     :root[data-theme="azul-cariano"] {
@@ -86,8 +89,11 @@
       --font-display: 'Barlow Condensed', 'Bahnschrift SemiCondensed', 'Arial Narrow', sans-serif;
       --font-sans: 'Plus Jakarta Sans', 'Segoe UI', system-ui, sans-serif;
       --font-mono: ui-monospace, 'Cascadia Mono', Consolas, monospace;
-      --ease-zachmann: cubic-bezier(0.65, 0, 0.35, 1);
-      --radius: 0px;
+      --ease-zachmann: cubic-bezier(0.22, 1, 0.36, 1);
+      --radius: 10px;
+      --radius-sm: 8px;
+      --radius-pill: 999px;
+      --shadow-subtle: 0 1px 2px rgba(12, 37, 57, 0.04), 0 8px 24px rgba(12, 37, 57, 0.04);
     }
 
     :root[data-theme="azul-lunar"] {
@@ -208,7 +214,8 @@
       top: 0;
       z-index: 70;
       background: var(--header-bg);
-      backdrop-filter: blur(8px);
+      backdrop-filter: saturate(180%) blur(18px);
+      -webkit-backdrop-filter: saturate(180%) blur(18px);
       color: var(--header-fg);
       border-bottom: 1px solid var(--border);
     }
@@ -216,7 +223,7 @@
     .topbar-inner {
       max-width: 1240px;
       margin: 0 auto;
-      padding: 18px 28px;
+      padding: 14px 28px;
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -231,10 +238,10 @@
     }
 
     .brand-seal {
-      width: 40px;
-      height: 40px;
-      border-radius: 0;
-      border: 2px solid var(--border-solid);
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
       background: var(--footer-band-bg);
       display: grid;
       place-items: center;
@@ -250,163 +257,153 @@
     .brand-top-row {
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 8px;
       flex-wrap: wrap;
     }
 
     .brand-mark {
-      font-family: var(--font-display);
+      font-family: var(--font-sans);
       font-weight: 700;
-      font-size: 0.85rem;
-      letter-spacing: 0.2em;
+      font-size: 0.75rem;
+      letter-spacing: 0.08em;
       text-transform: uppercase;
       color: var(--ink);
-      border: 1px solid var(--border-solid);
-      padding: 2px 7px;
-      border-radius: 0;
+      background: var(--surface-elevated);
+      border: 1px solid var(--border);
+      padding: 2px 8px;
+      border-radius: 6px;
     }
 
     .brand h1 {
-      font-family: var(--font-display);
-      font-size: 1.38rem;
-      font-weight: 700;
-      letter-spacing: 0.16em;
-      text-transform: uppercase;
-      line-height: 1;
+      font-family: var(--font-sans);
+      font-size: 1.05rem;
+      font-weight: 600;
+      letter-spacing: -0.015em;
+      text-transform: none;
+      line-height: 1.15;
     }
 
     .brand-city {
       font-family: var(--font-sans);
-      font-size: 0.78rem;
+      font-size: 0.76rem;
       font-weight: 500;
-      letter-spacing: 0.12em;
-      text-transform: uppercase;
+      letter-spacing: 0.02em;
+      text-transform: none;
       color: var(--header-sub);
     }
 
     .topbar-actions {
       display: flex;
       align-items: center;
-      gap: 14px;
+      gap: 10px;
       flex-wrap: wrap;
     }
 
     .status-line {
       font-family: var(--font-mono);
-      font-size: 0.74rem;
+      font-size: 0.73rem;
       color: var(--header-sub);
-      padding: 4px 10px;
-      border: 1px solid var(--border-solid);
-      border-radius: 0;
+      padding: 5px 11px;
+      background: var(--surface-elevated);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-pill);
     }
 
-    /* Botão link assinatura zachmann.law (varredura vertical 2px -> 100%) */
+    /* Botão secundário limpo estilo Apple */
     .btn-ghost {
       position: relative;
       display: inline-flex;
       align-items: center;
-      background: transparent;
+      background: var(--surface-elevated);
       color: var(--ink);
-      border: none;
-      border-bottom: 2px solid var(--border-solid);
-      border-radius: 0;
-      padding: 5px 12px;
-      font-family: var(--font-display);
-      font-size: 0.95rem;
-      font-weight: 700;
-      letter-spacing: 0.14em;
-      text-transform: uppercase;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 6px 13px;
+      font-family: var(--font-sans);
+      font-size: 0.84rem;
+      font-weight: 500;
+      letter-spacing: 0;
+      text-transform: none;
       cursor: pointer;
-      z-index: 1;
-      transition: color 250ms var(--ease-zachmann);
-    }
-
-    .btn-ghost::before {
-      content: "";
-      position: absolute;
-      left: 0;
-      right: 0;
-      bottom: 0;
-      height: 0%;
-      background: var(--bg-dark);
-      z-index: -1;
-      transition: height 250ms var(--ease-zachmann);
+      transition: background-color 180ms var(--ease-zachmann), border-color 180ms var(--ease-zachmann), transform 120ms ease;
     }
 
     .btn-ghost:hover,
     .btn-ghost.active {
-      color: var(--ink-inverse);
+      background: var(--surface-hover);
+      border-color: var(--border-solid);
     }
 
-    .btn-ghost:hover::before,
-    .btn-ghost.active::before {
-      height: 100%;
+    .btn-ghost:active {
+      transform: scale(0.98);
     }
 
     /* Container Principal */
     .container {
       max-width: 1240px;
       margin: 0 auto;
-      padding: 36px 28px 64px;
+      padding: 28px 28px 72px;
     }
 
-    /* Hero Editorial com Borda 7px (zm-hero) */
+    /* Cabeçalho da Página Calmo */
     .editorial-head {
       display: flex;
       justify-content: space-between;
       align-items: flex-end;
       gap: 16px;
       flex-wrap: wrap;
-      border-bottom: 7px solid var(--border-solid);
-      padding-bottom: 24px;
-      margin-bottom: 28px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 18px;
+      margin-bottom: 22px;
     }
 
     .editorial-eyebrow {
-      font-family: var(--font-display);
-      font-size: 0.85rem;
-      font-weight: 700;
-      letter-spacing: 0.24em;
+      font-family: var(--font-sans);
+      font-size: 0.78rem;
+      font-weight: 600;
+      letter-spacing: 0.04em;
       text-transform: uppercase;
       color: var(--ink-secondary);
-      margin-bottom: 6px;
+      margin-bottom: 4px;
     }
 
     .editorial-title {
-      font-family: var(--font-display);
-      font-size: clamp(1.9rem, 3.6vw, 3.1rem);
+      font-family: var(--font-sans);
+      font-size: clamp(1.55rem, 2.8vw, 2.15rem);
       font-weight: 700;
-      letter-spacing: 0.14em;
-      text-transform: uppercase;
-      line-height: 0.98;
+      letter-spacing: -0.025em;
+      text-transform: none;
+      line-height: 1.12;
     }
 
     .editorial-kbd {
       font-family: var(--font-mono);
-      font-size: 0.74rem;
+      font-size: 0.73rem;
       color: var(--ink-secondary);
+      background: var(--surface-elevated);
       border: 1px solid var(--border);
-      padding: 4px 10px;
+      border-radius: 6px;
+      padding: 5px 10px;
     }
 
-    /* Faixa Métrica Única (6 Indicadores Flat Suíços) */
+    /* Faixa Métrica Única (Card & Well Apple Style) */
     .metrics-strip {
       display: grid;
       grid-template-columns: repeat(6, 1fr);
-      background: var(--surface-elevated);
-      border: 2px solid var(--border-solid);
-      border-radius: 0;
-      margin-bottom: 28px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      margin-bottom: 22px;
       overflow: hidden;
-      box-shadow: none;
+      box-shadow: var(--shadow-subtle);
     }
 
     .metric-cell {
-      padding: 16px 16px;
-      border-right: 1px solid var(--border-solid);
+      padding: 15px 16px;
+      border-right: 1px solid var(--border);
       display: flex;
       flex-direction: column;
-      gap: 5px;
+      gap: 4px;
       min-width: 0;
     }
 
@@ -415,22 +412,22 @@
     }
 
     .metric-label {
-      font-family: var(--font-display);
-      font-size: 0.78rem;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.14em;
+      font-family: var(--font-sans);
+      font-size: 0.74rem;
+      font-weight: 600;
+      text-transform: none;
+      letter-spacing: 0;
       color: var(--ink-secondary);
     }
 
     .metric-value {
-      font-family: var(--font-display);
+      font-family: var(--font-sans);
       font-variant-numeric: tabular-nums;
-      font-size: 1.55rem;
+      font-size: 1.38rem;
       font-weight: 700;
       color: var(--ink);
-      letter-spacing: 0.02em;
-      line-height: 1.05;
+      letter-spacing: -0.02em;
+      line-height: 1.15;
       word-break: break-word;
     }
 
@@ -443,8 +440,8 @@
     }
 
     .metric-note {
-      font-size: 0.74rem;
-      color: var(--ink-secondary);
+      font-size: 0.72rem;
+      color: var(--ink-muted);
     }
 
     .metric-note a {
@@ -453,14 +450,17 @@
       text-underline-offset: 2px;
     }
 
-    /* Abas de Categoria no estilo .zm-link */
+    /* Abas Estilo Segmented Bar Limpa */
     .nav-strip {
       display: flex;
-      gap: 8px;
-      margin-bottom: 20px;
+      gap: 4px;
+      margin-bottom: 18px;
       overflow-x: auto;
       scrollbar-width: thin;
-      padding-bottom: 4px;
+      padding: 5px;
+      background: var(--surface-elevated);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
     }
 
     .nav-tab {
@@ -468,49 +468,39 @@
       display: inline-flex;
       align-items: center;
       background: transparent;
-      border: none;
-      border-bottom: 2px solid var(--border-solid);
-      padding: 6px 12px;
-      font-family: var(--font-display);
-      font-size: 0.94rem;
-      font-weight: 700;
-      letter-spacing: 0.14em;
-      text-transform: uppercase;
-      color: var(--ink);
+      border: 1px solid transparent;
+      border-radius: 7px;
+      padding: 7px 12px;
+      font-family: var(--font-sans);
+      font-size: 0.82rem;
+      font-weight: 500;
+      letter-spacing: 0;
+      text-transform: none;
+      color: var(--ink-secondary);
       cursor: pointer;
       white-space: nowrap;
-      z-index: 1;
-      transition: color 250ms var(--ease-zachmann);
+      transition: background-color 160ms var(--ease-zachmann), color 160ms var(--ease-zachmann), border-color 160ms var(--ease-zachmann);
     }
 
-    .nav-tab::before {
-      content: "";
-      position: absolute;
-      left: 0;
-      right: 0;
-      bottom: 0;
-      height: 0%;
-      background: var(--bg-dark);
-      z-index: -1;
-      transition: height 250ms var(--ease-zachmann);
+    .nav-tab:hover {
+      color: var(--ink);
+      background: var(--surface-hover);
     }
 
-    .nav-tab:hover,
     .nav-tab.active {
-      color: var(--ink-inverse);
-    }
-
-    .nav-tab:hover::before,
-    .nav-tab.active::before {
-      height: 100%;
+      background: var(--surface);
+      color: var(--ink);
+      font-weight: 600;
+      border-color: var(--border);
+      box-shadow: 0 1px 2px rgba(12, 37, 57, 0.06);
     }
 
     /* Painel do Livro-Razão Público */
     .ledger-panel {
       background: var(--surface);
-      border: 2px solid var(--border-solid);
-      border-radius: 0;
-      box-shadow: none;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow-subtle);
       overflow: hidden;
     }
 
@@ -518,9 +508,9 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 16px;
-      padding: 16px 20px;
-      border-bottom: 2px solid var(--border-solid);
+      gap: 14px;
+      padding: 14px 18px;
+      border-bottom: 1px solid var(--border);
       background: var(--surface-elevated);
       flex-wrap: wrap;
     }
@@ -568,7 +558,7 @@
       font-variant-numeric: tabular-nums;
     }
 
-    /* Botão Primário Assinatura Lua Cheia (4px solid + sweep horizontal) */
+    /* Botão Primário Estilo Apple Limpo */
     .btn-primary {
       position: relative;
       display: inline-flex;
@@ -576,42 +566,25 @@
       justify-content: center;
       background: var(--surface);
       color: var(--ink);
-      border: 4px solid var(--border-solid);
-      border-radius: 3px;
-      padding: 8px 20px;
-      font-family: var(--font-display);
-      font-size: 0.95rem;
-      font-weight: 700;
-      letter-spacing: 0.16em;
-      text-transform: uppercase;
+      border: 1px solid var(--border-solid);
+      border-radius: var(--radius-sm);
+      padding: 7px 14px;
+      font-family: var(--font-sans);
+      font-size: 0.82rem;
+      font-weight: 600;
+      letter-spacing: 0;
+      text-transform: none;
       cursor: pointer;
-      overflow: hidden;
-      z-index: 1;
-      transition: color 360ms var(--ease-zachmann), transform 120ms ease;
-    }
-
-    .btn-primary::before {
-      content: "";
-      position: absolute;
-      top: 0;
-      left: 0;
-      width: 0%;
-      height: 100%;
-      background: var(--bg-dark);
-      z-index: -1;
-      transition: width 400ms var(--ease-zachmann);
+      transition: background-color 160ms var(--ease-zachmann), color 160ms var(--ease-zachmann), transform 120ms ease;
     }
 
     .btn-primary:hover {
+      background: var(--bg-dark);
       color: var(--ink-inverse);
     }
 
-    .btn-primary:hover::before {
-      width: 100%;
-    }
-
     .btn-primary:active {
-      transform: scale(0.985);
+      transform: scale(0.98);
     }
 
     .table-wrap {
@@ -773,20 +746,245 @@
       z-index: 80;
     }
 
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 80;
+      background: rgba(12, 37, 57, 0.35);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: stretch;
+      justify-content: flex-end;
+      padding: 0;
+    }
+
     .modal-backdrop.open {
       display: flex;
     }
 
     .modal-dialog {
       background: var(--surface);
-      border: 3px solid var(--border-solid);
+      border-left: 1px solid var(--border);
       border-radius: 0;
       width: 100%;
-      max-width: 740px;
-      max-height: 86vh;
+      max-width: 580px;
+      height: 100vh;
+      max-height: 100vh;
       display: flex;
       flex-direction: column;
-      box-shadow: none;
+      box-shadow: -12px 0 40px rgba(12, 37, 57, 0.14);
+    }
+
+    .dossier-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .dossier-card {
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: var(--surface-elevated);
+      padding: 14px 16px;
+      margin-top: 6px;
+    }
+
+    .dossier-kpis {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .dossier-kpi {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: var(--surface);
+      padding: 9px 11px;
+    }
+
+    .dossier-kpi-label {
+      font-family: var(--font-sans);
+      font-size: 0.72rem;
+      font-weight: 600;
+      text-transform: none;
+      letter-spacing: 0;
+      color: var(--ink-secondary);
+      display: block;
+    }
+
+    .dossier-kpi-val {
+      font-family: var(--font-mono);
+      font-size: 0.92rem;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      color: var(--ink);
+    }
+
+    /* Command Palette (Ctrl+K estilo Spotlight) */
+    .cmdk-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 95;
+      background: rgba(12, 37, 57, 0.42);
+      backdrop-filter: blur(8px);
+      display: none;
+      align-items: flex-start;
+      justify-content: center;
+      padding: 72px 16px 24px;
+    }
+
+    .cmdk-backdrop.open {
+      display: flex;
+    }
+
+    .cmdk-dialog {
+      width: 100%;
+      max-width: 700px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      max-height: 76vh;
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.24);
+    }
+
+    .cmdk-head {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 14px 18px;
+      border-bottom: 1px solid var(--border);
+      background: var(--surface-elevated);
+    }
+
+    .cmdk-input {
+      flex: 1;
+      border: none;
+      background: transparent;
+      color: var(--ink);
+      font-family: var(--font-sans);
+      font-size: 1rem;
+      outline: none;
+    }
+
+    .cmdk-results {
+      overflow-y: auto;
+      max-height: 58vh;
+    }
+
+    .cmdk-item {
+      display: grid;
+      grid-template-columns: 96px 1fr auto;
+      gap: 12px;
+      align-items: center;
+      padding: 11px 18px;
+      border-bottom: 1px solid var(--border);
+      cursor: pointer;
+      transition: background-color 140ms ease;
+    }
+
+    .cmdk-item:hover,
+    .cmdk-item.active {
+      background: var(--surface-hover);
+    }
+
+    .cmdk-badge {
+      font-family: var(--font-sans);
+      font-size: 0.72rem;
+      font-weight: 600;
+      text-transform: none;
+      letter-spacing: 0;
+      padding: 3px 8px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      text-align: center;
+      color: var(--ink);
+      background: var(--surface-elevated);
+    }
+
+    .cmdk-title {
+      font-weight: 600;
+      font-size: 0.9rem;
+      color: var(--ink);
+    }
+
+    .cmdk-sub {
+      font-size: 0.78rem;
+      color: var(--ink-secondary);
+      margin-top: 2px;
+    }
+
+    .cmdk-val {
+      font-family: var(--font-mono);
+      font-size: 0.84rem;
+      font-variant-numeric: tabular-nums;
+      color: var(--ink);
+      white-space: nowrap;
+    }
+
+    /* Fluxo do Dinheiro (Sankey Editorial) */
+    .fluxo-panel {
+      display: none;
+      padding: 18px 20px;
+      background: var(--surface);
+    }
+
+    .fluxo-grid {
+      display: grid;
+      grid-template-columns: 1fr 310px;
+      gap: 18px;
+      align-items: start;
+    }
+
+    .sankey-box {
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: var(--surface-elevated);
+      padding: 14px;
+      overflow-x: auto;
+    }
+
+    .fluxo-sidebar {
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      background: var(--surface);
+    }
+
+    .fluxo-sidebar-head {
+      background: var(--bg-dark);
+      color: var(--ink-inverse);
+      padding: 10px 12px;
+      font-family: var(--font-display);
+      font-size: 0.85rem;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+    }
+
+    .fluxo-sup-item {
+      padding: 9px 12px;
+      border-bottom: 1px solid var(--border);
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 0.83rem;
+    }
+
+    .fluxo-sup-item:hover {
+      background: var(--surface-hover);
+    }
+
+    @media (max-width: 960px) {
+      .fluxo-grid {
+        grid-template-columns: 1fr;
+      }
     }
 
     .modal-header {
@@ -868,7 +1066,7 @@
       text-underline-offset: 2px;
     }
 
-    /* Barra Flutuante Minimalista */
+    /* Barra Flutuante Minimalista Estilo Dock macOS */
     .floating-pill-dock {
       position: fixed;
       left: 50%;
@@ -878,25 +1076,25 @@
       display: inline-flex;
       align-items: center;
       gap: 4px;
-      padding: 6px;
+      padding: 6px 8px;
       background: var(--dock-bg);
       color: var(--dock-ink);
-      border: 2px solid #FFFFFF;
-      border-radius: 3px;
-      box-shadow: none;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      border-radius: var(--radius-pill);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.24);
     }
 
     .dock-pill-btn {
       background: transparent;
       color: #CCCCCC;
       border: none;
-      border-radius: 0;
+      border-radius: var(--radius-pill);
       padding: 7px 14px;
-      font-family: var(--font-display);
-      font-size: 0.88rem;
-      font-weight: 700;
-      letter-spacing: 0.14em;
-      text-transform: uppercase;
+      font-family: var(--font-sans);
+      font-size: 0.8rem;
+      font-weight: 600;
+      letter-spacing: 0;
+      text-transform: none;
       cursor: pointer;
       white-space: nowrap;
       transition: background-color 180ms var(--ease-zachmann), color 180ms var(--ease-zachmann);
@@ -1008,7 +1206,7 @@
         <p class="editorial-eyebrow">Auditoria Cívica Independente · Dados Públicos Locais</p>
         <h2 class="editorial-title">Livro-Razão Municipal &amp; Cruzamento Fiscal</h2>
       </div>
-      <span class="editorial-kbd">Atalhos: / busca rápida · Esc fecha ficha</span>
+      <span class="editorial-kbd">Atalhos: Ctrl+K busca global · / filtro · Esc fecha ficha</span>
     </div>
 
     <section class="metrics-strip" aria-label="Resumo da base fiscalizada">
@@ -1056,6 +1254,7 @@
       <button class="nav-tab" data-tab="obras" type="button">Obras</button>
       <button class="nav-tab" data-tab="veiculos" type="button">Frota</button>
       <button class="nav-tab" data-tab="diarios" type="button">Diário Oficial</button>
+      <button class="nav-tab" data-tab="fluxo" type="button">Fluxo do Dinheiro</button>
       <button class="nav-tab" data-tab="destino" type="button">Destino dos impostos</button>
       <button class="nav-tab" data-tab="artistas" type="button">Mesmo artista, outras cidades</button>
       <button class="nav-tab" data-tab="shows" type="button">Shows e cidades similares</button>
@@ -1074,13 +1273,24 @@
         </div>
         <div class="toolbar-right">
           <span class="record-count" id="record-count" aria-live="polite">0 registros</span>
+          <button class="btn-primary" type="button" onclick="openCmdK()">Busca Global (Ctrl+K)</button>
           <button class="btn-primary" id="btn-refresh-shows" type="button" style="display:none;" onclick="refreshPeerShows()">Atualizar cidades similares</button>
           <button class="btn-primary" type="button" onclick="exportCurrentCsv()">Exportar CSV</button>
         </div>
       </div>
       <div id="shows-banner" style="display:none;margin-bottom:12px;padding:10px 14px;border:1px solid var(--border-solid);background:var(--surface-elevated);font-size:0.86rem;color:var(--ink);"></div>
 
-      <div class="table-wrap">
+      <div id="fluxo-panel" class="fluxo-panel">
+        <div class="fluxo-grid">
+          <div class="sankey-box" id="sankey-container">Carregando fluxo financeiro...</div>
+          <div class="fluxo-sidebar">
+            <div class="fluxo-sidebar-head">Top Fornecedores (Clique p/ Dossiê)</div>
+            <div id="fluxo-top-list"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="table-wrap" id="table-wrap">
         <table id="data-table">
           <thead id="table-head"></thead>
           <tbody id="table-body">
@@ -1105,9 +1315,23 @@
     <button class="dock-pill-btn" data-dock-tab="alertas" type="button">Alertas</button>
     <button class="dock-pill-btn" data-dock-tab="emendas" type="button">Emendas</button>
     <button class="dock-pill-btn" data-dock-tab="destino" type="button">Impostos</button>
+    <button class="dock-pill-btn" data-dock-tab="fluxo" type="button">Fluxo</button>
     <span class="dock-divider" aria-hidden="true"></span>
-    <button class="dock-pill-btn" type="button" onclick="focusSearchBar()">Buscar</button>
+    <button class="dock-pill-btn" type="button" onclick="openCmdK()">Ctrl+K</button>
   </nav>
+
+  <div class="cmdk-backdrop" id="cmdk-modal" role="dialog" aria-modal="true" aria-label="Busca Global Instantânea">
+    <div class="cmdk-dialog">
+      <div class="cmdk-head">
+        <span class="cmdk-badge">Ctrl+K</span>
+        <input type="search" id="cmdk-input" class="cmdk-input" placeholder="Buscar CNPJ, fornecedor, servidor, contrato, emenda ou alerta em toda a base..." autocomplete="off">
+        <button class="modal-close" type="button" onclick="closeCmdK()" aria-label="Fechar busca">×</button>
+      </div>
+      <div class="cmdk-results" id="cmdk-results">
+        <div class="state-msg" style="padding:24px;">Digite pelo menos 2 caracteres para varrer todas as tabelas.</div>
+      </div>
+    </div>
+  </div>
 
   <div class="modal-backdrop" id="detail-modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
     <div class="modal-dialog">
@@ -1398,8 +1622,20 @@
 
       const btnRefreshShows = document.getElementById("btn-refresh-shows");
       const showsBanner = document.getElementById("shows-banner");
+      const tableWrap = document.getElementById("table-wrap");
+      const fluxoPanel = document.getElementById("fluxo-panel");
+
       if (btnRefreshShows) btnRefreshShows.style.display = (tabKey === "shows" || tabKey === "artistas") ? "inline-flex" : "none";
       if (showsBanner) showsBanner.style.display = (tabKey === "shows" || tabKey === "artistas") ? "block" : "none";
+
+      if (tabKey === "fluxo") {
+        if (tableWrap) tableWrap.style.display = "none";
+        if (fluxoPanel) fluxoPanel.style.display = "block";
+        await loadFluxoDinheiro();
+        return;
+      }
+      if (tableWrap) tableWrap.style.display = "block";
+      if (fluxoPanel) fluxoPanel.style.display = "none";
 
       const body = document.getElementById("table-body");
       body.innerHTML = '<tr><td class="state-msg" colspan="10">Carregando registros...</td></tr>';
@@ -1554,7 +1790,18 @@
       document.getElementById("modal-title").textContent =
         row.artista || row.area || row.title || row.rule || row.supplier || row.nome || row.credor || row.parlamentar || row.beneficiario || "Ficha do registro";
 
-      let html = Object.entries(row).map(([k, v]) => {
+      const entityName = row.supplier || row.credor || row.creditor || row.entity || row.beneficiario || row.contratado || row.parlamentar || row.nome || "";
+      const entityDoc = row.cnpj || row.cnpj_cpf || "";
+
+      let html = "";
+      if (entityName || entityDoc) {
+        html += `<div class="dossier-actions">
+          <button class="btn-primary" type="button" onclick="loadEntityDossier('${escapeHtml(entityName).replace(/'/g, "\\'")}', '${escapeHtml(entityDoc).replace(/'/g, "\\'")}')">Rastrear Entidade / CNPJ</button>
+        </div>
+        <div id="entity-dossier-box"></div>`;
+      }
+
+      html += Object.entries(row).map(([k, v]) => {
         const valStr = String(v ?? "—");
         const isUrl = /^https?:\/\//i.test(valStr);
         const rendered = isUrl
@@ -1636,12 +1883,277 @@
       if (e.target.id === "detail-modal") closeModal();
     });
     document.addEventListener("keydown", e => {
-      if (e.key === "Escape") closeModal();
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        openCmdK();
+        return;
+      }
+      if (e.key === "Escape") {
+        closeCmdK();
+        closeModal();
+      }
       if (e.key === "/" && document.activeElement?.tagName !== "INPUT") {
         e.preventDefault();
         focusSearchBar();
       }
     });
+
+    /* --- Dossiê Cruzado no Split-View --- */
+    async function loadEntityDossier(entidade, doc) {
+      const box = document.getElementById("entity-dossier-box");
+      if (!box) return;
+      box.innerHTML = `<div class="dossier-card">Cruzando contratos, despesas e sinais de atenção para <strong>${escapeHtml(entidade || doc)}</strong>...</div>`;
+      try {
+        const res = await fetch(`/api/dossie?entidade=${encodeURIComponent(entidade || "")}&doc=${encodeURIComponent(doc || "")}`);
+        const data = await res.json();
+        const t = data.totals || {};
+        const contratosHtml = (data.contratos || []).slice(0, 6).map(c =>
+          `<div style="padding:6px 0;border-bottom:1px solid var(--border);font-size:0.82rem;">
+            <strong>${escapeHtml(c.number || "S/N")}</strong> · ${fmtBRL(c.amount)}<br>
+            <span style="color:var(--ink-secondary);">${escapeHtml((c.object_text || "").slice(0, 110))}</span>
+          </div>`
+        ).join("") || "<span style='font-size:0.82rem;color:var(--ink-secondary);'>Nenhum contrato encontrado.</span>";
+
+        const alertasHtml = (data.alertas || []).slice(0, 5).map(a =>
+          `<div style="padding:6px 0;border-bottom:1px solid var(--border);font-size:0.82rem;">
+            <strong>[${escapeHtml(a.level || "ALERTA")}] ${escapeHtml(a.rule || "")}</strong><br>
+            <span style="color:var(--ink-secondary);">${escapeHtml(a.reason || "")}</span>
+          </div>`
+        ).join("") || "<span style='font-size:0.82rem;color:var(--ink-secondary);'>Nenhum sinal de atenção registrado.</span>";
+
+        box.innerHTML = `
+          <div class="dossier-card">
+            <div class="dossier-kpis">
+              <div class="dossier-kpi"><span class="dossier-kpi-label">Contratos (${fmtNum(t.contratos_qtd || 0)})</span><span class="dossier-kpi-val">${fmtBRL(t.contratos_valor || 0)}</span></div>
+              <div class="dossier-kpi"><span class="dossier-kpi-label">Despesas (${fmtNum(t.despesas_qtd || 0)})</span><span class="dossier-kpi-val">${fmtBRL(t.despesas_valor || 0)}</span></div>
+              <div class="dossier-kpi"><span class="dossier-kpi-label">Alertas</span><span class="dossier-kpi-val">${fmtNum(t.alertas_qtd || 0)}</span></div>
+            </div>
+            <div style="font-family:var(--font-display);font-size:0.8rem;font-weight:700;text-transform:uppercase;letter-spacing:0.1em;margin-top:6px;">Contratos vinculados</div>
+            ${contratosHtml}
+            <div style="font-family:var(--font-display);font-size:0.8rem;font-weight:700;text-transform:uppercase;letter-spacing:0.1em;margin-top:10px;">Sinais de atenção</div>
+            ${alertasHtml}
+          </div>`;
+      } catch (e) {
+        box.innerHTML = `<div class="dossier-card">Não foi possível cruzar os dados desta entidade.</div>`;
+      }
+    }
+
+    function openEntityInDrawer(name, doc = "") {
+      const modal = document.getElementById("detail-modal");
+      const body = document.getElementById("modal-body");
+      document.getElementById("modal-title").textContent = name || doc || "Dossiê da Entidade";
+      body.innerHTML = `<div id="entity-dossier-box"></div>`;
+      modal.classList.add("open");
+      loadEntityDossier(name, doc);
+    }
+
+    /* --- Command Palette (Ctrl+K) --- */
+    let cmdkTimer = null;
+    let cmdkResults = [];
+    let cmdkActiveIdx = -1;
+
+    function openCmdK() {
+      const modal = document.getElementById("cmdk-modal");
+      const input = document.getElementById("cmdk-input");
+      if (!modal || !input) return;
+      modal.classList.add("open");
+      input.focus();
+      input.select();
+    }
+
+    function closeCmdK() {
+      const modal = document.getElementById("cmdk-modal");
+      if (modal) modal.classList.remove("open");
+    }
+
+    async function runCmdKSearch(q) {
+      const box = document.getElementById("cmdk-results");
+      if (!box) return;
+      if (q.trim().length < 2) {
+        cmdkResults = [];
+        box.innerHTML = '<div class="state-msg" style="padding:24px;">Digite pelo menos 2 caracteres para varrer todas as tabelas.</div>';
+        return;
+      }
+      box.innerHTML = '<div class="state-msg" style="padding:24px;">Varrendo base municipal...</div>';
+      try {
+        const res = await fetch(`/api/busca-global?q=${encodeURIComponent(q.trim())}`);
+        const data = await res.json();
+        cmdkResults = data.results || [];
+        cmdkActiveIdx = cmdkResults.length ? 0 : -1;
+        renderCmdKResults();
+      } catch (e) {
+        box.innerHTML = '<div class="state-msg" style="padding:24px;">Erro ao consultar busca global.</div>';
+      }
+    }
+
+    function renderCmdKResults() {
+      const box = document.getElementById("cmdk-results");
+      if (!box) return;
+      if (!cmdkResults.length) {
+        box.innerHTML = '<div class="state-msg" style="padding:24px;">Nenhum registro encontrado em nenhuma tabela.</div>';
+        return;
+      }
+      box.innerHTML = cmdkResults.map((item, i) => `
+        <div class="cmdk-item ${i === cmdkActiveIdx ? "active" : ""}" onclick="selectCmdKItem(${i})">
+          <span class="cmdk-badge">${escapeHtml(item.category)}</span>
+          <div>
+            <div class="cmdk-title">${escapeHtml(item.title)}</div>
+            <div class="cmdk-sub">${escapeHtml(item.subtitle || item.doc || "")}</div>
+          </div>
+          <span class="cmdk-val">${item.value > 0 ? fmtBRL(item.value) : "—"}</span>
+        </div>
+      `).join("");
+    }
+
+    async function selectCmdKItem(idx) {
+      const item = cmdkResults[idx];
+      if (!item) return;
+      closeCmdK();
+      if (item.tab && TAB_CONFIG[item.tab]) {
+        await loadTab(item.tab);
+        const searchBox = document.getElementById("search-box");
+        if (searchBox) {
+          searchBox.value = item.title;
+          applyFilter();
+        }
+      }
+      openEntityInDrawer(item.title, item.doc || "");
+    }
+
+    document.getElementById("cmdk-modal")?.addEventListener("click", e => {
+      if (e.target.id === "cmdk-modal") closeCmdK();
+    });
+    document.getElementById("cmdk-input")?.addEventListener("input", e => {
+      clearTimeout(cmdkTimer);
+      cmdkTimer = setTimeout(() => runCmdKSearch(e.target.value), 180);
+    });
+    document.getElementById("cmdk-input")?.addEventListener("keydown", e => {
+      if (!cmdkResults.length) return;
+      if (e.key === "ArrowDown") {
+        e.preventDefault();
+        cmdkActiveIdx = (cmdkActiveIdx + 1) % cmdkResults.length;
+        renderCmdKResults();
+      } else if (e.key === "ArrowUp") {
+        e.preventDefault();
+        cmdkActiveIdx = (cmdkActiveIdx - 1 + cmdkResults.length) % cmdkResults.length;
+        renderCmdKResults();
+      } else if (e.key === "Enter" && cmdkActiveIdx >= 0) {
+        e.preventDefault();
+        selectCmdKItem(cmdkActiveIdx);
+      }
+    });
+
+    /* --- Fluxo do Dinheiro (Sankey SVG Editorial) --- */
+    async function loadFluxoDinheiro() {
+      const container = document.getElementById("sankey-container");
+      const topList = document.getElementById("fluxo-top-list");
+      const countEl = document.getElementById("record-count");
+      if (container) container.innerHTML = '<div class="state-msg">Mapeando fluxos de contratos e fornecedores...</div>';
+      try {
+        const res = await fetch("/api/fluxo-dinheiro?limit=10");
+        const data = await res.json();
+        const sups = data.top_suppliers || [];
+        if (countEl) countEl.textContent = `${fmtNum(sups.length)} top fornecedores · ${fmtBRL(data.total_flow || 0)}`;
+        if (topList) {
+          topList.innerHTML = sups.map((s, idx) => `
+            <div class="fluxo-sup-item" onclick="openEntityInDrawer('${escapeHtml(s.name).replace(/'/g, "\\'")}')">
+              <span><strong>${idx + 1}.</strong> ${escapeHtml(s.name)}</span>
+              <span class="col-money">${fmtBRL(s.value)}</span>
+            </div>
+          `).join("") || '<div class="state-msg">Sem dados suficientes.</div>';
+        }
+        renderSankeySVG(data, container);
+      } catch (e) {
+        if (container) container.innerHTML = '<div class="state-msg">Não foi possível montar o fluxo financeiro.</div>';
+      }
+    }
+
+    function renderSankeySVG(data, container) {
+      if (!container) return;
+      const nodes = data.nodes || [];
+      const links = data.links || [];
+      if (!nodes.length || !links.length) {
+        container.innerHTML = '<div class="state-msg">Nenhum fluxo contratual positivo encontrado na base.</div>';
+        return;
+      }
+
+      const width = 820;
+      const height = 460;
+      const colX = [24, 310, 596];
+      const nodeW = 14;
+      const layers = [[], [], []];
+      const nodeMap = {};
+
+      nodes.forEach(n => {
+        n.inVal = 0;
+        n.outVal = 0;
+        nodeMap[n.id] = n;
+        if (layers[n.layer]) layers[n.layer].push(n);
+      });
+      links.forEach(l => {
+        if (nodeMap[l.source]) nodeMap[l.source].outVal += l.value;
+        if (nodeMap[l.target]) nodeMap[l.target].inVal += l.value;
+      });
+
+      layers.forEach((layerNodes, li) => {
+        const totalLayer = layerNodes.reduce((acc, n) => acc + Math.max(n.inVal, n.outVal, 1), 0);
+        const gap = 12;
+        const availH = height - 48 - gap * Math.max(0, layerNodes.length - 1);
+        let curY = 24;
+        layerNodes.forEach(n => {
+          const val = Math.max(n.inVal, n.outVal, 1);
+          n.h = Math.max(14, (val / totalLayer) * availH);
+          n.x = colX[li];
+          n.y = curY;
+          n.outOffset = curY;
+          n.inOffset = curY;
+          n.totalVal = val;
+          curY += n.h + gap;
+        });
+      });
+
+      const pathsSvg = links.map(l => {
+        const s = nodeMap[l.source];
+        const t = nodeMap[l.target];
+        if (!s || !t) return "";
+        const sw = Math.max(2, (l.value / Math.max(s.totalVal, 1)) * s.h);
+        const tw = Math.max(2, (l.value / Math.max(t.totalVal, 1)) * t.h);
+        const y0 = s.outOffset + sw / 2;
+        const y1 = t.inOffset + tw / 2;
+        s.outOffset += sw;
+        t.inOffset += tw;
+        const x0 = s.x + nodeW;
+        const x1 = t.x;
+        const cx = (x0 + x1) / 2;
+        const strokeW = Math.max(2, (sw + tw) / 2);
+        return `<path d="M${x0},${y0} C${cx},${y0} ${cx},${y1} ${x1},${y1}" fill="none" stroke="var(--ink-muted)" stroke-opacity="0.34" stroke-width="${strokeW.toFixed(1)}">
+          <title>${escapeHtml(s.label)} → ${escapeHtml(t.label)}: ${fmtBRL(l.value)}</title>
+        </path>`;
+      }).join("");
+
+      const nodesSvg = nodes.map(n => {
+        const labelX = n.layer === 2 ? n.x - 6 : n.x + nodeW + 6;
+        const anchor = n.layer === 2 ? "end" : "start";
+        const clickAttr = n.layer === 2 ? `onclick="openEntityInDrawer('${escapeHtml(n.label).replace(/'/g, "\\'")}')"` : "";
+        const cursor = n.layer === 2 ? "pointer" : "default";
+        const shortLabel = n.label.length > 26 ? n.label.slice(0, 24) + "…" : n.label;
+        return `<g style="cursor:${cursor};" ${clickAttr}>
+          <rect x="${n.x}" y="${n.y}" width="${nodeW}" height="${n.h}" fill="var(--ink)" />
+          <text x="${labelX}" y="${n.y + n.h / 2 + 4}" text-anchor="${anchor}" fill="var(--ink)" font-size="11" font-family="var(--font-sans)" font-weight="600">
+            ${escapeHtml(shortLabel)}
+            <title>${escapeHtml(n.label)} (${fmtBRL(n.totalVal)})</title>
+          </text>
+        </g>`;
+      }).join("");
+
+      container.innerHTML = `<svg viewBox="0 0 ${width} ${height}" style="width:100%;height:auto;min-width:680px;display:block;">
+        <text x="24" y="14" fill="var(--ink-secondary)" font-size="11" font-family="var(--font-display)" font-weight="700" letter-spacing="1.5">ÓRGÃO</text>
+        <text x="310" y="14" fill="var(--ink-secondary)" font-size="11" font-family="var(--font-display)" font-weight="700" letter-spacing="1.5">MODALIDADE</text>
+        <text x="596" y="14" fill="var(--ink-secondary)" font-size="11" font-family="var(--font-display)" font-weight="700" letter-spacing="1.5">FORNECEDOR (CLIQUE)</text>
+        ${pathsSvg}
+        ${nodesSvg}
+      </svg>`;
+    }
 
     let impostometroTimer = null;
     async function loadImpostometro() {

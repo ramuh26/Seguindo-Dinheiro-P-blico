@@ -5,7 +5,16 @@ $baseDir = if ($PSScriptRoot) { $PSScriptRoot } else { "C:\Users\JoeSo\OneDrive\
 
 Write-Host "=== 1. Compilando executavel com PyInstaller ===" -ForegroundColor Cyan
 Set-Location $baseDir
-py -m PyInstaller Monitoramento_Pirapora.spec --noconfirm --clean
+Stop-Process -Name "SDP" -Force -ErrorAction SilentlyContinue
+Start-Sleep -Milliseconds 600
+$distExe = Join-Path $baseDir "dist\SDP.exe"
+if (Test-Path $distExe) { Remove-Item $distExe -Force }
+$workDir = Join-Path $env:TEMP "sdp_pyinstaller_build"
+$distTemp = Join-Path $env:TEMP "sdp_pyinstaller_dist"
+python -m PyInstaller Monitoramento_Pirapora.spec --noconfirm --clean --workpath "$workDir" --distpath "$distTemp"
+if ($LASTEXITCODE -ne 0) { throw "Falha ao compilar SDP.exe com PyInstaller." }
+New-Item -ItemType Directory -Path (Join-Path $baseDir "dist") -Force | Out-Null
+Copy-Item (Join-Path $distTemp "SDP.exe") $distExe -Force
 
 Write-Host "`n=== 2. Higienizando pasta dist (removendo executaveis antigos) ===" -ForegroundColor Cyan
 $distDir = Join-Path $baseDir "dist"

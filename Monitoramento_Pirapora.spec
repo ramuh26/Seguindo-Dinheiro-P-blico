@@ -2,7 +2,7 @@
 
 
 a = Analysis(
-    ['monitoramento_app.py'],
+    ['sdp_desktop.py'],
     pathex=[],
     binaries=[],
     datas=[
@@ -10,8 +10,9 @@ a = Analysis(
         ('app_icon.png', '.'),
         ('fish_header.png', '.'),
         ('config_cidade.json', '.'),
+        ('templates', 'templates'),
     ],
-    hiddenimports=['intel_br_apis', 'ui_intel_modals', 'civic_studio', 'auditoria_valores', 'auditoria_shows'],
+    hiddenimports=['web_app', 'webview', 'intel_br_apis', 'ui_intel_modals', 'civic_studio', 'auditoria_valores', 'auditoria_shows'],
     hookspath=[],
     hooksconfig={},
     runtime_hooks=[],
