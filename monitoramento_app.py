@@ -31,6 +31,7 @@ import webbrowser
 import zipfile
 import zlib
 from collections import defaultdict, deque
+from concurrent.futures import ThreadPoolExecutor
 from datetime import date, datetime
 from pathlib import Path
 from urllib.parse import urljoin, urlparse, quote_plus
@@ -833,6 +834,19 @@ def initialize_database():
             ("origem_recurso", "TEXT"), ("descricao_empenho", "TEXT"), ("campanha", "TEXT"),
             ("id_coluna", "INTEGER"), ("situacao_nf", "TEXT"), ("data_pagamento", "TEXT"), ("valor_anulado", "REAL"),
         ])
+        _ensure_cols("convenios", [
+            ("beneficiario", "TEXT"),
+            ("tipoinstrumento", "TEXT"),
+            ("status", "TEXT"),
+            ("secretaria_gestora", "TEXT"),
+            ("responsavel_assinatura", "TEXT"),
+            ("valor_repasse", "REAL"),
+            ("valor_contrapartida", "REAL"),
+            ("emendas_resumo", "TEXT"),
+            ("repasses_resumo", "TEXT"),
+            ("documentos_resumo", "TEXT"),
+            ("url", "TEXT"),
+        ])
         # Recupera o id do portal (usado na página oficial do holerite) a partir da chave antiga dos servidores
         try:
             for (_rk,) in conn.execute("SELECT record_key FROM servants WHERE id_coluna IS NULL").fetchall():
@@ -1584,26 +1598,83 @@ def save_convenios(records):
     conn = db_connection()
     try:
         for c in records:
-            orgao = _orgao_or_default(c.get("orgao"))
-            key = f"{portal_prefix_for(orgao)}{c.get('tipo_convenio')}|{c.get('id_coluna')}|{c.get('numeroconvenio')}"
-            v_tot = parse_amount(c.get("valortotal")) or parse_amount(c.get("valor")) or 0.0
+            orgao = _orgao_or_default(c.get("orgao_sdp") or c.get("orgao"))
+            key = f"{portal_prefix_for(orgao)}{c.get('tipo_convenio') or c.get('tipo')}|{c.get('id_coluna')}|{c.get('numeroconvenio')}"
+            v_tot = (
+                parse_amount(c.get("valortotal"))
+                or parse_amount(c.get("valor"))
+                or parse_amount(c.get("valorconvenio"))
+                or parse_amount(c.get("valorrepasse"))
+                or parse_amount(c.get("valorconcedido"))
+                or 0.0
+            )
+            v_rep = parse_amount(c.get("valor_repasse") if c.get("valor_repasse") is not None else c.get("valorrepasse")) or 0.0
+            v_contra = parse_amount(c.get("valor_contrapartida") if c.get("valor_contrapartida") is not None else c.get("valorcontrapartida")) or 0.0
+            raw_ben_field = c.get("beneficiario")
+            raw_ben_name = (
+                c.get("nome_beneficiario")
+                or c.get("beneficiario_nome")
+                or c.get("concedente")
+                or c.get("convenente")
+                or (raw_ben_field if isinstance(raw_ben_field, str) and not str(raw_ben_field).strip().isdigit() else "")
+                or c.get("instit")
+                or ""
+            )
+            beneficiario = _fix_mojibake(raw_ben_name)
+            dt_ini = clean_text(c.get("dtinivigencia") or c.get("dtinicialvigencia") or "")
+            dt_fim = clean_text(c.get("dtfimvigencia") or c.get("dtfinalvigencia") or "")
+            dt_vig = clean_text(c.get("dtvigencia") or (" até ".join(x for x in (dt_ini, dt_fim) if x)))
+            instit_val = clean_text(c.get("instit") or beneficiario or "")
             conn.execute("""
                 INSERT INTO convenios (
                     record_key, id_coluna, tipo, numeroconvenio, dtassinatura, dtvigencia,
-                    valor, objeto, instit, updated_at, orgao
+                    valor, objeto, instit, beneficiario, tipoinstrumento, status,
+                    secretaria_gestora, responsavel_assinatura, valor_repasse, valor_contrapartida,
+                    emendas_resumo, repasses_resumo, documentos_resumo, url, updated_at, orgao
                 )
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                 ON CONFLICT(record_key) DO UPDATE SET
-                    objeto=excluded.objeto,
-                    dtvigencia=excluded.dtvigencia,
-                    valor=excluded.valor,
+                    dtassinatura=COALESCE(NULLIF(excluded.dtassinatura, ''), convenios.dtassinatura),
+                    dtvigencia=COALESCE(NULLIF(excluded.dtvigencia, ''), convenios.dtvigencia),
+                    valor=CASE WHEN excluded.valor > 0 THEN excluded.valor ELSE convenios.valor END,
+                    objeto=COALESCE(NULLIF(excluded.objeto, ''), convenios.objeto),
+                    instit=COALESCE(NULLIF(excluded.instit, ''), convenios.instit),
+                    beneficiario=COALESCE(NULLIF(excluded.beneficiario, ''), convenios.beneficiario),
+                    tipoinstrumento=COALESCE(NULLIF(excluded.tipoinstrumento, ''), convenios.tipoinstrumento),
+                    status=COALESCE(NULLIF(excluded.status, ''), convenios.status),
+                    secretaria_gestora=COALESCE(NULLIF(excluded.secretaria_gestora, ''), convenios.secretaria_gestora),
+                    responsavel_assinatura=COALESCE(NULLIF(excluded.responsavel_assinatura, ''), convenios.responsavel_assinatura),
+                    valor_repasse=CASE WHEN excluded.valor_repasse > 0 THEN excluded.valor_repasse ELSE convenios.valor_repasse END,
+                    valor_contrapartida=excluded.valor_contrapartida,
+                    emendas_resumo=COALESCE(NULLIF(excluded.emendas_resumo, ''), convenios.emendas_resumo),
+                    repasses_resumo=COALESCE(NULLIF(excluded.repasses_resumo, ''), convenios.repasses_resumo),
+                    documentos_resumo=COALESCE(NULLIF(excluded.documentos_resumo, ''), convenios.documentos_resumo),
+                    url=COALESCE(NULLIF(excluded.url, ''), convenios.url),
                     orgao=excluded.orgao,
                     updated_at=excluded.updated_at
             """, (
-                key, c.get("id_coluna"), c.get("tipo_convenio"), str(c.get("numeroconvenio", "")),
-                c.get("dtassinatura", ""), c.get("dtvigencia", ""), v_tot,
-                clean_text(c.get("objeto", "")), str(c.get("instit", "") or c.get("convenente", "") or c.get("concedente", "") or ""),
-                now, orgao
+                key,
+                c.get("id_coluna"),
+                clean_text(c.get("tipo_convenio") or c.get("tipo") or ""),
+                clean_text(c.get("numeroconvenio", "")),
+                clean_text(c.get("dtassinatura", "")),
+                dt_vig,
+                v_tot,
+                _fix_mojibake(c.get("objeto", "")),
+                instit_val,
+                beneficiario,
+                _fix_mojibake(c.get("tipoinstrumento", "")),
+                clean_text(c.get("status", "")),
+                _fix_mojibake(c.get("secretaria_gestora", "")),
+                _fix_mojibake(c.get("responsavel_assinatura") or c.get("nome_responsassinatura") or ""),
+                v_rep,
+                v_contra,
+                _fix_mojibake(c.get("emendas_resumo", "")),
+                _fix_mojibake(c.get("repasses_resumo", "")),
+                _fix_mojibake(c.get("documentos_resumo", "")),
+                clean_text(c.get("url", "")),
+                now,
+                orgao,
             ))
         conn.commit()
     finally:
@@ -1778,6 +1849,32 @@ SESSION = create_session()
 
 def clean_text(value):
     return re.sub(r"\s+", " ", str(value or "")).strip()
+
+
+def _fix_mojibake(value):
+    """Corrige strings UTF-8 decodificadas por engano como Latin-1/Windows-1252 no portal Contass."""
+    raw = str(value or "")
+    if not raw.strip():
+        return ""
+    if "Ã" in raw or "Â" in raw:
+        for enc in ("latin-1", "cp1252"):
+            try:
+                fixed = raw.encode(enc).decode("utf-8")
+                if fixed:
+                    return clean_text(fixed)
+            except (UnicodeEncodeError, UnicodeDecodeError):
+                pass
+        # Fallback: corrige palavra por palavra caso parte da string já esteja em UTF-8 misto
+        def _fix_seq(m):
+            seg = m.group(0)
+            for enc in ("latin-1", "cp1252"):
+                try:
+                    return seg.encode(enc).decode("utf-8")
+                except (UnicodeEncodeError, UnicodeDecodeError):
+                    pass
+            return seg
+        raw = re.sub(r"[ÃÂ][^\sA-Za-z0-9]?", _fix_seq, raw)
+    return clean_text(raw)
 
 
 def normalize(value):
@@ -2510,6 +2607,108 @@ def collect_official_per_diem(selected_year=None, update_status=None, is_cancell
     return [], {"source_name": source, "records_count": 0, "state": "erro", "details": "Falha na requisição."}
 
 
+def enrich_convenio_concedido(portal_base, item):
+    """Enriquece convênio concedido (APAC, OSCs, etc.) com valores, datas, emendas e documentos oficiais."""
+    enriched = dict(item)
+    enriched["tipo_convenio"] = "Concedido"
+    enriched["orgao_sdp"] = _orgao_or_default(enriched.get("orgao"))
+    id_col = enriched.get("id_coluna")
+    base = str(portal_base or "").rstrip("/")
+    detail_url = f"{base}/conveniosconcedidos/moredetails/{id_col}" if id_col else ""
+    if detail_url:
+        enriched["url"] = detail_url
+    if not detail_url:
+        return enriched
+
+    try:
+        props = fetch_inertia_props(detail_url) or {}
+    except Exception as exc:
+        logger.warning(f"Falha ao detalhar convênio concedido {id_col}: {exc}")
+        return enriched
+
+    det = props.get("convenios")
+    if isinstance(det, dict):
+        if det.get("dtassinatura"):
+            enriched["dtassinatura"] = det.get("dtassinatura")
+        dt_ini = clean_text(det.get("dtinivigencia") or "")
+        dt_fim = clean_text(det.get("dtfimvigencia") or "")
+        dt_vig = clean_text(det.get("dtvigencia") or (" até ".join(x for x in (dt_ini, dt_fim) if x)))
+        if dt_vig:
+            enriched["dtvigencia"] = dt_vig
+        if det.get("valortotal") is not None:
+            enriched["valortotal"] = det.get("valortotal")
+        if det.get("valorrepasse") is not None:
+            enriched["valor_repasse"] = det.get("valorrepasse")
+        if det.get("valorcontrapartida") is not None:
+            enriched["valor_contrapartida"] = det.get("valorcontrapartida")
+        if det.get("tipoinstrumento"):
+            enriched["tipoinstrumento"] = det.get("tipoinstrumento")
+        if det.get("status"):
+            enriched["status"] = det.get("status")
+        if det.get("nome_beneficiario"):
+            enriched["nome_beneficiario"] = det.get("nome_beneficiario")
+        if det.get("nome_responsassinatura"):
+            enriched["responsavel_assinatura"] = det.get("nome_responsassinatura")
+        if det.get("orgao") or det.get("unidade"):
+            enriched["secretaria_gestora"] = clean_text(det.get("orgao") or det.get("unidade"))
+        if det.get("objeto"):
+            enriched["objeto"] = det.get("objeto")
+
+    emendas = props.get("vinculacoesEmendas") or []
+    if isinstance(emendas, list) and emendas:
+        em_parts = []
+        em_sum = 0.0
+        for em in emendas[:10]:
+            if not isinstance(em, dict):
+                continue
+            parl = _fix_mojibake(em.get("c04_parlamentarproponente") or "")
+            ano = clean_text(em.get("c04_anoemenda") or "")
+            tipo_em = _fix_mojibake(em.get("c04_tipoemenda") or "")
+            v_em = parse_amount(em.get("c04_valoralocado")) or 0.0
+            em_sum += v_em
+            meta = ", ".join(x for x in (ano, tipo_em) if x)
+            label = f"{parl} ({meta})" if meta else parl
+            if v_em > 0:
+                label = f"{label} — {format_amount(v_em)}"
+            if label:
+                em_parts.append(label)
+        if em_parts:
+            enriched["emendas_resumo"] = " | ".join(em_parts)
+        if not (parse_amount(enriched.get("valortotal")) or parse_amount(enriched.get("valor_repasse"))) and em_sum > 0:
+            enriched["valortotal"] = em_sum
+
+    repasses = props.get("repasses") or []
+    prest = props.get("prestacaocontas") or []
+    rep_bits = []
+    if isinstance(repasses, list) and repasses:
+        rep_total = sum(
+            parse_amount(r.get("valor") or r.get("valorrepasse") or r.get("c08_valor") or r.get("vlrepasse")) or 0.0
+            for r in repasses if isinstance(r, dict)
+        )
+        rep_msg = f"{len(repasses)} repasse(s)"
+        if rep_total > 0:
+            rep_msg += f" ({format_amount(rep_total)})"
+        rep_bits.append(rep_msg)
+    if isinstance(prest, list) and prest:
+        rep_bits.append(f"{len(prest)} prestação(ões) de contas")
+    if rep_bits:
+        enriched["repasses_resumo"] = " | ".join(rep_bits)
+
+    docs = props.get("documentos") or []
+    if isinstance(docs, list) and docs:
+        doc_names = []
+        for doc in docs[:10]:
+            if not isinstance(doc, dict):
+                continue
+            name = _fix_mojibake(doc.get("c15_nomearquivo") or doc.get("c15_descricao") or "")
+            if name:
+                doc_names.append(name)
+        if doc_names:
+            enriched["documentos_resumo"] = " | ".join(doc_names)
+
+    return enriched
+
+
 def collect_public_works_and_agreements(update_status=None, is_cancelled=None, portal=None):
     portal = portal or PORTALS[0]
     orgao = portal["orgao"]
@@ -2521,15 +2720,43 @@ def collect_public_works_and_agreements(update_status=None, is_cancelled=None, p
         obras = fetch_json_list(portal["base"], "obras/getsearchobras")
         for it in obras:
             it["orgao"] = orgao
-        for endpoint, tipo in (("conveniosrecebidos/getsearchconveniosrecebidos", "Recebido"),
-                               ("conveniosconcedidos/getsearchconveniosconcedidos", "Concedido")):
-            try:
-                for it in fetch_json_list(portal["base"], endpoint):
-                    it["tipo_convenio"] = tipo
-                    it["orgao"] = orgao
-                    convenios.append(it)
-            except Exception as exc:
-                logger.warning(f"Convênios {tipo} ({orgao}): {exc}")
+        try:
+            for it in fetch_json_list(portal["base"], "conveniosrecebidos/getsearchconveniosrecebidos"):
+                it["tipo_convenio"] = "Recebido"
+                it["orgao"] = orgao
+                it["orgao_sdp"] = orgao
+                it["beneficiario_nome"] = it.get("concedente") or it.get("convenente") or ""
+                if it.get("id_coluna"):
+                    it["url"] = f"{portal['base'].rstrip('/')}/conveniosrecebidos/moredetails/{it.get('id_coluna')}"
+                convenios.append(it)
+        except Exception as exc:
+            logger.warning(f"Convênios Recebido ({orgao}): {exc}")
+
+        try:
+            concedidos_raw = fetch_json_list(portal["base"], "conveniosconcedidos/getsearchconveniosconcedidos")
+            for it in concedidos_raw:
+                it["tipo_convenio"] = "Concedido"
+                it["orgao"] = orgao
+                it["orgao_sdp"] = orgao
+                if it.get("id_coluna"):
+                    it["url"] = f"{portal['base'].rstrip('/')}/conveniosconcedidos/moredetails/{it.get('id_coluna')}"
+            if concedidos_raw:
+                if update_status:
+                    update_status(f"{orgao}: detalhando {len(concedidos_raw)} convênio(s) concedido(s) a entidades...")
+                with ThreadPoolExecutor(max_workers=6) as pool:
+                    futures = [pool.submit(enrich_convenio_concedido, portal["base"], it) for it in concedidos_raw]
+                    for idx_f, fut in enumerate(futures):
+                        if is_cancelled and is_cancelled():
+                            convenios.extend(concedidos_raw[idx_f:])
+                            break
+                        try:
+                            convenios.append(fut.result())
+                        except Exception as exc_item:
+                            logger.warning(f"Erro ao enriquecer convênio concedido ({orgao}): {exc_item}")
+                            convenios.append(concedidos_raw[idx_f])
+        except Exception as exc:
+            logger.warning(f"Convênios Concedido ({orgao}): {exc}")
+
         return obras, convenios, {"source_name": source, "records_count": len(obras) + len(convenios), "state": "dados coletados",
                                   "details": f"{len(obras)} obras e {len(convenios)} convênios."}
     except Exception as e:
@@ -5967,6 +6194,10 @@ class MonitoramentoApp:
         self.obras_sort_desc = True
         self.obras_headers = {}
 
+        self.convenios_sort_col = "valor"
+        self.convenios_sort_desc = True
+        self.convenios_headers = {}
+
         self.veiculos_sort_col = "codigo"
         self.veiculos_sort_desc = False
         self.veiculos_headers = {}
@@ -7931,6 +8162,7 @@ class MonitoramentoApp:
         self.apply_advertising_filters()
         self.apply_diarias_filters()
         self.apply_obras_filters()
+        self.apply_convenios_filters()
         self.apply_veiculos_filters()
 
     def on_sort_expenses(self, col):
@@ -7944,6 +8176,7 @@ class MonitoramentoApp:
         self.apply_advertising_filters()
         self.apply_diarias_filters()
         self.apply_obras_filters()
+        self.apply_convenios_filters()
         self.apply_veiculos_filters()
 
     def sort_expenses_list(self, exp_list):
@@ -8076,6 +8309,7 @@ class MonitoramentoApp:
         self.apply_advertising_filters()
         self.apply_diarias_filters()
         self.apply_obras_filters()
+        self.apply_convenios_filters()
         self.apply_veiculos_filters()
         self.apply_emendas_filters()
         if hasattr(self, "tree_shows"):
@@ -8476,6 +8710,7 @@ class MonitoramentoApp:
         self.apply_advertising_filters()
         self.apply_diarias_filters()
         self.apply_obras_filters()
+        self.apply_convenios_filters()
         self.apply_veiculos_filters()
         self.apply_emendas_filters()
         if hasattr(self, "tree_shows"):
@@ -10086,6 +10321,14 @@ class MonitoramentoApp:
             self.obras_sort_desc = (col in ("valor", "valormedicao"))
         self.apply_obras_filters()
 
+    def on_sort_convenios(self, col):
+        if getattr(self, "convenios_sort_col", None) == col:
+            self.convenios_sort_desc = not getattr(self, "convenios_sort_desc", False)
+        else:
+            self.convenios_sort_col = col
+            self.convenios_sort_desc = (col in ("valor", "dtassinatura"))
+        self.apply_convenios_filters()
+
     def on_sort_veiculos(self, col):
         if getattr(self, "veiculos_sort_col", None) == col:
             self.veiculos_sort_desc = not getattr(self, "veiculos_sort_desc", False)
@@ -10378,7 +10621,7 @@ class MonitoramentoApp:
         self.tree_diarias.bind("<Double-1>", self.open_diaria_details)
 
     def build_obras_convenios_tab(self):
-        """Aba de Consulta de Obras Públicas e Convênios de Pirapora."""
+        """Aba de Consulta de Convênios (APAC, OSCs e Repasses) e Obras Públicas de Pirapora."""
         parent = self.tab_obras_convenios
 
         th = self.theme
@@ -10386,7 +10629,7 @@ class MonitoramentoApp:
         header.pack(fill="x")
         obras_title = tk.Label(
             header,
-            text=f"🏗️ OBRAS PÚBLICAS, CONVÊNIOS E REPASSES MUNICIPAIS — {CITY_NAME.upper()}/{CITY_UF}",
+            text=f"🤝 CONVÊNIOS, ENTIDADES FILANTRÓPICAS E OBRAS PÚBLICAS — {CITY_NAME.upper()}/{CITY_UF}",
             bg=th["banner_bg"],
             fg=th["banner_fg"],
             font=("Segoe UI", 10, "bold"),
@@ -10403,8 +10646,91 @@ class MonitoramentoApp:
         obras_stats.pack(side="right")
         self.theme_tab_banners.append((header, obras_title, obras_stats))
 
-        # Barra de Pesquisa com ENTER
-        search_bar = tk.Frame(parent, bg="#F8FAFC", padx=10, pady=6, relief="solid", bd=1)
+        self.nb_obras_conv = FluidRoundedNotebook(parent, style="Sub.TNotebook", theme=th, app_ref=self)
+        self.nb_obras_conv.pack(fill="both", expand=True, padx=4, pady=(4, 4))
+
+        self.tab_convenios = ttk.Frame(self.nb_obras_conv)
+        self.tab_obras = ttk.Frame(self.nb_obras_conv)
+        self.nb_obras_conv.add(self.tab_convenios, text="  Convênios & Entidades (APAC/OSCs)  ")
+        self.nb_obras_conv.add(self.tab_obras, text="  Obras Públicas  ")
+
+        # --- Sub-aba 1: Convênios & Entidades Filantrópicas ---
+        conv_bar = tk.Frame(self.tab_convenios, bg="#F8FAFC", padx=10, pady=6, relief="solid", bd=1)
+        conv_bar.pack(fill="x", padx=10, pady=(6, 4))
+
+        tk.Label(conv_bar, text="Tipo:", bg="#F8FAFC", font=("Segoe UI", 9, "bold"), fg="#1E293B").pack(side="left", padx=(0, 4))
+        self.filtro_conv_tipo = ttk.Combobox(
+            conv_bar,
+            values=["Todos", "Concedidos a Entidades (APAC/OSCs)", "Recebidos pela Prefeitura"],
+            state="readonly",
+            width=32,
+            font=("Segoe UI", 9),
+        )
+        self.filtro_conv_tipo.set("Todos")
+        self.filtro_conv_tipo.pack(side="left", padx=(0, 10))
+        self.filtro_conv_tipo.bind("<<ComboboxSelected>>", lambda _e: self.apply_convenios_filters())
+
+        tk.Label(conv_bar, text="Entidade / Nº / Objeto:", bg="#F8FAFC", font=("Segoe UI", 9, "bold"), fg="#1E293B").pack(side="left", padx=(0, 4))
+        self.filtro_conv_termo = tk.Entry(conv_bar, width=28, font=("Segoe UI", 9), bg="#FFFFFF", relief="solid", bd=1)
+        self.filtro_conv_termo.pack(side="left", padx=(0, 8))
+        self.filtro_conv_termo.bind("<Return>", lambda _e: self.apply_convenios_filters())
+        self.filtro_conv_termo.bind("<KP_Enter>", lambda _e: self.apply_convenios_filters())
+        self.filtro_conv_termo.bind("<KeyRelease>", lambda _e: self.apply_convenios_filters())
+
+        tk.Button(
+            conv_bar,
+            text="Filtrar [Enter]",
+            command=self.apply_convenios_filters,
+            bg=th["btn_primary_bg"],
+            fg=th["btn_primary_fg"],
+            font=("Segoe UI", 8, "bold"),
+            relief="flat",
+            padx=10,
+            pady=3,
+            cursor="hand2",
+        ).pack(side="left", padx=4)
+
+        tk.Button(
+            conv_bar,
+            text="Limpar",
+            command=self.clear_convenios_filters,
+            bg="#E2E8F0",
+            fg="#334155",
+            font=("Segoe UI", 8),
+            relief="solid",
+            bd=1,
+            padx=8,
+            pady=2,
+            cursor="hand2",
+        ).pack(side="left", padx=4)
+
+        self.convenios_stats_var = tk.StringVar(value="")
+        tk.Label(
+            conv_bar,
+            textvariable=self.convenios_stats_var,
+            bg="#F8FAFC",
+            fg="#0F172A",
+            font=("Segoe UI", 8, "bold"),
+        ).pack(side="right", padx=6)
+
+        self.tree_convenios, self.convenios_headers = self.create_treeview(
+            self.tab_convenios,
+            [
+                ("tipo", "Tipo", 95),
+                ("numeroconvenio", "Nº Termo/Conv.", 110),
+                ("beneficiario", "Entidade / Concedente", 265),
+                ("tipoinstrumento", "Instrumento", 155),
+                ("valor", "Valor (R$)", 120),
+                ("dtassinatura", "Assinatura", 95),
+                ("status", "Situação", 145),
+                ("objeto", "Objeto / Finalidade", 330),
+            ],
+            sort_callback=self.on_sort_convenios,
+        )
+        self.tree_convenios.bind("<Double-1>", self.open_convenio_details)
+
+        # --- Sub-aba 2: Obras Públicas ---
+        search_bar = tk.Frame(self.tab_obras, bg="#F8FAFC", padx=10, pady=6, relief="solid", bd=1)
         search_bar.pack(fill="x", padx=10, pady=(6, 4))
 
         tk.Label(search_bar, text="Termo / Objeto / Contratado:", bg="#F8FAFC", font=("Segoe UI", 9, "bold"), fg="#1E293B").pack(side="left", padx=(0, 4))
@@ -10442,7 +10768,7 @@ class MonitoramentoApp:
         ).pack(side="left", padx=4)
 
         self.tree_obras, self.obras_headers = self.create_treeview(
-            parent,
+            self.tab_obras,
             [
                 ("numeroobra", "Nº Obra", 80),
                 ("processo", "Processo Licitatório", 150),
@@ -10557,6 +10883,13 @@ class MonitoramentoApp:
     def clear_obras_filters(self):
         self.filtro_obra_termo.delete(0, tk.END)
         self.apply_obras_filters()
+
+    def clear_convenios_filters(self):
+        if hasattr(self, "filtro_conv_tipo"):
+            self.filtro_conv_tipo.set("Todos")
+        if hasattr(self, "filtro_conv_termo"):
+            self.filtro_conv_termo.delete(0, tk.END)
+        self.apply_convenios_filters()
 
     def clear_veiculos_filters(self):
         self.filtro_veiculo_termo.delete(0, tk.END)
@@ -10758,7 +11091,13 @@ class MonitoramentoApp:
 
         tot_val = sum(float(o.get("valor", 0) or 0) for o in filtered)
         if hasattr(self, "obras_stats_var"):
-            self.obras_stats_var.set(f"{len(filtered)} Obras • Valor Global: {format_amount(tot_val)}")
+            conv_list = getattr(self, "displayed_convenios", getattr(self, "convenios", []))
+            self.obras_stats_var.set(f"{len(conv_list)} Convênios • {len(filtered)} Obras ({format_amount(tot_val)})")
+        if hasattr(self, "nb_obras_conv") and hasattr(self, "tab_obras"):
+            try:
+                self.nb_obras_conv.tab(self.tab_obras, text=f"  Obras Públicas ({len(filtered)})  ")
+            except Exception:
+                pass
 
         if hasattr(self, "tree_obras"):
             if hasattr(self, "obras_headers"):
@@ -10780,6 +11119,102 @@ class MonitoramentoApp:
                         item.get("percentual", ""),
                         item.get("situacao", ""),
                         item.get("objeto", ""),
+                    ),
+                )
+
+    def apply_convenios_filters(self):
+        tipo_sel = self.filtro_conv_tipo.get() if hasattr(self, "filtro_conv_tipo") else "Todos"
+        f_term = normalize(self.filtro_conv_termo.get()) if hasattr(self, "filtro_conv_termo") else ""
+
+        filtered = []
+        for c in getattr(self, "convenios", []):
+            tipo = clean_text(c.get("tipo", ""))
+            if tipo_sel.startswith("Concedidos") and tipo != "Concedido":
+                continue
+            if tipo_sel.startswith("Recebidos") and tipo != "Recebido":
+                continue
+
+            beneficiario = clean_text(c.get("beneficiario") or c.get("instit") or "")
+            if f_term:
+                haystack = " ".join([
+                    beneficiario,
+                    clean_text(c.get("numeroconvenio", "")),
+                    clean_text(c.get("objeto", "")),
+                    clean_text(c.get("tipoinstrumento", "")),
+                    clean_text(c.get("status", "")),
+                    clean_text(c.get("secretaria_gestora", "")),
+                    clean_text(c.get("emendas_resumo", "")),
+                ])
+                if f_term not in normalize(haystack):
+                    continue
+            filtered.append(c)
+
+        sort_col = getattr(self, "convenios_sort_col", "valor")
+        sort_desc = getattr(self, "convenios_sort_desc", True)
+
+        def _date_sort_key(dtext):
+            m = re.match(r"(\d{2})/(\d{2})/(\d{4})", clean_text(dtext))
+            if m:
+                return f"{m.group(3)}-{m.group(2)}-{m.group(1)}"
+            return str(dtext or "")
+
+        def sort_key(item):
+            if sort_col == "valor":
+                try:
+                    return float(item.get("valor") or 0.0)
+                except Exception:
+                    return 0.0
+            if sort_col == "dtassinatura":
+                return _date_sort_key(item.get("dtassinatura", ""))
+            if sort_col == "beneficiario":
+                return normalize(item.get("beneficiario") or item.get("instit") or "")
+            return normalize(item.get(sort_col, ""))
+
+        filtered.sort(key=sort_key, reverse=sort_desc)
+        self.displayed_convenios = filtered
+
+        n_conc = sum(1 for x in filtered if x.get("tipo") == "Concedido")
+        n_rec = sum(1 for x in filtered if x.get("tipo") == "Recebido")
+        tot_val = sum(float(x.get("valor") or 0.0) for x in filtered)
+
+        if hasattr(self, "convenios_stats_var"):
+            self.convenios_stats_var.set(
+                f"{len(filtered)} convênios ({n_conc} concedidos a entidades | {n_rec} recebidos) • {format_amount(tot_val)}"
+            )
+        if hasattr(self, "obras_stats_var"):
+            tot_obras = sum(float(o.get("valor") or 0.0) for o in getattr(self, "displayed_obras", getattr(self, "obras", [])))
+            n_obras = len(getattr(self, "displayed_obras", getattr(self, "obras", [])))
+            self.obras_stats_var.set(f"{len(filtered)} Convênios • {n_obras} Obras ({format_amount(tot_obras)})")
+        if hasattr(self, "nb_obras_conv") and hasattr(self, "tab_convenios"):
+            try:
+                self.nb_obras_conv.tab(self.tab_convenios, text=f"  Convênios & Entidades ({len(filtered)})  ")
+            except Exception:
+                pass
+
+        if hasattr(self, "tree_convenios"):
+            if hasattr(self, "convenios_headers"):
+                self.update_tree_headers(self.tree_convenios, self.convenios_headers, sort_col, sort_desc)
+            self.tree_convenios.delete(*self.tree_convenios.get_children())
+            for idx, item in enumerate(filtered):
+                row_tag = "evenrow" if idx % 2 == 0 else "oddrow"
+                ben = clean_text(item.get("beneficiario") or item.get("instit") or "") or "Não informado"
+                tipo_lbl = "Concedido (OSC)" if item.get("tipo") == "Concedido" else clean_text(item.get("tipo", ""))
+                inst = clean_text(item.get("tipoinstrumento", "")) or ("Convênio Recebido" if item.get("tipo") == "Recebido" else "Termo/Convênio")
+                status = clean_text(item.get("status", "")) or "—"
+                self.tree_convenios.insert(
+                    "",
+                    "end",
+                    iid=str(idx),
+                    tags=(row_tag,),
+                    values=(
+                        tipo_lbl,
+                        item.get("numeroconvenio", ""),
+                        ben,
+                        inst,
+                        format_amount(item.get("valor")),
+                        item.get("dtassinatura", ""),
+                        status,
+                        clean_text(item.get("objeto", "")),
                     ),
                 )
 
@@ -11044,6 +11479,100 @@ class MonitoramentoApp:
             pady=6,
             cursor="hand2",
         ).pack(side="left")
+
+    def open_convenio_details(self, _event=None):
+        if not hasattr(self, "tree_convenios") or not self.tree_convenios.selection():
+            return
+        idx = int(self.tree_convenios.selection()[0])
+        if idx >= len(self.displayed_convenios):
+            return
+        item = self.displayed_convenios[idx]
+
+        win = tk.Toplevel(self.root)
+        win.title(f"Convênio / Parceria: Nº {item.get('numeroconvenio', '')}")
+        win.geometry("860x620")
+        win.configure(bg="#F8FAFC")
+
+        txt = ScrolledText(win, wrap="word", font=("Segoe UI", 10), bg="#FFFFFF", fg="#1E293B", padx=16, pady=14)
+        txt.pack(fill="both", expand=True, padx=12, pady=10)
+
+        txt.tag_config("h1", font=("Segoe UI", 12, "bold"), foreground="#0C2539", spacing3=6)
+        txt.tag_config("b", font=("Segoe UI", 10, "bold"), foreground="#0F172A")
+        txt.tag_config("v", font=("Segoe UI", 10), foreground="#334155", spacing3=4)
+
+        tipo_desc = "Concedido a Entidade / OSC (Fomento / Colaboração)" if item.get("tipo") == "Concedido" else "Recebido pela Prefeitura (Convênio / Repasse)"
+        ben = clean_text(item.get("beneficiario") or item.get("instit") or "Não informado")
+
+        txt.insert("end", "DETALHAMENTO DO CONVÊNIO / PARCERIA\n", "h1")
+        for label, val in (
+            ("Modalidade / Fluxo: ", tipo_desc),
+            ("Nº do Termo / Convênio: ", item.get("numeroconvenio", "") or "Não informado"),
+            ("Entidade Beneficiária / Concedente: ", ben),
+            ("Instrumento Jurídico: ", item.get("tipoinstrumento", "") or "Não informado"),
+            ("Situação Atual: ", item.get("status", "") or "Não informada"),
+            ("Secretaria / Unidade Gestora: ", item.get("secretaria_gestora", "") or item.get("orgao", "")),
+            ("Responsável pela Assinatura: ", item.get("responsavel_assinatura", "") or "Não informado"),
+            ("Data da Assinatura: ", item.get("dtassinatura", "") or "Não informada"),
+            ("Vigência: ", item.get("dtvigencia", "") or "Não informada"),
+            ("Valor Global / Total: ", format_amount(item.get("valor"))),
+            ("Valor de Repasse: ", format_amount(item.get("valor_repasse")) if item.get("valor_repasse") else "Conforme valor global"),
+            ("Contrapartida: ", format_amount(item.get("valor_contrapartida")) if item.get("valor_contrapartida") else "R$ 0,00"),
+        ):
+            txt.insert("end", label, "b")
+            txt.insert("end", f"{val}\n", "v")
+
+        txt.insert("end", "\nOBJETO / FINALIDADE DO PLANO DE TRABALHO:\n", "h1")
+        txt.insert("end", f"{item.get('objeto', 'Não informado')}\n", "v")
+
+        if item.get("emendas_resumo"):
+            txt.insert("end", "\nEMENDAS PARLAMENTARES VINCULADAS:\n", "h1")
+            for part in str(item.get("emendas_resumo")).split(" | "):
+                txt.insert("end", f"• {part}\n", "v")
+
+        if item.get("repasses_resumo"):
+            txt.insert("end", "\nREPASSES E PRESTAÇÃO DE CONTAS:\n", "h1")
+            txt.insert("end", f"{item.get('repasses_resumo')}\n", "v")
+
+        if item.get("documentos_resumo"):
+            txt.insert("end", "\nDOCUMENTOS / ANEXOS NO PORTAL:\n", "h1")
+            for doc in str(item.get("documentos_resumo")).split(" | "):
+                txt.insert("end", f"📄 {doc}\n", "v")
+
+        txt.configure(state="disabled")
+
+        btn_bar = tk.Frame(win, bg="#F8FAFC", padx=12, pady=10)
+        btn_bar.pack(fill="x")
+
+        base = portal_base_for(item.get("orgao"))
+        id_col = item.get("id_coluna")
+        fallback_path = f"conveniosconcedidos/moredetails/{id_col}" if item.get("tipo") == "Concedido" else f"conveniosrecebidos/moredetails/{id_col}"
+        url = clean_text(item.get("url", "")) or (f"{base}/{fallback_path}" if id_col else f"{base}/conveniosconcedidos/getsearchconveniosconcedidos")
+
+        tk.Button(
+            btn_bar,
+            text="🌐 Abrir no Portal da Transparência",
+            command=lambda: webbrowser.open(url),
+            bg="#0C2539",
+            fg="#FFFFFF",
+            font=("Segoe UI", 9, "bold"),
+            relief="flat",
+            padx=12,
+            pady=5,
+            cursor="hand2",
+        ).pack(side="left")
+
+        tk.Button(
+            btn_bar,
+            text="Fechar",
+            command=win.destroy,
+            bg="#E2E8F0",
+            fg="#334155",
+            font=("Segoe UI", 9),
+            relief="flat",
+            padx=12,
+            pady=5,
+            cursor="hand2",
+        ).pack(side="right")
 
     def open_obra_details(self, _event=None):
         if not hasattr(self, "tree_obras") or not self.tree_obras.selection():

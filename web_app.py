@@ -280,6 +280,23 @@ def api_obras():
     ))
 
 
+@app.route("/api/convenios")
+def api_convenios():
+    where, params = [], []
+    tipo = (request.args.get("tipo") or "").strip()
+    if tipo:
+        where.append("LOWER(COALESCE(tipo, '')) = ?")
+        params.append(tipo.lower())
+    return jsonify(_query_table(
+        "convenios",
+        ["numeroconvenio", "beneficiario", "instit", "tipoinstrumento", "status", "objeto", "secretaria_gestora", "emendas_resumo"],
+        {"tipo", "numeroconvenio", "beneficiario", "tipoinstrumento", "valor", "dtassinatura", "status"},
+        "valor",
+        where,
+        params,
+    ))
+
+
 @app.route("/api/veiculos")
 def api_veiculos():
     return jsonify(_query_table(

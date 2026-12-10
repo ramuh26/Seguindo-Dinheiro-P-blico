@@ -1048,6 +1048,7 @@
       <button class="nav-tab" data-tab="alertas" type="button">Sinais de atenção</button>
       <button class="nav-tab" data-tab="despesas" type="button">Empenhos e pagamentos</button>
       <button class="nav-tab" data-tab="emendas" type="button">Emendas e Pix</button>
+      <button class="nav-tab" data-tab="convenios" type="button">Convênios e Entidades</button>
       <button class="nav-tab" data-tab="servidores" type="button">Servidores</button>
       <button class="nav-tab" data-tab="diarias" type="button">Diárias</button>
       <button class="nav-tab" data-tab="publicidade" type="button">Publicidade</button>
@@ -1209,6 +1210,19 @@
           { key: "valor", label: "Previsto", type: "money" },
           { key: "valormedicao", label: "Medido", type: "money" },
           { key: "percentual", label: "Execução", type: "mono" }
+        ]
+      },
+      convenios: {
+        endpoint: "/api/convenios",
+        cols: [
+          { key: "tipo", label: "Tipo" },
+          { key: "numeroconvenio", label: "Termo/Conv.", type: "mono" },
+          { key: "beneficiario", label: "Entidade / Concedente" },
+          { key: "tipoinstrumento", label: "Instrumento" },
+          { key: "valor", label: "Valor", type: "money" },
+          { key: "dtassinatura", label: "Assinatura", type: "mono" },
+          { key: "status", label: "Situação" },
+          { key: "objeto", label: "Objeto" }
         ]
       },
       veiculos: {
