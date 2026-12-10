@@ -6252,6 +6252,7 @@ class MonitoramentoApp:
         self.all_notebooks = []
         self.theme_kpi_cards = []
         self.theme_tab_banners = []
+        self.theme_filter_bars = []
         self.theme_text_entries = []
 
         self.apply_theme_styles()
@@ -6591,6 +6592,13 @@ class MonitoramentoApp:
             except Exception:
                 pass
 
+        # 7a. Re-estilizar Barras de Filtro das Abas Secundárias
+        for bar_entry in getattr(self, "theme_filter_bars", []):
+            try:
+                self._style_filter_bar(bar_entry, th)
+            except Exception:
+                pass
+
         # 7b. Re-estilizar Painel de Shows & Cidades Similares
         if hasattr(self, "shows_card"):
             try:
@@ -6619,6 +6627,59 @@ class MonitoramentoApp:
         # 9. Salvar configuração persistente
         self.settings["theme"] = theme_key
         save_app_settings(self.settings)
+
+    def _style_filter_bar(self, bar_entry, th=None):
+        """Aplica os tokens do tema ativo a uma barra de filtros registrada."""
+        th = th or self.theme
+        bar_bg = th.get("filter_bar_bg", th["card_bg"])
+        bar_border = th.get("filter_bar_border", th["card_border"])
+        frame = bar_entry.get("frame")
+        if frame:
+            frame.configure(
+                bg=bar_bg,
+                highlightbackground=bar_border,
+                highlightcolor=bar_border,
+                highlightthickness=1,
+                relief="flat",
+                bd=0,
+            )
+        for lbl in bar_entry.get("labels", ()):
+            lbl.configure(bg=bar_bg, fg=th["card_value"])
+        for ent in bar_entry.get("entries", ()):
+            ent.configure(
+                bg=th["window_bg"],
+                fg=th["card_value"],
+                insertbackground=th["card_value"],
+                highlightbackground=bar_border,
+                highlightcolor=th["btn_primary_bg"],
+                highlightthickness=1,
+                relief="flat",
+                bd=0,
+            )
+        for btn in bar_entry.get("primary_btns", ()):
+            btn.configure(bg=th["btn_primary_bg"], fg=th["btn_primary_fg"], relief="flat", bd=0)
+        for btn in bar_entry.get("secondary_btns", ()):
+            btn.configure(
+                bg=th["card_bg"],
+                fg=th["card_title"],
+                highlightbackground=th["card_border"],
+                highlightthickness=1,
+                relief="flat",
+                bd=0,
+            )
+
+    def _register_filter_bar(self, frame, labels=(), entries=(), primary_btns=(), secondary_btns=()):
+        """Registra uma barra de filtro para estilização imediata e em futuras trocas de tema."""
+        bar_entry = {
+            "frame": frame,
+            "labels": list(labels),
+            "entries": list(entries),
+            "primary_btns": list(primary_btns),
+            "secondary_btns": list(secondary_btns),
+        }
+        self.theme_filter_bars.append(bar_entry)
+        self._style_filter_bar(bar_entry, self.theme)
+        return bar_entry
 
     def toggle_summary_drawer(self, show=None):
         """Exibe ou oculta o quadro de amostragem, resumo e controles para liberar espaço visual."""
@@ -10364,56 +10425,62 @@ class MonitoramentoApp:
         self.theme_tab_banners.append((header, serv_title, serv_stats))
 
         # Barra de Pesquisa de Servidores com ENTER
-        search_bar = tk.Frame(parent, bg="#F1F5F9", padx=10, pady=6, relief="solid", bd=1)
+        search_bar = tk.Frame(parent, bg=th["filter_bar_bg"], padx=10, pady=6)
         search_bar.pack(fill="x", padx=10, pady=(6, 4))
 
-        tk.Label(search_bar, text="Nome do Servidor:", bg="#F1F5F9", font=("Segoe UI", 9, "bold"), fg="#334155").pack(side="left", padx=(0, 4))
-        self.filtro_servidor_nome = tk.Entry(search_bar, width=22, font=("Segoe UI", 9), bg="#FFFFFF", relief="solid", bd=1)
+        lbl_s_nome = tk.Label(search_bar, text="Nome do Servidor:", font=("Segoe UI", 9, "bold"))
+        lbl_s_nome.pack(side="left", padx=(0, 4))
+        self.filtro_servidor_nome = tk.Entry(search_bar, width=22, font=("Segoe UI", 9))
         self.filtro_servidor_nome.pack(side="left", padx=(0, 8))
         self.filtro_servidor_nome.bind("<Return>", lambda e: self.apply_servant_filters())
         self.filtro_servidor_nome.bind("<KP_Enter>", lambda e: self.apply_servant_filters())
         self.filtro_servidor_nome.bind("<KeyRelease>", lambda e: self.apply_servant_filters())
 
-        tk.Label(search_bar, text="Cargo/Função:", bg="#F1F5F9", font=("Segoe UI", 9), fg="#334155").pack(side="left", padx=(4, 4))
-        self.filtro_servidor_cargo = tk.Entry(search_bar, width=18, font=("Segoe UI", 9), bg="#FFFFFF", relief="solid", bd=1)
+        lbl_s_cargo = tk.Label(search_bar, text="Cargo/Função:", font=("Segoe UI", 9))
+        lbl_s_cargo.pack(side="left", padx=(4, 4))
+        self.filtro_servidor_cargo = tk.Entry(search_bar, width=18, font=("Segoe UI", 9))
         self.filtro_servidor_cargo.pack(side="left", padx=(0, 8))
         self.filtro_servidor_cargo.bind("<Return>", lambda e: self.apply_servant_filters())
         self.filtro_servidor_cargo.bind("<KP_Enter>", lambda e: self.apply_servant_filters())
         self.filtro_servidor_cargo.bind("<KeyRelease>", lambda e: self.apply_servant_filters())
 
-        tk.Label(search_bar, text="Lotação / Secretaria:", bg="#F1F5F9", font=("Segoe UI", 9), fg="#334155").pack(side="left", padx=(4, 4))
-        self.filtro_servidor_lota = tk.Entry(search_bar, width=20, font=("Segoe UI", 9), bg="#FFFFFF", relief="solid", bd=1)
+        lbl_s_lota = tk.Label(search_bar, text="Lotação / Secretaria:", font=("Segoe UI", 9))
+        lbl_s_lota.pack(side="left", padx=(4, 4))
+        self.filtro_servidor_lota = tk.Entry(search_bar, width=20, font=("Segoe UI", 9))
         self.filtro_servidor_lota.pack(side="left", padx=(0, 8))
         self.filtro_servidor_lota.bind("<Return>", lambda e: self.apply_servant_filters())
         self.filtro_servidor_lota.bind("<KP_Enter>", lambda e: self.apply_servant_filters())
         self.filtro_servidor_lota.bind("<KeyRelease>", lambda e: self.apply_servant_filters())
 
-        tk.Button(
+        btn_s_filtrar = tk.Button(
             search_bar,
             text="Buscar Servidor [Enter]",
             command=self.apply_servant_filters,
-            bg=th["btn_primary_bg"],
-            fg=th["btn_primary_fg"],
             font=("Segoe UI", 8, "bold"),
-            relief="flat",
             padx=10,
             pady=3,
             cursor="hand2",
-        ).pack(side="left", padx=4)
+        )
+        btn_s_filtrar.pack(side="left", padx=4)
 
-        tk.Button(
+        btn_s_limpar = tk.Button(
             search_bar,
             text="Limpar",
             command=self.clear_servant_filters,
-            bg="#E2E8F0",
-            fg="#475569",
             font=("Segoe UI", 8),
-            relief="solid",
-            bd=1,
             padx=8,
             pady=2,
             cursor="hand2",
-        ).pack(side="left", padx=4)
+        )
+        btn_s_limpar.pack(side="left", padx=4)
+
+        self._register_filter_bar(
+            search_bar,
+            labels=(lbl_s_nome, lbl_s_cargo, lbl_s_lota),
+            entries=(self.filtro_servidor_nome, self.filtro_servidor_cargo, self.filtro_servidor_lota),
+            primary_btns=(btn_s_filtrar,),
+            secondary_btns=(btn_s_limpar,),
+        )
 
         self.tree_servidores, self.servant_headers = self.create_treeview(
             parent,
@@ -10458,56 +10525,58 @@ class MonitoramentoApp:
         self.theme_tab_banners.append((header, ad_title, ad_stats))
 
         # Barra de Pesquisa de Publicidade com ENTER
-        search_bar = tk.Frame(parent, bg=th["card_bg"], padx=10, pady=6, relief="solid", bd=1, highlightbackground=th["card_border"])
+        search_bar = tk.Frame(parent, bg=th["filter_bar_bg"], padx=10, pady=6)
         search_bar.pack(fill="x", padx=10, pady=(6, 4))
 
-        tk.Label(search_bar, text="Destinação / Influenciador / Veículo:", bg=th["card_bg"], font=("Segoe UI", 9, "bold"), fg=th["card_value"]).pack(side="left", padx=(0, 4))
-        self.filtro_ad_dest = tk.Entry(search_bar, width=28, font=("Segoe UI", 9), bg=th["window_bg"], fg=th["card_value"], relief="solid", bd=1, highlightbackground=th["card_border"])
+        lbl_ad_dest = tk.Label(search_bar, text="Destinação / Influenciador / Veículo:", font=("Segoe UI", 9, "bold"))
+        lbl_ad_dest.pack(side="left", padx=(0, 4))
+        self.filtro_ad_dest = tk.Entry(search_bar, width=28, font=("Segoe UI", 9))
         self.filtro_ad_dest.pack(side="left", padx=(0, 8))
         self.filtro_ad_dest.bind("<Return>", lambda e: self.apply_advertising_filters())
         self.filtro_ad_dest.bind("<KP_Enter>", lambda e: self.apply_advertising_filters())
         self.filtro_ad_dest.bind("<KeyRelease>", lambda e: self.apply_advertising_filters())
 
-        tk.Label(search_bar, text="Agência / Credor:", bg=th["card_bg"], font=("Segoe UI", 9), fg=th["card_value"]).pack(side="left", padx=(4, 4))
-        self.filtro_ad_credor = tk.Entry(search_bar, width=22, font=("Segoe UI", 9), bg=th["window_bg"], fg=th["card_value"], relief="solid", bd=1, highlightbackground=th["card_border"])
+        lbl_ad_credor = tk.Label(search_bar, text="Agência / Credor:", font=("Segoe UI", 9))
+        lbl_ad_credor.pack(side="left", padx=(4, 4))
+        self.filtro_ad_credor = tk.Entry(search_bar, width=22, font=("Segoe UI", 9))
         self.filtro_ad_credor.pack(side="left", padx=(0, 8))
         self.filtro_ad_credor.bind("<Return>", lambda e: self.apply_advertising_filters())
         self.filtro_ad_credor.bind("<KP_Enter>", lambda e: self.apply_advertising_filters())
         self.filtro_ad_credor.bind("<KeyRelease>", lambda e: self.apply_advertising_filters())
 
-        self.theme_text_entries.extend([self.filtro_ad_dest, self.filtro_ad_credor])
-
-        tk.Button(
+        btn_ad_filtrar = tk.Button(
             search_bar,
             text="Rastrear [Enter]",
             command=self.apply_advertising_filters,
-            bg=th["btn_primary_bg"],
-            fg=th["btn_primary_fg"],
             font=("Segoe UI", 8, "bold"),
-            relief="flat",
             padx=10,
             pady=3,
             cursor="hand2",
-        ).pack(side="left", padx=4)
+        )
+        btn_ad_filtrar.pack(side="left", padx=4)
 
-        tk.Button(
+        btn_ad_limpar = tk.Button(
             search_bar,
             text="Limpar",
             command=self.clear_ad_filters,
-            bg=th["card_bg"],
-            fg=th["card_title"],
             font=("Segoe UI", 8),
-            relief="solid",
-            bd=1,
-            highlightbackground=th["card_border"],
             padx=8,
             pady=2,
             cursor="hand2",
-        ).pack(side="left", padx=4)
+        )
+        btn_ad_limpar.pack(side="left", padx=4)
+
+        self._register_filter_bar(
+            search_bar,
+            labels=(lbl_ad_dest, lbl_ad_credor),
+            entries=(self.filtro_ad_dest, self.filtro_ad_credor),
+            primary_btns=(btn_ad_filtrar,),
+            secondary_btns=(btn_ad_limpar,),
+        )
 
         tk.Button(
             search_bar,
-            text="🌐 Abrir Comprovante Oficial no Portal",
+            text="Abrir Comprovante Oficial no Portal",
             command=self.open_selected_ad_url,
             bg="#16A34A",
             fg="white",
@@ -10561,49 +10630,54 @@ class MonitoramentoApp:
         self.theme_tab_banners.append((header, diar_title, diar_stats))
 
         # Barra de Pesquisa de Diárias com ENTER
-        search_bar = tk.Frame(parent, bg="#F0FDFA", padx=10, pady=6, relief="solid", bd=1)
+        search_bar = tk.Frame(parent, bg=th["filter_bar_bg"], padx=10, pady=6)
         search_bar.pack(fill="x", padx=10, pady=(6, 4))
 
-        tk.Label(search_bar, text="Beneficiário / Servidor:", bg="#F0FDFA", font=("Segoe UI", 9, "bold"), fg="#115E59").pack(side="left", padx=(0, 4))
-        self.filtro_diaria_ben = tk.Entry(search_bar, width=25, font=("Segoe UI", 9), bg="#FFFFFF", relief="solid", bd=1)
+        lbl_d_ben = tk.Label(search_bar, text="Beneficiário / Servidor:", font=("Segoe UI", 9, "bold"))
+        lbl_d_ben.pack(side="left", padx=(0, 4))
+        self.filtro_diaria_ben = tk.Entry(search_bar, width=25, font=("Segoe UI", 9))
         self.filtro_diaria_ben.pack(side="left", padx=(0, 8))
         self.filtro_diaria_ben.bind("<Return>", lambda e: self.apply_diarias_filters())
         self.filtro_diaria_ben.bind("<KP_Enter>", lambda e: self.apply_diarias_filters())
         self.filtro_diaria_ben.bind("<KeyRelease>", lambda e: self.apply_diarias_filters())
 
-        tk.Label(search_bar, text="Destino:", bg="#F0FDFA", font=("Segoe UI", 9), fg="#115E59").pack(side="left", padx=(4, 4))
-        self.filtro_diaria_dest = tk.Entry(search_bar, width=18, font=("Segoe UI", 9), bg="#FFFFFF", relief="solid", bd=1)
+        lbl_d_dest = tk.Label(search_bar, text="Destino:", font=("Segoe UI", 9))
+        lbl_d_dest.pack(side="left", padx=(4, 4))
+        self.filtro_diaria_dest = tk.Entry(search_bar, width=18, font=("Segoe UI", 9))
         self.filtro_diaria_dest.pack(side="left", padx=(0, 8))
         self.filtro_diaria_dest.bind("<Return>", lambda e: self.apply_diarias_filters())
         self.filtro_diaria_dest.bind("<KP_Enter>", lambda e: self.apply_diarias_filters())
         self.filtro_diaria_dest.bind("<KeyRelease>", lambda e: self.apply_diarias_filters())
 
-        tk.Button(
+        btn_d_filtrar = tk.Button(
             search_bar,
             text="Filtrar Diárias [Enter]",
             command=self.apply_diarias_filters,
-            bg=th["btn_primary_bg"],
-            fg=th["btn_primary_fg"],
             font=("Segoe UI", 8, "bold"),
-            relief="flat",
             padx=10,
             pady=3,
             cursor="hand2",
-        ).pack(side="left", padx=4)
+        )
+        btn_d_filtrar.pack(side="left", padx=4)
 
-        tk.Button(
+        btn_d_limpar = tk.Button(
             search_bar,
             text="Limpar",
             command=self.clear_diarias_filters,
-            bg="#CCFBF1",
-            fg="#115E59",
             font=("Segoe UI", 8),
-            relief="solid",
-            bd=1,
             padx=8,
             pady=2,
             cursor="hand2",
-        ).pack(side="left", padx=4)
+        )
+        btn_d_limpar.pack(side="left", padx=4)
+
+        self._register_filter_bar(
+            search_bar,
+            labels=(lbl_d_ben, lbl_d_dest),
+            entries=(self.filtro_diaria_ben, self.filtro_diaria_dest),
+            primary_btns=(btn_d_filtrar,),
+            secondary_btns=(btn_d_limpar,),
+        )
 
         self.tree_diarias, self.diarias_headers = self.create_treeview(
             parent,
@@ -10655,10 +10729,11 @@ class MonitoramentoApp:
         self.nb_obras_conv.add(self.tab_obras, text="  Obras Públicas  ")
 
         # --- Sub-aba 1: Convênios & Entidades Filantrópicas ---
-        conv_bar = tk.Frame(self.tab_convenios, bg="#F8FAFC", padx=10, pady=6, relief="solid", bd=1)
+        conv_bar = tk.Frame(self.tab_convenios, bg=th["filter_bar_bg"], padx=10, pady=6)
         conv_bar.pack(fill="x", padx=10, pady=(6, 4))
 
-        tk.Label(conv_bar, text="Tipo:", bg="#F8FAFC", font=("Segoe UI", 9, "bold"), fg="#1E293B").pack(side="left", padx=(0, 4))
+        lbl_c_tipo = tk.Label(conv_bar, text="Tipo:", font=("Segoe UI", 9, "bold"))
+        lbl_c_tipo.pack(side="left", padx=(0, 4))
         self.filtro_conv_tipo = ttk.Combobox(
             conv_bar,
             values=["Todos", "Concedidos a Entidades (APAC/OSCs)", "Recebidos pela Prefeitura"],
@@ -10670,48 +10745,51 @@ class MonitoramentoApp:
         self.filtro_conv_tipo.pack(side="left", padx=(0, 10))
         self.filtro_conv_tipo.bind("<<ComboboxSelected>>", lambda _e: self.apply_convenios_filters())
 
-        tk.Label(conv_bar, text="Entidade / Nº / Objeto:", bg="#F8FAFC", font=("Segoe UI", 9, "bold"), fg="#1E293B").pack(side="left", padx=(0, 4))
-        self.filtro_conv_termo = tk.Entry(conv_bar, width=28, font=("Segoe UI", 9), bg="#FFFFFF", relief="solid", bd=1)
+        lbl_c_termo = tk.Label(conv_bar, text="Entidade / Nº / Objeto:", font=("Segoe UI", 9, "bold"))
+        lbl_c_termo.pack(side="left", padx=(0, 4))
+        self.filtro_conv_termo = tk.Entry(conv_bar, width=28, font=("Segoe UI", 9))
         self.filtro_conv_termo.pack(side="left", padx=(0, 8))
         self.filtro_conv_termo.bind("<Return>", lambda _e: self.apply_convenios_filters())
         self.filtro_conv_termo.bind("<KP_Enter>", lambda _e: self.apply_convenios_filters())
         self.filtro_conv_termo.bind("<KeyRelease>", lambda _e: self.apply_convenios_filters())
 
-        tk.Button(
+        btn_c_filtrar = tk.Button(
             conv_bar,
             text="Filtrar [Enter]",
             command=self.apply_convenios_filters,
-            bg=th["btn_primary_bg"],
-            fg=th["btn_primary_fg"],
             font=("Segoe UI", 8, "bold"),
-            relief="flat",
             padx=10,
             pady=3,
             cursor="hand2",
-        ).pack(side="left", padx=4)
+        )
+        btn_c_filtrar.pack(side="left", padx=4)
 
-        tk.Button(
+        btn_c_limpar = tk.Button(
             conv_bar,
             text="Limpar",
             command=self.clear_convenios_filters,
-            bg="#E2E8F0",
-            fg="#334155",
             font=("Segoe UI", 8),
-            relief="solid",
-            bd=1,
             padx=8,
             pady=2,
             cursor="hand2",
-        ).pack(side="left", padx=4)
+        )
+        btn_c_limpar.pack(side="left", padx=4)
 
         self.convenios_stats_var = tk.StringVar(value="")
-        tk.Label(
+        lbl_c_stats = tk.Label(
             conv_bar,
             textvariable=self.convenios_stats_var,
-            bg="#F8FAFC",
-            fg="#0F172A",
             font=("Segoe UI", 8, "bold"),
-        ).pack(side="right", padx=6)
+        )
+        lbl_c_stats.pack(side="right", padx=6)
+
+        self._register_filter_bar(
+            conv_bar,
+            labels=(lbl_c_tipo, lbl_c_termo, lbl_c_stats),
+            entries=(self.filtro_conv_termo,),
+            primary_btns=(btn_c_filtrar,),
+            secondary_btns=(btn_c_limpar,),
+        )
 
         self.tree_convenios, self.convenios_headers = self.create_treeview(
             self.tab_convenios,
@@ -10730,42 +10808,46 @@ class MonitoramentoApp:
         self.tree_convenios.bind("<Double-1>", self.open_convenio_details)
 
         # --- Sub-aba 2: Obras Públicas ---
-        search_bar = tk.Frame(self.tab_obras, bg="#F8FAFC", padx=10, pady=6, relief="solid", bd=1)
+        search_bar = tk.Frame(self.tab_obras, bg=th["filter_bar_bg"], padx=10, pady=6)
         search_bar.pack(fill="x", padx=10, pady=(6, 4))
 
-        tk.Label(search_bar, text="Termo / Objeto / Contratado:", bg="#F8FAFC", font=("Segoe UI", 9, "bold"), fg="#1E293B").pack(side="left", padx=(0, 4))
-        self.filtro_obra_termo = tk.Entry(search_bar, width=32, font=("Segoe UI", 9), bg="#FFFFFF", relief="solid", bd=1)
+        lbl_o_termo = tk.Label(search_bar, text="Termo / Objeto / Contratado:", font=("Segoe UI", 9, "bold"))
+        lbl_o_termo.pack(side="left", padx=(0, 4))
+        self.filtro_obra_termo = tk.Entry(search_bar, width=32, font=("Segoe UI", 9))
         self.filtro_obra_termo.pack(side="left", padx=(0, 8))
         self.filtro_obra_termo.bind("<Return>", lambda e: self.apply_obras_filters())
         self.filtro_obra_termo.bind("<KP_Enter>", lambda e: self.apply_obras_filters())
         self.filtro_obra_termo.bind("<KeyRelease>", lambda e: self.apply_obras_filters())
 
-        tk.Button(
+        btn_o_filtrar = tk.Button(
             search_bar,
             text="Filtrar [Enter]",
             command=self.apply_obras_filters,
-            bg=th["btn_primary_bg"],
-            fg=th["btn_primary_fg"],
             font=("Segoe UI", 8, "bold"),
-            relief="flat",
             padx=10,
             pady=3,
             cursor="hand2",
-        ).pack(side="left", padx=4)
+        )
+        btn_o_filtrar.pack(side="left", padx=4)
 
-        tk.Button(
+        btn_o_limpar = tk.Button(
             search_bar,
             text="Limpar",
             command=self.clear_obras_filters,
-            bg="#E2E8F0",
-            fg="#334155",
             font=("Segoe UI", 8),
-            relief="solid",
-            bd=1,
             padx=8,
             pady=2,
             cursor="hand2",
-        ).pack(side="left", padx=4)
+        )
+        btn_o_limpar.pack(side="left", padx=4)
+
+        self._register_filter_bar(
+            search_bar,
+            labels=(lbl_o_termo,),
+            entries=(self.filtro_obra_termo,),
+            primary_btns=(btn_o_filtrar,),
+            secondary_btns=(btn_o_limpar,),
+        )
 
         self.tree_obras, self.obras_headers = self.create_treeview(
             self.tab_obras,
@@ -10809,42 +10891,46 @@ class MonitoramentoApp:
         veic_stats.pack(side="right")
         self.theme_tab_banners.append((header, veic_title, veic_stats))
 
-        search_bar = tk.Frame(parent, bg="#EFF6FF", padx=10, pady=6, relief="solid", bd=1)
+        search_bar = tk.Frame(parent, bg=th["filter_bar_bg"], padx=10, pady=6)
         search_bar.pack(fill="x", padx=10, pady=(6, 4))
 
-        tk.Label(search_bar, text="Placa / Modelo / Secretaria:", bg="#EFF6FF", font=("Segoe UI", 9, "bold"), fg="#1E40AF").pack(side="left", padx=(0, 4))
-        self.filtro_veiculo_termo = tk.Entry(search_bar, width=32, font=("Segoe UI", 9), bg="#FFFFFF", relief="solid", bd=1)
+        lbl_v_termo = tk.Label(search_bar, text="Placa / Modelo / Secretaria:", font=("Segoe UI", 9, "bold"))
+        lbl_v_termo.pack(side="left", padx=(0, 4))
+        self.filtro_veiculo_termo = tk.Entry(search_bar, width=32, font=("Segoe UI", 9))
         self.filtro_veiculo_termo.pack(side="left", padx=(0, 8))
         self.filtro_veiculo_termo.bind("<Return>", lambda e: self.apply_veiculos_filters())
         self.filtro_veiculo_termo.bind("<KP_Enter>", lambda e: self.apply_veiculos_filters())
         self.filtro_veiculo_termo.bind("<KeyRelease>", lambda e: self.apply_veiculos_filters())
 
-        tk.Button(
+        btn_v_filtrar = tk.Button(
             search_bar,
             text="Filtrar Veículos [Enter]",
             command=self.apply_veiculos_filters,
-            bg=th["btn_primary_bg"],
-            fg=th["btn_primary_fg"],
             font=("Segoe UI", 8, "bold"),
-            relief="flat",
             padx=10,
             pady=3,
             cursor="hand2",
-        ).pack(side="left", padx=4)
+        )
+        btn_v_filtrar.pack(side="left", padx=4)
 
-        tk.Button(
+        btn_v_limpar = tk.Button(
             search_bar,
             text="Limpar",
             command=self.clear_veiculos_filters,
-            bg="#DBEAFE",
-            fg="#1E40AF",
             font=("Segoe UI", 8),
-            relief="solid",
-            bd=1,
             padx=8,
             pady=2,
             cursor="hand2",
-        ).pack(side="left", padx=4)
+        )
+        btn_v_limpar.pack(side="left", padx=4)
+
+        self._register_filter_bar(
+            search_bar,
+            labels=(lbl_v_termo,),
+            entries=(self.filtro_veiculo_termo,),
+            primary_btns=(btn_v_filtrar,),
+            secondary_btns=(btn_v_limpar,),
+        )
 
         self.tree_veiculos, self.veiculos_headers = self.create_treeview(
             parent,
@@ -11488,17 +11574,18 @@ class MonitoramentoApp:
             return
         item = self.displayed_convenios[idx]
 
+        th = self.theme
         win = tk.Toplevel(self.root)
         win.title(f"Convênio / Parceria: Nº {item.get('numeroconvenio', '')}")
         win.geometry("860x620")
-        win.configure(bg="#F8FAFC")
+        win.configure(bg=th["window_bg"])
 
-        txt = ScrolledText(win, wrap="word", font=("Segoe UI", 10), bg="#FFFFFF", fg="#1E293B", padx=16, pady=14)
+        txt = ScrolledText(win, wrap="word", font=("Segoe UI", 10), bg=th["card_bg"], fg=th["card_value"], padx=16, pady=14, relief="flat", bd=1)
         txt.pack(fill="both", expand=True, padx=12, pady=10)
 
-        txt.tag_config("h1", font=("Segoe UI", 12, "bold"), foreground="#0C2539", spacing3=6)
-        txt.tag_config("b", font=("Segoe UI", 10, "bold"), foreground="#0F172A")
-        txt.tag_config("v", font=("Segoe UI", 10), foreground="#334155", spacing3=4)
+        txt.tag_config("h1", font=("Segoe UI", 11, "bold"), foreground=th["btn_primary_bg"], spacing3=6)
+        txt.tag_config("b", font=("Segoe UI", 10, "bold"), foreground=th["card_value"])
+        txt.tag_config("v", font=("Segoe UI", 10), foreground=th["card_title"], spacing3=4)
 
         tipo_desc = "Concedido a Entidade / OSC (Fomento / Colaboração)" if item.get("tipo") == "Concedido" else "Recebido pela Prefeitura (Convênio / Repasse)"
         ben = clean_text(item.get("beneficiario") or item.get("instit") or "Não informado")
@@ -11536,11 +11623,11 @@ class MonitoramentoApp:
         if item.get("documentos_resumo"):
             txt.insert("end", "\nDOCUMENTOS / ANEXOS NO PORTAL:\n", "h1")
             for doc in str(item.get("documentos_resumo")).split(" | "):
-                txt.insert("end", f"📄 {doc}\n", "v")
+                txt.insert("end", f"• {doc}\n", "v")
 
         txt.configure(state="disabled")
 
-        btn_bar = tk.Frame(win, bg="#F8FAFC", padx=12, pady=10)
+        btn_bar = tk.Frame(win, bg=th["window_bg"], padx=12, pady=10)
         btn_bar.pack(fill="x")
 
         base = portal_base_for(item.get("orgao"))
@@ -11550,10 +11637,10 @@ class MonitoramentoApp:
 
         tk.Button(
             btn_bar,
-            text="🌐 Abrir no Portal da Transparência",
+            text="Abrir no Portal da Transparência",
             command=lambda: webbrowser.open(url),
-            bg="#0C2539",
-            fg="#FFFFFF",
+            bg=th["btn_primary_bg"],
+            fg=th["btn_primary_fg"],
             font=("Segoe UI", 9, "bold"),
             relief="flat",
             padx=12,
@@ -11565,12 +11652,13 @@ class MonitoramentoApp:
             btn_bar,
             text="Fechar",
             command=win.destroy,
-            bg="#E2E8F0",
-            fg="#334155",
+            bg=th["card_bg"],
+            fg=th["card_title"],
             font=("Segoe UI", 9),
-            relief="flat",
+            relief="solid",
+            bd=1,
             padx=12,
-            pady=5,
+            pady=4,
             cursor="hand2",
         ).pack(side="right")
 
@@ -11582,53 +11670,68 @@ class MonitoramentoApp:
             return
         item = self.displayed_obras[idx]
 
+        th = self.theme
         win = tk.Toplevel(self.root)
         win.title(f"Obra Pública: Nº {item.get('numeroobra', '')}")
         win.geometry("820x560")
-        win.configure(bg="#F8FAFC")
+        win.configure(bg=th["window_bg"])
 
-        txt = ScrolledText(win, wrap="word", font=("Segoe UI", 10), bg="#FFFFFF", fg="#1E293B", padx=16, pady=14)
+        txt = ScrolledText(win, wrap="word", font=("Segoe UI", 10), bg=th["card_bg"], fg=th["card_value"], padx=16, pady=14, relief="flat", bd=1)
         txt.pack(fill="both", expand=True, padx=12, pady=10)
 
-        txt.tag_config("h1", font=("Segoe UI", 12, "bold"), foreground="#334155", spacing3=6)
-        txt.tag_config("b", font=("Segoe UI", 10, "bold"), foreground="#0F172A")
-        txt.tag_config("v", font=("Segoe UI", 10), foreground="#334155", spacing3=4)
+        txt.tag_config("h1", font=("Segoe UI", 11, "bold"), foreground=th["btn_primary_bg"], spacing3=6)
+        txt.tag_config("b", font=("Segoe UI", 10, "bold"), foreground=th["card_value"])
+        txt.tag_config("v", font=("Segoe UI", 10), foreground=th["card_title"], spacing3=4)
 
         txt.insert("end", "DETALHAMENTO DA OBRA PÚBLICA\n", "h1")
-        txt.insert("end", f"Nº da Obra: ", "b")
+        txt.insert("end", "Nº da Obra: ", "b")
         txt.insert("end", f"{item.get('numeroobra', '')}\n", "v")
-        txt.insert("end", f"Processo Licitatório: ", "b")
+        txt.insert("end", "Processo Licitatório: ", "b")
         txt.insert("end", f"{item.get('processo', '')}\n", "v")
-        txt.insert("end", f"Empresa Contratada: ", "b")
+        txt.insert("end", "Empresa Contratada: ", "b")
         txt.insert("end", f"{item.get('contratado', '')}\n", "v")
-        txt.insert("end", f"Valor Total Contratado: ", "b")
+        txt.insert("end", "Valor Total Contratado: ", "b")
         txt.insert("end", f"{format_amount(item.get('valor'))}\n", "v")
-        txt.insert("end", f"Valor Total Medido: ", "b")
+        txt.insert("end", "Valor Total Medido: ", "b")
         txt.insert("end", f"{format_amount(item.get('valormedicao'))}\n", "v")
-        txt.insert("end", f"Percentual de Execução: ", "b")
+        txt.insert("end", "Percentual de Execução: ", "b")
         txt.insert("end", f"{item.get('percentual', '')}\n", "v")
-        txt.insert("end", f"Situação: ", "b")
+        txt.insert("end", "Situação: ", "b")
         txt.insert("end", f"{item.get('situacao', '')}\n\n", "v")
 
         txt.insert("end", "OBJETO DA OBRA:\n", "h1")
         txt.insert("end", f"{item.get('objeto', 'Não informado')}\n", "v")
 
-        btn_bar = tk.Frame(win, bg="#F8FAFC", padx=12, pady=10)
+        btn_bar = tk.Frame(win, bg=th["window_bg"], padx=12, pady=10)
         btn_bar.pack(fill="x")
 
         url = "https://transparencia.pmpirapora.contassconsultoria.com.br/obras/getsearchobras"
         tk.Button(
             btn_bar,
-            text="🌐 Abrir Obras no Portal da Transparência",
+            text="Abrir Obras no Portal da Transparência",
             command=lambda: webbrowser.open(url),
-            bg="#334155",
-            fg="white",
+            bg=th["btn_primary_bg"],
+            fg=th["btn_primary_fg"],
             font=("Segoe UI", 9, "bold"),
             relief="flat",
             padx=14,
-            pady=6,
+            pady=5,
             cursor="hand2",
         ).pack(side="left")
+
+        tk.Button(
+            btn_bar,
+            text="Fechar",
+            command=win.destroy,
+            bg=th["card_bg"],
+            fg=th["card_title"],
+            font=("Segoe UI", 9),
+            relief="solid",
+            bd=1,
+            padx=12,
+            pady=4,
+            cursor="hand2",
+        ).pack(side="right")
 
     def open_veiculo_details(self, _event=None):
         if not hasattr(self, "tree_veiculos") or not self.tree_veiculos.selection():

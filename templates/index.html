@@ -67,7 +67,7 @@
       --ink: #eef6f7;
       --ink-inverse: #0c2539;
       --ink-secondary: #b4d7d8;
-      --ink-muted: #598dac;
+      --ink-muted: #8cb8d0;
       --header-bg: rgba(12, 37, 57, 0.95);
       --header-fg: #eef6f7;
       --header-sub: #b4d7d8;
@@ -166,7 +166,7 @@
 
     body {
       font-family: var(--font-sans);
-      font-weight: 300;
+      font-weight: 400;
       background: var(--bg);
       color: var(--ink);
       line-height: 1.45;
@@ -693,6 +693,7 @@
 
     td.col-mono {
       font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
       font-size: 0.8rem;
       color: var(--ink-secondary);
     }
@@ -1406,6 +1407,7 @@
       try {
         const cfg = TAB_CONFIG[tabKey];
         const res = await fetch(cfg.endpoint);
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const data = await res.json();
         currentRows = Array.isArray(data) ? data : (data.items || data.dados || data.areas || []);
         if ((tabKey === "shows" || tabKey === "artistas") && showsBanner) {
@@ -1413,8 +1415,15 @@
         }
         applyFilter();
       } catch (e) {
-        body.innerHTML = '<tr><td class="state-msg" colspan="10">Não foi possível carregar os dados desta seção.</td></tr>';
+        body.innerHTML = '<tr><td class="state-msg" colspan="10">Não foi possível carregar os dados desta seção. <button class="btn-primary" type="button" style="margin-left:10px;padding:4px 10px;font-size:0.78rem;" onclick="loadTab(currentTab)">Tentar novamente</button></td></tr>';
       }
+    }
+
+    function clearSearchAndRender() {
+      const box = document.getElementById("search-box");
+      if (box) box.value = "";
+      applyFilter();
+      if (box) box.focus();
     }
 
     function applyFilter() {
@@ -1464,7 +1473,11 @@
       }).join("")}</tr>`;
 
       if (!filteredRows.length) {
-        body.innerHTML = `<tr><td class="state-msg" colspan="${cfg.cols.length}">Nenhum registro encontrado para os critérios atuais.</td></tr>`;
+        const q = (document.getElementById("search-box").value || "").trim();
+        const clearBtn = q
+          ? ' <button class="btn-primary" type="button" style="margin-left:10px;padding:4px 10px;font-size:0.78rem;" onclick="clearSearchAndRender()">Limpar busca</button>'
+          : "";
+        body.innerHTML = `<tr><td class="state-msg" colspan="${cfg.cols.length}">Nenhum registro encontrado para os critérios atuais.${clearBtn}</td></tr>`;
         return;
       }
 
