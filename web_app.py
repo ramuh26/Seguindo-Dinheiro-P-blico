@@ -5,10 +5,13 @@ Servidor Flask para consulta online dos dados coletados no banco SQLite local (f
 Compatível com qualquer município configurado via config_cidade.json.
 """
 
+import io
 import json
 import os
+import re
 import sqlite3
 import sys
+from datetime import datetime
 from pathlib import Path
 from flask import Flask, jsonify, render_template, request, send_file
 
@@ -72,10 +75,14 @@ def _paginate_params():
         page = max(1, int(request.args.get("page", 1)))
     except ValueError:
         page = 1
-    try:
-        per_page = min(200, max(10, int(request.args.get("per_page", 50))))
-    except ValueError:
-        per_page = 50
+    raw_per_page = (request.args.get("per_page") or "").strip().lower()
+    if raw_per_page == "all":
+        per_page = 10000
+    else:
+        try:
+            per_page = min(10000, max(10, int(raw_per_page or 5000)))
+        except ValueError:
+            per_page = 5000
     return page, per_page, (page - 1) * per_page
 
 
@@ -657,6 +664,704 @@ def api_fluxo_dinheiro():
         })
     finally:
         conn.close()
+
+
+@app.route("/api/capa-cidadao")
+def api_capa_cidadao():
+    """Resumo em linguagem simples para o cidadão comum ('De cada R$ 100' + equivalências)."""
+    import auditoria_valores
+
+    city = load_city_info()
+    tax_data = auditoria_valores.summarize_tax_destination(DB_PATH)
+    areas = tax_data.get("areas") or []
+    total_pago = sum(float(a.get("total_pago") or a.get("pago") or 0) for a in areas)
+
+    breakdown = []
+    for a in areas[:7]:
+        val = float(a.get("total_pago") or a.get("pago") or 0)
+        if val <= 0:
+            continue
+        pct = (val / total_pago * 100.0) if total_pago > 0 else 0.0
+        breakdown.append({
+            "area": a.get("area") or "Outras áreas",
+            "valor": val,
+            "por_100": round(pct, 1),
+            "qtd": int(a.get("qtd") or a.get("count") or 0),
+        })
+
+    if total_pago > 0 and breakdown:
+        shown_sum = sum(b["valor"] for b in breakdown)
+        rest = max(0.0, total_pago - shown_sum)
+        if rest > 0.01:
+            breakdown.append({
+                "area": "Demais áreas municipais",
+                "valor": rest,
+                "por_100": round(rest / total_pago * 100.0, 1),
+                "qtd": 0,
+            })
+
+    equivalencias = []
+    if total_pago > 0:
+        equivalencias = [
+            {"label": "Cestas básicas (ref. R$ 250)", "qtd": int(total_pago // 250), "icone": "cesta"},
+            {"label": "Consultas médicas básicas (ref. R$ 150)", "qtd": int(total_pago // 150), "icone": "saude"},
+            {"label": "Kits escolares anuais (ref. R$ 180)", "qtd": int(total_pago // 180), "icone": "escola"},
+        ]
+
+    highlights = {"contratos_qtd": 0, "alertas_qtd": 0, "diarias_total": 0.0, "diarias_qtd": 0, "maior_contrato": None}
+    if DB_PATH.exists():
+        conn = get_db()
+        try:
+            if _table_exists(conn, "contracts"):
+                highlights["contratos_qtd"] = conn.execute("SELECT COUNT(*) FROM contracts").fetchone()[0]
+                top_c = conn.execute(
+                    "SELECT supplier, cnpj, amount, object_text FROM contracts ORDER BY amount DESC LIMIT 1"
+                ).fetchone()
+                if top_c:
+                    highlights["maior_contrato"] = dict(top_c)
+            if _table_exists(conn, "alerts"):
+                highlights["alertas_qtd"] = conn.execute("SELECT COUNT(*) FROM alerts").fetchone()[0]
+            if _table_exists(conn, "diarias"):
+                row_d = conn.execute("SELECT COUNT(*), COALESCE(SUM(totalvalorpago), 0) FROM diarias").fetchone()
+                highlights["diarias_qtd"] = int(row_d[0] or 0)
+                highlights["diarias_total"] = float(row_d[1] or 0.0)
+        finally:
+            conn.close()
+
+    return jsonify({
+        "ok": True,
+        "city": city,
+        "total_pago": total_pago,
+        "breakdown": breakdown,
+        "equivalencias": equivalencias,
+        "highlights": highlights,
+    })
+
+
+def _parse_date_to_iso(raw_text) -> str:
+    """Normaliza datas DD/MM/YYYY, YYYY-MM-DD, MM/YYYY ou YYYY para chave ordenável YYYY-MM-DD."""
+    s = str(raw_text or "").strip()
+    if not s:
+        return "9999-99-99"
+    m = re.match(r"^(\d{4})-(\d{2})-(\d{2})", s)
+    if m:
+        return f"{m.group(1)}-{m.group(2)}-{m.group(3)}"
+    m = re.match(r"^(\d{2})/(\d{2})/(\d{4})", s)
+    if m:
+        return f"{m.group(3)}-{m.group(2)}-{m.group(1)}"
+    m = re.match(r"^(\d{2})/(\d{4})$", s)
+    if m:
+        return f"{m.group(2)}-{m.group(1)}-01"
+    m = re.match(r"^(\d{4})$", s)
+    if m:
+        return f"{m.group(1)}-01-01"
+    return "9999-99-99"
+
+
+def _ensure_intel_tables_only(conn: sqlite3.Connection) -> None:
+    """Garante apenas as tabelas intel_api_cache e supplier_intel sem depender de FTS5."""
+    conn.execute("""
+        CREATE TABLE IF NOT EXISTS intel_api_cache (
+            cache_key TEXT PRIMARY KEY,
+            provider TEXT NOT NULL,
+            payload_json TEXT NOT NULL,
+            fetched_at TEXT NOT NULL
+        )
+    """)
+    conn.execute("""
+        CREATE TABLE IF NOT EXISTS supplier_intel (
+            cnpj TEXT PRIMARY KEY,
+            razao_social TEXT,
+            nome_fantasia TEXT,
+            situacao_cadastral TEXT,
+            data_inicio_atividade TEXT,
+            capital_social REAL,
+            porte TEXT,
+            cnae_principal_codigo TEXT,
+            cnae_principal_descricao TEXT,
+            cep TEXT,
+            municipio TEXT,
+            uf TEXT,
+            logradouro TEXT,
+            qsa_json TEXT,
+            provider TEXT,
+            raw_json TEXT,
+            updated_at TEXT
+        )
+    """)
+    conn.commit()
+
+
+def _load_local_supplier_profile(conn: sqlite3.Connection, cnpj: str) -> dict | None:
+    if not cnpj or not _table_exists(conn, "supplier_intel"):
+        return None
+    row = conn.execute("SELECT * FROM supplier_intel WHERE cnpj = ?", (cnpj,)).fetchone()
+    if not row:
+        return None
+    d = dict(row)
+    try:
+        qsa = json.loads(d.get("qsa_json") or "[]")
+    except Exception:
+        qsa = []
+    return {
+        "cnpj": d.get("cnpj") or cnpj,
+        "razao_social": d.get("razao_social") or "",
+        "nome_fantasia": d.get("nome_fantasia") or "",
+        "situacao_cadastral": d.get("situacao_cadastral") or "",
+        "data_inicio_atividade": d.get("data_inicio_atividade") or "",
+        "capital_social": float(d.get("capital_social") or 0.0),
+        "porte": d.get("porte") or "",
+        "cnae_principal_codigo": d.get("cnae_principal_codigo") or "",
+        "cnae_principal_descricao": d.get("cnae_principal_descricao") or "",
+        "cep": d.get("cep") or "",
+        "municipio": d.get("municipio") or "",
+        "uf": d.get("uf") or "",
+        "logradouro": d.get("logradouro") or "",
+        "qsa": qsa,
+        "provider": d.get("provider") or "Cache Local",
+        "source_url": f"https://brasilapi.com.br/api/cnpj/v1/{cnpj}",
+    }
+
+
+def _find_cnpj_for_entity(conn: sqlite3.Connection, entidade: str, doc: str) -> str:
+    import intel_br_apis
+
+    clean = intel_br_apis.sanitize_cnpj(doc)
+    if clean:
+        return clean
+    if not entidade:
+        return ""
+    term = f"%{entidade}%"
+    if _table_exists(conn, "contracts"):
+        r = conn.execute(
+            "SELECT cnpj FROM contracts WHERE COALESCE(supplier, '') LIKE ? AND COALESCE(cnpj, '') != '' LIMIT 1",
+            (term,),
+        ).fetchone()
+        if r:
+            clean = intel_br_apis.sanitize_cnpj(r[0])
+            if clean:
+                return clean
+    if _table_exists(conn, "public_expenses"):
+        r = conn.execute(
+            "SELECT cnpj_cpf FROM public_expenses WHERE COALESCE(creditor, '') LIKE ? AND COALESCE(cnpj_cpf, '') != '' LIMIT 1",
+            (term,),
+        ).fetchone()
+        if r:
+            clean = intel_br_apis.sanitize_cnpj(r[0])
+            if clean:
+                return clean
+    return ""
+
+
+def _collect_entity_records(conn: sqlite3.Connection, entidade: str, doc: str) -> dict:
+    """Coleta contratos, despesas, diárias e alertas vinculados a uma entidade/CNPJ."""
+    term_name = f"%{entidade}%" if entidade else ""
+    term_doc = f"%{doc}%" if doc else ""
+
+    def _match(name_col, doc_col=None):
+        parts, prms = [], []
+        if doc and doc_col:
+            parts.append(f"COALESCE({doc_col}, '') LIKE ?")
+            prms.append(term_doc)
+        if entidade:
+            parts.append(f"COALESCE({name_col}, '') LIKE ?")
+            prms.append(term_name)
+        return "(" + " OR ".join(parts) + ")", prms
+
+    contratos = []
+    if _table_exists(conn, "contracts"):
+        w, p = _match("supplier", "cnpj")
+        contratos = [dict(r) for r in conn.execute(f"SELECT * FROM contracts WHERE {w} ORDER BY amount DESC LIMIT 40", p).fetchall()]
+
+    despesas = []
+    if _table_exists(conn, "public_expenses"):
+        parts, prms = [], []
+        if doc:
+            parts.append("COALESCE(cnpj_cpf, '') LIKE ?")
+            prms.append(term_doc)
+        if entidade:
+            parts.append("COALESCE(creditor, '') LIKE ?")
+            prms.append(term_name)
+            exp_cols = {r[1] for r in conn.execute("PRAGMA table_info(public_expenses)").fetchall()}
+            if "quem_destinou" in exp_cols:
+                parts.append("COALESCE(quem_destinou, '') LIKE ?")
+                prms.append(term_name)
+        w, p = "(" + " OR ".join(parts) + ")", prms
+        despesas = [dict(r) for r in conn.execute(f"SELECT * FROM public_expenses WHERE {w} ORDER BY amount_pago DESC LIMIT 40", p).fetchall()]
+
+    alertas = []
+    if _table_exists(conn, "alerts") and entidade:
+        alertas = [dict(r) for r in conn.execute(
+            "SELECT * FROM alerts WHERE COALESCE(entity, '') LIKE ? LIMIT 25",
+            (term_name,),
+        ).fetchall()]
+
+    diarias = []
+    if _table_exists(conn, "diarias") and entidade:
+        diarias = [dict(r) for r in conn.execute(
+            "SELECT * FROM diarias WHERE COALESCE(beneficiario, '') LIKE ? LIMIT 25",
+            (term_name,),
+        ).fetchall()]
+
+    return {
+        "contratos": contratos,
+        "despesas": despesas,
+        "alertas": alertas,
+        "diarias": diarias,
+        "totals": {
+            "contratos_qtd": len(contratos),
+            "contratos_valor": sum(float(c.get("amount") or 0) for c in contratos),
+            "despesas_qtd": len(despesas),
+            "despesas_valor": sum(float(d.get("amount_pago") or 0) for d in despesas),
+            "alertas_qtd": len(alertas),
+        },
+    }
+
+
+def _build_forensic_timeline(records: dict, profile: dict | None = None) -> list:
+    """Monta linha do tempo forense cronológica (Abertura -> Contratos/Aditivos -> Pagamentos -> Diárias -> Alertas)."""
+    events = []
+    if profile and profile.get("data_inicio_atividade"):
+        abertura = str(profile.get("data_inicio_atividade"))
+        events.append({
+            "data": abertura,
+            "sort_key": _parse_date_to_iso(abertura),
+            "tipo": "abertura",
+            "tipo_label": "Abertura CNPJ",
+            "titulo": f"Início das atividades — {profile.get('razao_social') or profile.get('cnpj')}",
+            "detalhe": f"Situação: {profile.get('situacao_cadastral') or 'N/D'} · Capital: R$ {float(profile.get('capital_social') or 0):,.2f}",
+            "valor": 0.0,
+            "fonte": profile.get("provider") or "Receita Federal",
+            "url": profile.get("source_url") or "",
+        })
+
+    for c in records.get("contratos") or []:
+        dt = c.get("date_text") or c.get("year") or ""
+        adit = (c.get("additives_summary") or "").strip()
+        det = (c.get("object_text") or "")[:140]
+        if adit:
+            det = f"{det} | Aditivos: {adit[:80]}"
+        events.append({
+            "data": str(dt or "S/D"),
+            "sort_key": _parse_date_to_iso(dt),
+            "tipo": "contrato",
+            "tipo_label": "Contrato",
+            "titulo": f"Contrato {c.get('number') or 'S/N'} ({c.get('modality') or 'Licitação'})",
+            "detalhe": det,
+            "valor": float(c.get("amount") or 0.0),
+            "fonte": c.get("organ") or c.get("organ_name") or c.get("source") or "Portal Oficial",
+            "url": c.get("url") or c.get("source_url") or "",
+        })
+
+    for d in records.get("despesas") or []:
+        dt = d.get("date_text") or d.get("year") or ""
+        events.append({
+            "data": str(dt or "S/D"),
+            "sort_key": _parse_date_to_iso(dt),
+            "tipo": "pagamento",
+            "tipo_label": "Pagamento",
+            "titulo": f"Empenho {d.get('number') or 'S/N'} — {d.get('orgao') or d.get('quem_destinou') or 'Despesa Pública'}",
+            "detalhe": str(d.get("descricao") or d.get("historico") or "")[:140],
+            "valor": float(d.get("amount_pago") or d.get("amount_empenhado") or 0.0),
+            "fonte": d.get("source") or "Portal da Transparência",
+            "url": d.get("url") or "",
+        })
+
+    for dr in records.get("diarias") or []:
+        dt = dr.get("dtinicial") or dr.get("year") or ""
+        events.append({
+            "data": str(dt or "S/D"),
+            "sort_key": _parse_date_to_iso(dt),
+            "tipo": "diaria",
+            "tipo_label": "Diária",
+            "titulo": f"Viagem para {dr.get('destino') or 'Destino não informado'}",
+            "detalhe": str(dr.get("objetivo") or dr.get("cargofuncao") or "")[:140],
+            "valor": float(dr.get("totalvalorpago") or dr.get("valorpago") or 0.0),
+            "fonte": dr.get("orgao") or "Portal de Diárias",
+            "url": dr.get("url") or "",
+        })
+
+    for a in records.get("alertas") or []:
+        dt = a.get("created_at") or ""
+        events.append({
+            "data": str(dt[:10] if dt else "Auditoria"),
+            "sort_key": _parse_date_to_iso(dt) if dt else "9998-12-31",
+            "tipo": "alerta",
+            "tipo_label": f"Sinal ({a.get('level') or 'ATENÇÃO'})",
+            "titulo": str(a.get("alert_type") or a.get("rule") or "Sinal de atenção"),
+            "detalhe": str(a.get("reason") or "")[:160],
+            "valor": 0.0,
+            "fonte": "Radar Forense S.D.P",
+            "url": a.get("url") or "",
+        })
+
+    events.sort(key=lambda e: e["sort_key"])
+    return events
+
+
+@app.route("/api/raio-x-cnpj")
+def api_raio_x_cnpj():
+    """Consulta CNPJ + QSA (BrasilAPI/ReceitaWS com cache SQLite) e cruza sócios/idade/endereço."""
+    import intel_br_apis
+
+    entidade = (request.args.get("entidade") or "").strip()
+    raw_cnpj = (request.args.get("cnpj") or request.args.get("doc") or "").strip()
+    force_refresh = request.args.get("refresh") in ("1", "true", "sim")
+
+    if not DB_PATH.exists():
+        return jsonify({"ok": False, "error": "Banco de dados local não encontrado."}), 404
+
+    conn = get_db()
+    try:
+        _ensure_intel_tables_only(conn)
+        cnpj = _find_cnpj_for_entity(conn, entidade, raw_cnpj)
+        if not cnpj:
+            return jsonify({
+                "ok": True,
+                "found": False,
+                "cnpj": "",
+                "message": "Nenhum CNPJ de 14 dígitos encontrado para esta entidade (pode ser pessoa física ou registro sem documento).",
+                "profile": None,
+                "risks": [],
+                "shared_partners": [],
+            })
+
+        client = intel_br_apis.BrazilPublicIntelClient(conn=conn)
+        profile = client.fetch_cnpj_profile(cnpj, force_refresh=force_refresh)
+        offline_fallback = False
+        if not profile:
+            profile = _load_local_supplier_profile(conn, cnpj)
+            offline_fallback = profile is not None
+
+        if not profile:
+            return jsonify({
+                "ok": True,
+                "found": False,
+                "cnpj": cnpj,
+                "message": "Não foi possível consultar o CNPJ na BrasilAPI/ReceitaWS agora (sem internet ou limite de requisições).",
+                "profile": None,
+                "risks": [],
+                "shared_partners": [],
+            })
+
+        # Carrega outros perfis já em cache no banco local para cruzar sócios e endereços em comum
+        all_profiles = [profile]
+        if _table_exists(conn, "supplier_intel"):
+            for r in conn.execute("SELECT * FROM supplier_intel WHERE cnpj != ? LIMIT 300", (cnpj,)).fetchall():
+                other = _load_local_supplier_profile(conn, r["cnpj"])
+                if other:
+                    all_profiles.append(other)
+
+        records = _collect_entity_records(conn, entidade or profile.get("razao_social") or "", cnpj)
+        risks = intel_br_apis.analyze_supplier_risks(all_profiles, records["contratos"])
+
+        # Calcula idade da empresa em relação ao contrato mais antigo
+        age_info = None
+        dt_abertura = intel_br_apis._parse_iso_or_br_date(profile.get("data_inicio_atividade") or "")
+        if dt_abertura:
+            today_days = max(0, (datetime.now() - dt_abertura).days)
+            first_contract_days = None
+            for c in records["contratos"]:
+                dt_c = intel_br_apis._parse_iso_or_br_date(c.get("date_text") or "")
+                if dt_c:
+                    diff = (dt_c - dt_abertura).days
+                    if first_contract_days is None or diff < first_contract_days:
+                        first_contract_days = diff
+            age_info = {
+                "idade_atual_dias": today_days,
+                "idade_atual_anos": round(today_days / 365.25, 1),
+                "dias_ate_primeiro_contrato": first_contract_days,
+                "alerta_recem_aberta": bool(first_contract_days is not None and 0 <= first_contract_days <= 180),
+            }
+
+        # Cruzamento explícito de sócios em comum com outras empresas da base
+        target_partners = {
+            re.sub(r"\s+", " ", (s.get("nome") or "").strip().upper())
+            for s in (profile.get("qsa") or [])
+            if len((s.get("nome") or "").strip()) >= 6
+        }
+        shared_partners = []
+        for other in all_profiles[1:]:
+            for s in (other.get("qsa") or []):
+                sname = re.sub(r"\s+", " ", (s.get("nome") or "").strip().upper())
+                if sname in target_partners:
+                    shared_partners.append({
+                        "socio": s.get("nome"),
+                        "outra_empresa": other.get("razao_social") or other.get("cnpj"),
+                        "outro_cnpj": other.get("cnpj"),
+                    })
+
+        return jsonify({
+            "ok": True,
+            "found": True,
+            "offline_fallback": offline_fallback,
+            "cnpj": cnpj,
+            "profile": profile,
+            "age_info": age_info,
+            "risks": risks,
+            "shared_partners": shared_partners,
+        })
+    finally:
+        conn.close()
+
+
+@app.route("/api/linha-tempo")
+def api_linha_tempo():
+    """Retorna a Linha do Tempo Forense cronológica de uma entidade/CNPJ."""
+    entidade = (request.args.get("entidade") or "").strip()
+    doc = (request.args.get("doc") or "").strip()
+    if not entidade and not doc:
+        return jsonify({"ok": False, "error": "Informe entidade ou doc."}), 400
+    if not DB_PATH.exists():
+        return jsonify({"ok": True, "entidade": entidade or doc, "events": []})
+
+    conn = get_db()
+    try:
+        cnpj = _find_cnpj_for_entity(conn, entidade, doc)
+        profile = _load_local_supplier_profile(conn, cnpj) if cnpj else None
+        records = _collect_entity_records(conn, entidade, doc or cnpj)
+        events = _build_forensic_timeline(records, profile=profile)
+        return jsonify({
+            "ok": True,
+            "entidade": entidade or doc,
+            "doc": doc or cnpj,
+            "total": len(events),
+            "events": events,
+        })
+    finally:
+        conn.close()
+
+
+@app.route("/api/boletim-civico", methods=["GET", "POST"])
+def api_boletim_civico():
+    """Gera e devolve para download imediato o Boletim Cívico (PNG WhatsApp/Insta, PDF Editorial ou HTML 9:16)."""
+    import civic_studio
+    import intel_br_apis
+
+    payload = request.get_json(silent=True) or {}
+    entidade = (payload.get("entidade") or request.args.get("entidade") or "").strip()
+    doc = (payload.get("doc") or request.args.get("doc") or "").strip()
+    formato = (payload.get("formato") or request.args.get("formato") or "png").strip().lower()
+    if formato not in ("png", "pdf", "html"):
+        formato = "png"
+
+    city = load_city_info()
+    city_label = f"{city.get('city_name', 'Município')} / {city.get('city_uf', '')}".strip(" /")
+    slug = re.sub(r"[^a-zA-Z0-9]+", "_", (entidade or doc or "boletim")).strip("_").lower()[:40] or "entidade"
+
+    dossier = {
+        "entidade": entidade or doc or city_label,
+        "doc": doc,
+        "totals": {"contratos_qtd": 0, "contratos_valor": 0.0, "despesas_qtd": 0, "despesas_valor": 0.0, "alertas_qtd": 0},
+        "contratos": [],
+        "despesas": [],
+        "alertas": [],
+        "profile": None,
+        "forensic_risks": [],
+        "timeline": [],
+    }
+
+    if DB_PATH.exists():
+        conn = get_db()
+        try:
+            cnpj = _find_cnpj_for_entity(conn, entidade, doc)
+            profile = _load_local_supplier_profile(conn, cnpj) if cnpj else None
+            records = _collect_entity_records(conn, entidade, doc or cnpj)
+            forensic_risks = intel_br_apis.analyze_supplier_risks([profile], records["contratos"]) if profile else []
+            dossier.update({
+                "entidade": entidade or (profile.get("razao_social") if profile else doc) or city_label,
+                "doc": doc or cnpj,
+                "totals": records["totals"],
+                "contratos": records["contratos"],
+                "despesas": records["despesas"],
+                "alertas": records["alertas"],
+                "profile": profile,
+                "forensic_risks": forensic_risks,
+                "timeline": _build_forensic_timeline(records, profile=profile),
+            })
+        finally:
+            conn.close()
+
+    if formato == "pdf":
+        pdf_bytes = civic_studio.build_dossier_pdf(dossier, city_label=city_label)
+        return send_file(
+            io.BytesIO(pdf_bytes),
+            mimetype="application/pdf",
+            as_attachment=True,
+            download_name=f"boletim_sdp_{slug}.pdf",
+        )
+    if formato == "html":
+        html_data = {
+            "generated_at": datetime.now().strftime("%d/%m/%Y %H:%M"),
+            "period_label": f"Dossiê — {dossier['entidade']}",
+            "contracts_count": dossier["totals"]["contratos_qtd"],
+            "contracts_total": dossier["totals"]["contratos_valor"],
+            "emendas_count": dossier["totals"]["despesas_qtd"],
+            "emendas_total": dossier["totals"]["despesas_valor"],
+            "alerts_count": dossier["totals"]["alertas_qtd"] + len(dossier["forensic_risks"]),
+            "gazettes_count": len(dossier["timeline"]),
+            "top_contracts": dossier["contratos"][:5],
+        }
+        html_str = civic_studio.render_civic_reel_html(html_data, style="casino_editorial")
+        return send_file(
+            io.BytesIO(html_str.encode("utf-8")),
+            mimetype="text/html; charset=utf-8",
+            as_attachment=True,
+            download_name=f"boletim_sdp_{slug}.html",
+        )
+
+    png_bytes = civic_studio.build_dossier_card_png(dossier, city_label=city_label)
+    return send_file(
+        io.BytesIO(png_bytes),
+        mimetype="image/png",
+        as_attachment=True,
+        download_name=f"card_sdp_{slug}.png",
+    )
+
+
+@app.route("/api/rede-conexoes")
+def api_rede_conexoes():
+    """Monta grafo de conexões (Empresas <-> Sócios em comum / CEP compartilhado / Top Concentração)."""
+    if not DB_PATH.exists():
+        return jsonify({"ok": True, "nodes": [], "edges": [], "clusters": [], "stats": {}})
+
+    conn = get_db()
+    try:
+        nodes = []
+        edges = []
+        node_ids = set()
+        clusters = []
+
+        def _add_node(nid, label, kind, value=0.0, doc=""):
+            if nid in node_ids:
+                return
+            node_ids.add(nid)
+            nodes.append({"id": nid, "label": label, "kind": kind, "value": float(value or 0.0), "doc": doc})
+
+        # 1) Cruzamento de sócios e CEPs em supplier_intel (se existir)
+        partners_map = {}
+        cep_map = {}
+        if _table_exists(conn, "supplier_intel"):
+            for r in conn.execute("SELECT cnpj, razao_social, cep, logradouro, qsa_json FROM supplier_intel LIMIT 400").fetchall():
+                cnpj = r["cnpj"] or ""
+                raz = (r["razao_social"] or cnpj)[:42]
+                try:
+                    qsa = json.loads(r["qsa_json"] or "[]")
+                except Exception:
+                    qsa = []
+                for s in qsa:
+                    nome = re.sub(r"\s+", " ", (s.get("nome") or "").strip().upper())
+                    if len(nome) >= 6:
+                        partners_map.setdefault(nome, []).append((cnpj, raz))
+                cep = (r["cep"] or "").strip()
+                if cep:
+                    cep_map.setdefault(cep, []).append((cnpj, raz))
+
+        shared_partners_count = 0
+        for socio, emps in partners_map.items():
+            uniq = list({c: raz for c, raz in emps}.items())
+            if len(uniq) >= 2:
+                shared_partners_count += 1
+                sid = f"socio:{socio}"
+                _add_node(sid, socio[:32], "socio")
+                clusters.append({
+                    "tipo": "Sócio em comum",
+                    "chave": socio,
+                    "empresas": [{"cnpj": c, "nome": rz} for c, rz in uniq],
+                })
+                for c, rz in uniq:
+                    eid = f"emp:{c}"
+                    _add_node(eid, rz, "empresa", doc=c)
+                    edges.append({"source": sid, "target": eid, "label": "Sócio"})
+
+        shared_ceps_count = 0
+        for cep, emps in cep_map.items():
+            uniq = list({c: raz for c, raz in emps}.items())
+            if len(uniq) >= 2:
+                shared_ceps_count += 1
+                cid = f"cep:{cep}"
+                _add_node(cid, f"CEP {cep}", "endereco")
+                clusters.append({
+                    "tipo": "Endereço compartilhado",
+                    "chave": f"CEP {cep}",
+                    "empresas": [{"cnpj": c, "nome": rz} for c, rz in uniq],
+                })
+                for c, rz in uniq:
+                    eid = f"emp:{c}"
+                    _add_node(eid, rz, "empresa", doc=c)
+                    edges.append({"source": cid, "target": eid, "label": "Mesmo CEP"})
+
+        # 2) Fallback / Complemento: Top fornecedores concentrados por órgão em contracts
+        if len(edges) < 4 and _table_exists(conn, "contracts"):
+            cols = {r[1] for r in conn.execute("PRAGMA table_info(contracts)").fetchall()}
+            org_col = "organ" if "organ" in cols else "organ_name"
+            rows = conn.execute(
+                f"""
+                SELECT COALESCE(NULLIF(TRIM({org_col}), ''), COALESCE(NULLIF(TRIM(source), ''), 'Prefeitura')) AS orgao,
+                       COALESCE(NULLIF(TRIM(supplier), ''), 'Fornecedor') AS supplier,
+                       COALESCE(cnpj, '') AS cnpj,
+                       SUM(COALESCE(amount, 0)) AS total_val,
+                       COUNT(*) AS qtd
+                FROM contracts
+                WHERE COALESCE(amount, 0) > 0
+                GROUP BY orgao, supplier, cnpj
+                ORDER BY total_val DESC
+                LIMIT 12
+                """
+            ).fetchall()
+            for r in rows:
+                org = r["orgao"][:32]
+                sup = r["supplier"][:36]
+                oid = f"org:{org}"
+                eid = f"emp:{r['cnpj'] or sup}"
+                _add_node(oid, org, "orgao")
+                _add_node(eid, sup, "empresa", value=r["total_val"], doc=r["cnpj"])
+                edges.append({"source": oid, "target": eid, "label": f"{r['qtd']} contrato(s)", "value": float(r["total_val"] or 0)})
+
+        return jsonify({
+            "ok": True,
+            "nodes": nodes[:40],
+            "edges": edges[:60],
+            "clusters": clusters[:20],
+            "stats": {
+                "nodes": len(nodes),
+                "edges": len(edges),
+                "socios_em_comum": shared_partners_count,
+                "ceps_compartilhados": shared_ceps_count,
+            },
+        })
+    finally:
+        conn.close()
+
+
+@app.route("/api/cidade-config", methods=["GET", "POST"])
+def api_cidade_config():
+    """Lê ou atualiza a configuração do município (config_cidade.json) para uso multi-cidade."""
+    if request.method == "GET":
+        return jsonify({"ok": True, "config": load_city_info()})
+
+    data = request.get_json(silent=True) or {}
+    current = load_city_info()
+    allowed_fields = (
+        "city_name",
+        "city_uf",
+        "city_ibge",
+        "subtitulo_app",
+        "prefeitura_nome",
+        "camara_nome",
+        "portal_prefeitura_base",
+        "portal_camara_base",
+    )
+    for field in allowed_fields:
+        if field in data and str(data[field]).strip():
+            val = str(data[field]).strip()
+            if field == "city_uf":
+                val = val.upper()[:2]
+            current[field] = val
+
+    target_path = BASE_DIR / "config_cidade.json"
+    target_path.write_text(json.dumps(current, ensure_ascii=False, indent=2), encoding="utf-8")
+    return jsonify({"ok": True, "config": current, "saved_to": str(target_path)})
 
 
 if __name__ == "__main__":

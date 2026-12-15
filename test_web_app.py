@@ -1,10 +1,12 @@
 # -*- coding: utf-8 -*-
 """Testes dos novos endpoints da Sala de Guerra Editorial no Portal Web (web_app.py)."""
 
+import json
 import sqlite3
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 import web_app
 
@@ -75,7 +77,14 @@ class TestWebAppSalaDeGuerra(unittest.TestCase):
         html = resp.get_data(as_text=True)
         self.assertIn("cmdk-modal", html)
         self.assertIn("fluxo-panel", html)
+        self.assertIn("cidadao-panel", html)
+        self.assertIn("togglePresentationMode", html)
         self.assertIn("openEntityInDrawer", html)
+        self.assertIn("loadRaioXCnpj", html)
+        self.assertIn("loadForensicTimeline", html)
+        self.assertIn("downloadCivicBulletin", html)
+        self.assertIn("rede-panel", html)
+        self.assertIn("openCityConfigModal", html)
 
     def test_busca_global(self):
         resp = self.client.get("/api/busca-global?q=Construtora")
@@ -104,6 +113,102 @@ class TestWebAppSalaDeGuerra(unittest.TestCase):
         self.assertGreaterEqual(len(data["nodes"]), 3)
         self.assertGreaterEqual(len(data["links"]), 2)
         self.assertAlmostEqual(data["total_flow"], 250000.0)
+
+    def test_capa_cidadao(self):
+        resp = self.client.get("/api/capa-cidadao")
+        self.assertEqual(resp.status_code, 200)
+        data = resp.get_json()
+        self.assertTrue(data["ok"])
+        self.assertGreater(data["total_pago"], 0)
+        self.assertGreaterEqual(len(data["breakdown"]), 1)
+        self.assertGreaterEqual(len(data["equivalencias"]), 1)
+        self.assertEqual(data["highlights"]["contratos_qtd"], 1)
+
+    def test_raio_x_cnpj_recem_aberta_e_socio_em_comum(self):
+        conn = sqlite3.connect(str(self.db_path))
+        web_app._ensure_intel_tables_only(conn)
+        conn.execute(
+            """
+            INSERT INTO supplier_intel (
+                cnpj, razao_social, situacao_cadastral, data_inicio_atividade,
+                capital_social, qsa_json, provider
+            ) VALUES (?, ?, ?, ?, ?, ?, ?)
+            """,
+            (
+                "99888777000166",
+                "Construtora Beta Ltda",
+                "ATIVA",
+                "2020-01-10",
+                500000.0,
+                json.dumps([{"nome": "JOAO DA SILVA PEREIRA", "qualificacao": "Sócio-Administrador"}]),
+                "BrasilAPI",
+            ),
+        )
+        conn.commit()
+        conn.close()
+
+        fake_profile = {
+            "cnpj": "11222333000144",
+            "razao_social": "Construtora Alfa Ltda",
+            "nome_fantasia": "Alfa Obras",
+            "situacao_cadastral": "ATIVA",
+            "data_inicio_atividade": "2026-01-15",
+            "capital_social": 100000.0,
+            "porte": "ME",
+            "cnae_principal_codigo": "4211101",
+            "cnae_principal_descricao": "Construção de rodovias e ferrovias",
+            "cep": "39270000",
+            "municipio": "Pirapora",
+            "uf": "MG",
+            "logradouro": "Av. Brasil 100",
+            "qsa": [{"nome": "JOAO DA SILVA PEREIRA", "qualificacao": "Sócio-Administrador"}],
+            "provider": "BrasilAPI",
+            "source_url": "https://brasilapi.com.br/api/cnpj/v1/11222333000144",
+        }
+        with patch("intel_br_apis.BrazilPublicIntelClient.fetch_cnpj_profile", return_value=fake_profile):
+            resp = self.client.get("/api/raio-x-cnpj?entidade=Construtora%20Alfa")
+        self.assertEqual(resp.status_code, 200)
+        data = resp.get_json()
+        self.assertTrue(data["ok"])
+        self.assertTrue(data["found"])
+        self.assertTrue(data["age_info"]["alerta_recem_aberta"])
+        self.assertEqual(len(data["shared_partners"]), 1)
+        self.assertEqual(data["shared_partners"][0]["outro_cnpj"], "99888777000166")
+
+    def test_linha_tempo_forense(self):
+        resp = self.client.get("/api/linha-tempo?entidade=Construtora%20Alfa")
+        self.assertEqual(resp.status_code, 200)
+        data = resp.get_json()
+        self.assertTrue(data["ok"])
+        self.assertGreaterEqual(data["total"], 3)
+        tipos = [e["tipo"] for e in data["events"]]
+        self.assertIn("contrato", tipos)
+        self.assertIn("pagamento", tipos)
+        self.assertIn("alerta", tipos)
+        self.assertLess(tipos.index("contrato"), tipos.index("pagamento"))
+
+    def test_boletim_civico_png_e_pdf(self):
+        r_png = self.client.post("/api/boletim-civico", json={"entidade": "Construtora Alfa", "formato": "png"})
+        self.assertEqual(r_png.status_code, 200)
+        self.assertEqual(r_png.mimetype, "image/png")
+        self.assertTrue(r_png.data.startswith(b"\x89PNG"))
+
+        r_pdf = self.client.post("/api/boletim-civico", json={"entidade": "Construtora Alfa", "formato": "pdf"})
+        self.assertEqual(r_pdf.status_code, 200)
+        self.assertEqual(r_pdf.mimetype, "application/pdf")
+        self.assertTrue(r_pdf.data.startswith(b"%PDF"))
+
+    def test_rede_conexoes_e_cidade_config(self):
+        r_rede = self.client.get("/api/rede-conexoes")
+        self.assertEqual(r_rede.status_code, 200)
+        d_rede = r_rede.get_json()
+        self.assertTrue(d_rede["ok"])
+        self.assertGreaterEqual(len(d_rede["nodes"]), 2)
+        self.assertGreaterEqual(len(d_rede["edges"]), 1)
+
+        r_cfg = self.client.get("/api/cidade-config")
+        self.assertEqual(r_cfg.status_code, 200)
+        self.assertTrue(r_cfg.get_json()["ok"])
 
 
 if __name__ == "__main__":

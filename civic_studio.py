@@ -504,3 +504,343 @@ def export_civic_bulletin(
             "gazettes_count": data["gazettes_count"],
         },
     }
+
+
+def _load_pil_font(size: int, bold: bool = False):
+    """Carrega fonte legível do Windows/Linux com fallback seguro para a fonte padrão do Pillow."""
+    from PIL import ImageFont
+
+    candidates = (
+        [
+            "C:/Windows/Fonts/segoeuib.ttf",
+            "C:/Windows/Fonts/arialbd.ttf",
+            "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf",
+        ]
+        if bold
+        else [
+            "C:/Windows/Fonts/segoeui.ttf",
+            "C:/Windows/Fonts/arial.ttf",
+            "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf",
+        ]
+    )
+    for path in candidates:
+        try:
+            if Path(path).exists():
+                return ImageFont.truetype(path, size=size)
+        except Exception:
+            continue
+    return ImageFont.load_default()
+
+
+def _wrap_text(text: str, max_chars: int, max_lines: int = 3) -> List[str]:
+    words = str(text or "").split()
+    if not words:
+        return []
+    lines: List[str] = []
+    cur = ""
+    for w in words:
+        cand = f"{cur} {w}".strip()
+        if len(cand) <= max_chars:
+            cur = cand
+        else:
+            if cur:
+                lines.append(cur)
+            cur = w
+            if len(lines) >= max_lines - 1:
+                break
+    if cur and len(lines) < max_lines:
+        lines.append(cur)
+    if len(lines) == max_lines and len(" ".join(words)) > sum(len(x) for x in lines) + max_lines:
+        lines[-1] = lines[-1][: max(4, max_chars - 3)].rstrip() + "..."
+    return lines
+
+
+def build_dossier_card_png(dossier: Dict[str, Any], city_label: str = "Município Monitorado") -> bytes:
+    """
+    Gera um Card Editorial PNG 1080x1350 (4:5 ideal para WhatsApp e Instagram)
+    em memória, com KPIs, Raio-X CNPJ/Sócios, sinais de atenção e fontes oficiais.
+    """
+    from io import BytesIO
+    from PIL import Image, ImageDraw
+
+    W, H = 1080, 1350
+    img = Image.new("RGB", (W, H), "#0F221B")
+    draw = ImageDraw.Draw(img)
+
+    # Moldura editorial (Frame in a Frame)
+    draw.rectangle([28, 28, W - 28, H - 28], outline="#DFB460", width=2)
+    draw.rectangle([42, 42, W - 42, H - 42], outline="#284A3D", width=1)
+
+    f_eyebrow = _load_pil_font(24, bold=True)
+    f_title = _load_pil_font(44, bold=True)
+    f_sub = _load_pil_font(24, bold=False)
+    f_kpi_lbl = _load_pil_font(19, bold=True)
+    f_kpi_val = _load_pil_font(32, bold=True)
+    f_sec = _load_pil_font(22, bold=True)
+    f_body = _load_pil_font(22, bold=False)
+    f_body_b = _load_pil_font(22, bold=True)
+    f_foot = _load_pil_font(19, bold=False)
+
+    # Cabeçalho
+    draw.text((76, 72), f"SEGUINDO DINHEIRO PÚBLICO  ·  {city_label.upper()}", fill="#DFB460", font=f_eyebrow)
+    draw.text((76, 108), "BOLETIM CÍVICO FORENSE", fill="#9BB3A8", font=f_kpi_lbl)
+
+    entidade = str(dossier.get("entidade") or "Entidade Monitorada").strip()
+    doc = str(dossier.get("doc") or "").strip()
+    y = 148
+    for line in _wrap_text(entidade, max_chars=34, max_lines=2):
+        draw.text((76, y), line, fill="#F5F1E8", font=f_title)
+        y += 52
+    if doc:
+        draw.text((76, y + 4), f"Documento / CNPJ: {doc}", fill="#DFB460", font=f_sub)
+        y += 38
+
+    # Faixa de 3 KPIs
+    y += 18
+    totals = dossier.get("totals") or {}
+    kpis = [
+        ("CONTRATOS", format_brl(totals.get("contratos_valor", 0)), f"{int(totals.get('contratos_qtd', 0))} registro(s)"),
+        ("PAGO EM DESPESAS", format_brl(totals.get("despesas_valor", 0)), f"{int(totals.get('despesas_qtd', 0))} empenho(s)"),
+        ("SINAIS DE ATENÇÃO", str(int(totals.get("alertas_qtd", 0))), "alertas registrados"),
+    ]
+    card_w = (W - 152 - 32) // 3
+    for i, (lbl, val, sub) in enumerate(kpis):
+        x0 = 76 + i * (card_w + 16)
+        draw.rounded_rectangle([x0, y, x0 + card_w, y + 132], radius=12, fill="#163026", outline="#2E5647", width=2)
+        draw.rectangle([x0, y, x0 + card_w, y + 5], fill="#DFB460" if i < 2 else "#E66B4F")
+        draw.text((x0 + 18, y + 18), lbl, fill="#9BB3A8", font=f_kpi_lbl)
+        draw.text((x0 + 18, y + 50), val[:18], fill="#F5F1E8", font=f_kpi_val)
+        draw.text((x0 + 18, y + 94), sub, fill="#AFC2B8", font=f_foot)
+
+    y += 164
+
+    # Bloco Raio-X CNPJ & Sócios (se disponível)
+    profile = dossier.get("profile") or {}
+    draw.text((76, y), "RAIO-X CADASTRAL & QUADRO SOCIETÁRIO", fill="#DFB460", font=f_sec)
+    y += 36
+    draw.rounded_rectangle([76, y, W - 76, y + 235], radius=12, fill="#142B22", outline="#284A3D", width=1)
+    if profile:
+        situacao = profile.get("situacao_cadastral") or "Não informada"
+        abertura = profile.get("data_inicio_atividade") or "N/D"
+        capital = format_brl(profile.get("capital_social", 0))
+        cnae = (profile.get("cnae_principal_descricao") or "")[:68]
+        qsa = profile.get("qsa") or []
+        socios_txt = ", ".join(s.get("nome", "") for s in qsa[:3] if s.get("nome")) or "Sem sócios listados na base pública"
+        draw.text((98, y + 18), f"Situação: {situacao}   ·   Abertura: {abertura}   ·   Capital: {capital}", fill="#F5F1E8", font=f_body_b)
+        if cnae:
+            draw.text((98, y + 54), f"CNAE: {cnae}", fill="#C8D6CE", font=f_body)
+        sy = y + 96
+        draw.text((98, sy), "Sócios (QSA):", fill="#DFB460", font=f_kpi_lbl)
+        sy += 28
+        for sline in _wrap_text(socios_txt, max_chars=74, max_lines=2):
+            draw.text((98, sy), sline, fill="#F5F1E8", font=f_body)
+            sy += 30
+        risks = dossier.get("forensic_risks") or []
+        if risks:
+            r0 = risks[0]
+            draw.text((98, y + 188), f"SINAL: {str(r0.get('alert_type') or '')[:64]}", fill="#F29B7E", font=f_body_b)
+    else:
+        draw.text((98, y + 30), "Ficha cadastral da Receita Federal não consultada ou entidade sem CNPJ.", fill="#AFC2B8", font=f_body)
+        draw.text((98, y + 66), "Use 'Raio-X CNPJ' no painel lateral para enriquecer com BrasilAPI / ReceitaWS.", fill="#8DA89C", font=f_foot)
+
+    y += 264
+
+    # Bloco Principais Contratos / Evidências
+    draw.text((76, y), "PRINCIPAIS REGISTROS & EVIDÊNCIAS", fill="#DFB460", font=f_sec)
+    y += 36
+    contratos = dossier.get("contratos") or []
+    alertas = dossier.get("alertas") or []
+    items_to_show = []
+    for c in contratos[:3]:
+        items_to_show.append((
+            f"Contrato {c.get('number') or 'S/N'} ({c.get('year') or ''})",
+            format_brl(c.get("amount", 0)),
+            str(c.get("object_text") or c.get("modality") or "Sem objeto detalhado")[:88],
+        ))
+    if not items_to_show:
+        for a in alertas[:3]:
+            items_to_show.append((
+                f"Alerta [{a.get('level') or 'ATENÇÃO'}] {a.get('rule') or ''}",
+                "",
+                str(a.get("reason") or "")[:88],
+            ))
+    if not items_to_show:
+        items_to_show.append(("Base local", "", "Consulte o painel completo do S.D.P para detalhes."))
+
+    for head_txt, val_txt, desc_txt in items_to_show[:3]:
+        draw.rounded_rectangle([76, y, W - 76, y + 114], radius=10, fill="#163026", outline="#284A3D", width=1)
+        draw.rectangle([76, y, 83, y + 114], fill="#DFB460")
+        draw.text((100, y + 14), head_txt[:52], fill="#F5F1E8", font=f_body_b)
+        if val_txt:
+            draw.text((W - 310, y + 14), val_txt, fill="#F6DC97", font=f_body_b)
+        for idx_l, dline in enumerate(_wrap_text(desc_txt, max_chars=74, max_lines=2)):
+            draw.text((100, y + 48 + idx_l * 26), dline, fill="#C8D6CE", font=f_foot)
+        y += 128
+
+    # Rodapé
+    draw.line([(76, H - 108), (W - 76, H - 108)], fill="#2E5647", width=2)
+    gen_at = datetime.now().strftime("%d/%m/%Y %H:%M")
+    draw.text((76, H - 90), "S.D.P. · Transparência Cidadã  |  Dados públicos verificáveis (Portal Oficial / BrasilAPI)", fill="#AFC2B8", font=f_foot)
+    draw.text((76, H - 62), f"Gerado em {gen_at}  ·  Confira sempre a fonte oficial antes de tirar conclusões.", fill="#8DA89C", font=f_foot)
+
+    buf = BytesIO()
+    img.save(buf, format="PNG", optimize=True)
+    return buf.getvalue()
+
+
+def build_dossier_pdf(dossier: Dict[str, Any], city_label: str = "Município Monitorado") -> bytes:
+    """
+    Gera um Dossiê Forense / Boletim Cívico em PDF (A4) via ReportLab em memória,
+    pronto para compartilhamento, protocolo ou audiência pública.
+    """
+    from io import BytesIO
+    from reportlab.lib import colors
+    from reportlab.lib.pagesizes import A4
+    from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
+    from reportlab.lib.units import cm
+    from reportlab.platypus import Paragraph, SimpleDocTemplate, Spacer, Table, TableStyle
+
+    buf = BytesIO()
+    doc = SimpleDocTemplate(
+        buf,
+        pagesize=A4,
+        leftMargin=1.8 * cm,
+        rightMargin=1.8 * cm,
+        topMargin=1.8 * cm,
+        bottomMargin=1.8 * cm,
+        title=f"Boletim Cívico S.D.P — {dossier.get('entidade') or 'Entidade'}",
+    )
+    styles = getSampleStyleSheet()
+    st_eyebrow = ParagraphStyle("Eyebrow", parent=styles["Normal"], fontSize=8.5, textColor=colors.HexColor("#5B6B63"), spaceAfter=4)
+    st_title = ParagraphStyle("TitleSDP", parent=styles["Heading1"], fontSize=17, leading=21, textColor=colors.HexColor("#10251E"), spaceAfter=6)
+    st_h2 = ParagraphStyle("H2SDP", parent=styles["Heading2"], fontSize=11.5, leading=15, textColor=colors.HexColor("#173329"), spaceBefore=12, spaceAfter=6)
+    st_body = ParagraphStyle("BodySDP", parent=styles["Normal"], fontSize=9.2, leading=13, textColor=colors.HexColor("#1E2924"))
+    st_small = ParagraphStyle("SmallSDP", parent=styles["Normal"], fontSize=8, leading=11, textColor=colors.HexColor("#52615A"))
+
+    esc = html.escape
+    story = []
+    gen_at = datetime.now().strftime("%d/%m/%Y %H:%M")
+    entidade = str(dossier.get("entidade") or "Entidade Monitorada")
+    doc_id = str(dossier.get("doc") or "Não informado")
+    totals = dossier.get("totals") or {}
+
+    story.append(Paragraph(f"SEGUINDO DINHEIRO PÚBLICO (S.D.P.) · {esc(city_label.upper())} · GERADO EM {esc(gen_at)}", st_eyebrow))
+    story.append(Paragraph(f"Dossiê Forense: {esc(entidade)}", st_title))
+    story.append(Paragraph(f"<b>CNPJ / Documento:</b> {esc(doc_id)}", st_body))
+    story.append(Spacer(1, 8))
+
+    kpi_table = Table(
+        [
+            ["Contratos", "Total em Contratos", "Pagamentos", "Total Pago", "Alertas"],
+            [
+                str(int(totals.get("contratos_qtd", 0))),
+                format_brl(totals.get("contratos_valor", 0)),
+                str(int(totals.get("despesas_qtd", 0))),
+                format_brl(totals.get("despesas_valor", 0)),
+                str(int(totals.get("alertas_qtd", 0))),
+            ],
+        ],
+        colWidths=[2.6 * cm, 4.1 * cm, 2.7 * cm, 4.1 * cm, 2.5 * cm],
+    )
+    kpi_table.setStyle(TableStyle([
+        ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#173329")),
+        ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
+        ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+        ("FONTSIZE", (0, 0), (-1, 0), 8.5),
+        ("BACKGROUND", (0, 1), (-1, 1), colors.HexColor("#F4F6F5")),
+        ("FONTNAME", (0, 1), (-1, 1), "Helvetica-Bold"),
+        ("FONTSIZE", (0, 1), (-1, 1), 9.5),
+        ("GRID", (0, 0), (-1, -1), 0.5, colors.HexColor("#CBD5D0")),
+        ("ALIGN", (0, 0), (-1, -1), "CENTER"),
+        ("TOPPADDING", (0, 0), (-1, -1), 6),
+        ("BOTTOMPADDING", (0, 0), (-1, -1), 6),
+    ]))
+    story.append(kpi_table)
+
+    profile = dossier.get("profile") or {}
+    if profile:
+        story.append(Paragraph("1. Raio-X Cadastral e Quadro Societário (QSA)", st_h2))
+        story.append(Paragraph(
+            f"<b>Razão Social:</b> {esc(str(profile.get('razao_social') or entidade))}<br/>"
+            f"<b>Situação Cadastral:</b> {esc(str(profile.get('situacao_cadastral') or 'N/D'))} · "
+            f"<b>Abertura:</b> {esc(str(profile.get('data_inicio_atividade') or 'N/D'))} · "
+            f"<b>Capital Social:</b> {esc(format_brl(profile.get('capital_social', 0)))}<br/>"
+            f"<b>CNAE Principal:</b> {esc(str(profile.get('cnae_principal_codigo') or ''))} — {esc(str(profile.get('cnae_principal_descricao') or 'N/D'))}<br/>"
+            f"<b>Endereço:</b> {esc(str(profile.get('logradouro') or ''))} — {esc(str(profile.get('municipio') or ''))}/{esc(str(profile.get('uf') or ''))} (CEP {esc(str(profile.get('cep') or 'N/D'))})<br/>"
+            f"<b>Fonte Cadastral:</b> {esc(str(profile.get('provider') or 'Receita Federal'))} ({esc(str(profile.get('source_url') or ''))})",
+            st_body,
+        ))
+        qsa = profile.get("qsa") or []
+        if qsa:
+            story.append(Spacer(1, 4))
+            qsa_rows = [["Sócio / Administrador", "Qualificação"]]
+            for s in qsa[:12]:
+                qsa_rows.append([str(s.get("nome") or ""), str(s.get("qualificacao") or "")])
+            t_qsa = Table(qsa_rows, colWidths=[10.5 * cm, 5.5 * cm])
+            t_qsa.setStyle(TableStyle([
+                ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#E8EEEC")),
+                ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+                ("FONTSIZE", (0, 0), (-1, -1), 8.5),
+                ("GRID", (0, 0), (-1, -1), 0.4, colors.HexColor("#CBD5D0")),
+                ("TOPPADDING", (0, 0), (-1, -1), 4),
+                ("BOTTOMPADDING", (0, 0), (-1, -1), 4),
+            ]))
+            story.append(t_qsa)
+
+    risks = (dossier.get("forensic_risks") or []) + (dossier.get("alertas") or [])
+    if risks:
+        story.append(Paragraph("2. Sinais de Atenção & Cruzamentos Forenses", st_h2))
+        for r in risks[:10]:
+            lvl = esc(str(r.get("level") or "ATENÇÃO"))
+            title_r = esc(str(r.get("alert_type") or r.get("rule") or "Sinal de auditoria"))
+            reason = esc(str(r.get("reason") or ""))
+            ev = esc(str(r.get("evidence") or ""))
+            story.append(Paragraph(f"<b>[{lvl}] {title_r}:</b> {reason}" + (f" <i>({ev})</i>" if ev else ""), st_body))
+            story.append(Spacer(1, 3))
+
+    timeline = dossier.get("timeline") or []
+    if timeline:
+        story.append(Paragraph("3. Linha do Tempo Forense", st_h2))
+        tl_rows = [["Data", "Tipo", "Evento", "Valor"]]
+        for ev in timeline[:18]:
+            tl_rows.append([
+                str(ev.get("data") or "—")[:12],
+                str(ev.get("tipo_label") or ev.get("tipo") or "")[:14],
+                str(ev.get("titulo") or "")[:64],
+                format_brl(ev.get("valor", 0)) if float(ev.get("valor") or 0) > 0 else "—",
+            ])
+        t_tl = Table(tl_rows, colWidths=[2.3 * cm, 2.5 * cm, 8.4 * cm, 2.8 * cm])
+        t_tl.setStyle(TableStyle([
+            ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#E8EEEC")),
+            ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+            ("FONTSIZE", (0, 0), (-1, -1), 8),
+            ("GRID", (0, 0), (-1, -1), 0.4, colors.HexColor("#CBD5D0")),
+            ("TOPPADDING", (0, 0), (-1, -1), 4),
+            ("BOTTOMPADDING", (0, 0), (-1, -1), 4),
+        ]))
+        story.append(t_tl)
+
+    sources = []
+    for c in (dossier.get("contratos") or [])[:8]:
+        if c.get("url"):
+            sources.append(f"Contrato {c.get('number') or 'S/N'}: {c.get('url')}")
+    for d in (dossier.get("despesas") or [])[:5]:
+        if d.get("url"):
+            sources.append(f"Empenho {d.get('number') or 'S/N'}: {d.get('url')}")
+    if profile.get("source_url"):
+        sources.append(f"Receita Federal ({profile.get('provider')}): {profile.get('source_url')}")
+
+    if sources:
+        story.append(Paragraph("4. Fontes Oficiais Verificáveis", st_h2))
+        for src in sources[:12]:
+            story.append(Paragraph(f"• {esc(src)}", st_small))
+
+    story.append(Spacer(1, 14))
+    story.append(Paragraph(
+        "Nota Metodológica: Este boletim consolida dados públicos oficiais. Sinais automáticos de atenção "
+        "indicam pontos para verificação cidadã e não constituem acusação definitiva de irregularidade.",
+        st_small,
+    ))
+
+    doc.build(story)
+    return buf.getvalue()

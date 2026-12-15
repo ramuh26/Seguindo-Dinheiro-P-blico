@@ -823,6 +823,111 @@
       color: var(--ink);
     }
 
+    /* Etapa 2: Radar Forense (Raio-X CNPJ, Linha do Tempo e Estúdio) */
+    .forensic-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 3px 9px;
+      border-radius: var(--radius-pill);
+      font-family: var(--font-sans);
+      font-size: 0.74rem;
+      font-weight: 600;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink);
+    }
+
+    .forensic-badge.is-danger {
+      background: var(--danger-soft);
+      color: var(--danger);
+      border-color: var(--danger);
+    }
+
+    .forensic-badge.is-warn {
+      background: var(--warning-soft);
+      color: var(--warning);
+      border-color: var(--warning);
+    }
+
+    .forensic-badge.is-ok {
+      background: var(--accent-soft);
+      color: var(--positive);
+      border-color: var(--positive);
+    }
+
+    .qsa-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .qsa-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 8px;
+      padding: 7px 10px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: var(--surface);
+      font-size: 0.82rem;
+    }
+
+    .timeline-list {
+      position: relative;
+      margin-top: 8px;
+      padding-left: 18px;
+      border-left: 2px solid var(--border-solid);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .timeline-item {
+      position: relative;
+      padding: 9px 12px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: var(--surface);
+      font-size: 0.82rem;
+    }
+
+    .timeline-item::before {
+      content: "";
+      position: absolute;
+      left: -24px;
+      top: 13px;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--ink);
+      border: 2px solid var(--surface);
+    }
+
+    .timeline-item.tipo-abertura::before { background: var(--positive); }
+    .timeline-item.tipo-alerta::before { background: var(--danger); }
+    .timeline-item.tipo-pagamento::before { background: var(--warning); }
+
+    .timeline-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 8px;
+      margin-bottom: 4px;
+    }
+
+    .studio-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+    }
+
     /* Command Palette (Ctrl+K estilo Spotlight) */
     .cmdk-backdrop {
       position: fixed;
@@ -954,6 +1059,213 @@
       border-radius: var(--radius);
       overflow: hidden;
       background: var(--surface);
+    }
+
+    /* Capa Cidadã ("Para Onde Foi o Dinheiro") */
+    .cidadao-panel {
+      display: none;
+      padding: 24px 24px 28px;
+      background: var(--surface);
+    }
+
+    .cidadao-search-box {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      padding: 10px 14px;
+      border: 1px solid var(--border-solid);
+      border-radius: 12px;
+      background: var(--surface-elevated);
+      margin-bottom: 24px;
+    }
+
+    .cidadao-search-input {
+      flex: 1;
+      border: none;
+      background: transparent;
+      color: var(--ink);
+      font-family: var(--font-sans);
+      font-size: 1rem;
+      outline: none;
+    }
+
+    .cidadao-grid {
+      display: grid;
+      grid-template-columns: 1.45fr 1fr;
+      gap: 20px;
+      margin-bottom: 22px;
+    }
+
+    .cidadao-card {
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: var(--surface-elevated);
+      padding: 18px 20px;
+    }
+
+    .cidadao-card-title {
+      font-family: var(--font-sans);
+      font-size: 1.02rem;
+      font-weight: 700;
+      letter-spacing: -0.015em;
+      color: var(--ink);
+      margin-bottom: 4px;
+    }
+
+    .cidadao-card-sub {
+      font-size: 0.82rem;
+      color: var(--ink-secondary);
+      margin-bottom: 16px;
+    }
+
+    .por100-row {
+      padding: 9px 10px;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      transition: background-color 140ms ease;
+    }
+
+    .por100-row:hover {
+      background: var(--surface-hover);
+    }
+
+    .por100-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 10px;
+      font-size: 0.86rem;
+      margin-bottom: 5px;
+    }
+
+    .por100-bar-track {
+      height: 8px;
+      border-radius: 999px;
+      background: var(--border);
+      overflow: hidden;
+    }
+
+    .por100-bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: var(--ink);
+      transition: width 360ms var(--ease-zachmann);
+    }
+
+    .equiv-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .equiv-item {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: var(--surface);
+      padding: 12px 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .equiv-num {
+      font-family: var(--font-mono);
+      font-size: 1.18rem;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      color: var(--ink);
+    }
+
+    .equiv-lbl {
+      font-size: 0.82rem;
+      color: var(--ink-secondary);
+    }
+
+    .quick-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+    }
+
+    .quick-card {
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: var(--surface-elevated);
+      padding: 14px 16px;
+      text-align: left;
+      cursor: pointer;
+      transition: background-color 160ms ease, border-color 160ms ease;
+    }
+
+    .quick-card:hover {
+      background: var(--surface-hover);
+      border-color: var(--border-solid);
+    }
+
+    .quick-card-kicker {
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: var(--ink-secondary);
+      display: block;
+      margin-bottom: 4px;
+    }
+
+    .quick-card-val {
+      font-family: var(--font-sans);
+      font-size: 1.02rem;
+      font-weight: 700;
+      color: var(--ink);
+      display: block;
+    }
+
+    /* Modo Audiência Pública / Apresentação */
+    body.presentation-mode .topbar,
+    body.presentation-mode .nav-strip,
+    body.presentation-mode .floating-pill-dock,
+    body.presentation-mode .footer-band,
+    body.presentation-mode .editorial-kbd {
+      display: none !important;
+    }
+
+    body.presentation-mode .container {
+      max-width: 1440px;
+      padding: 24px 36px 40px;
+    }
+
+    body.presentation-mode {
+      font-size: 1.08rem;
+    }
+
+    .presentation-exit-pill {
+      display: none;
+      position: fixed;
+      top: 16px;
+      right: 20px;
+      z-index: 100;
+      padding: 8px 16px;
+      border-radius: var(--radius-pill);
+      background: var(--dock-bg);
+      color: var(--dock-ink);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      font-family: var(--font-sans);
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    body.presentation-mode .presentation-exit-pill {
+      display: inline-flex;
+      align-items: center;
+    }
+
+    @media (max-width: 960px) {
+      .cidadao-grid {
+        grid-template-columns: 1fr;
+      }
+      .quick-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
     }
 
     .fluxo-sidebar-head {
@@ -1195,10 +1507,13 @@
 
       <div class="topbar-actions">
         <span class="status-line" id="sync-status">Base local SQLite</span>
+        <button class="btn-ghost" id="btn-city-config" type="button" onclick="openCityConfigModal()">Trocar Cidade</button>
+        <button class="btn-ghost" id="btn-presentation" type="button" onclick="togglePresentationMode()">Modo Apresentação</button>
         <button class="btn-ghost" id="btn-web-settings" type="button" onclick="openWebSettings()">Configurações</button>
       </div>
     </div>
   </header>
+  <button class="presentation-exit-pill" type="button" onclick="togglePresentationMode(false)">Sair do Modo Apresentação (Esc)</button>
 
   <main class="container">
     <div class="editorial-head">
@@ -1243,7 +1558,8 @@
     </section>
 
     <nav class="nav-strip" aria-label="Eixos de consulta completos">
-      <button class="nav-tab active" data-tab="contratos" type="button">Contratos</button>
+      <button class="nav-tab active" data-tab="cidadao" type="button">Visão do Cidadão</button>
+      <button class="nav-tab" data-tab="contratos" type="button">Contratos</button>
       <button class="nav-tab" data-tab="alertas" type="button">Sinais de atenção</button>
       <button class="nav-tab" data-tab="despesas" type="button">Empenhos e pagamentos</button>
       <button class="nav-tab" data-tab="emendas" type="button">Emendas e Pix</button>
@@ -1255,6 +1571,7 @@
       <button class="nav-tab" data-tab="veiculos" type="button">Frota</button>
       <button class="nav-tab" data-tab="diarios" type="button">Diário Oficial</button>
       <button class="nav-tab" data-tab="fluxo" type="button">Fluxo do Dinheiro</button>
+      <button class="nav-tab" data-tab="rede" type="button">Rede de Conexões</button>
       <button class="nav-tab" data-tab="destino" type="button">Destino dos impostos</button>
       <button class="nav-tab" data-tab="artistas" type="button">Mesmo artista, outras cidades</button>
       <button class="nav-tab" data-tab="shows" type="button">Shows e cidades similares</button>
@@ -1280,12 +1597,44 @@
       </div>
       <div id="shows-banner" style="display:none;margin-bottom:12px;padding:10px 14px;border:1px solid var(--border-solid);background:var(--surface-elevated);font-size:0.86rem;color:var(--ink);"></div>
 
+      <div id="cidadao-panel" class="cidadao-panel">
+        <form class="cidadao-search-box" onsubmit="event.preventDefault(); triggerCidadaoSearch();">
+          <input type="search" id="cidadao-search-input" class="cidadao-search-input" placeholder="Pesquise uma empresa, vereador, obra, show ou diária em linguagem simples..." autocomplete="off">
+          <button class="btn-primary" type="submit">Pesquisar</button>
+        </form>
+        <div class="cidadao-grid">
+          <div class="cidadao-card">
+            <h3 class="cidadao-card-title">De cada R$ 100 gastos na cidade, para onde foi?</h3>
+            <p class="cidadao-card-sub">Clique em qualquer área para ver os pagamentos detalhados e as fontes oficiais.</p>
+            <div id="cidadao-por100-list">Carregando distribuição dos gastos...</div>
+          </div>
+          <div class="cidadao-card">
+            <h3 class="cidadao-card-title">O que esse valor representa na vida real</h3>
+            <p class="cidadao-card-sub">Referências estimadas para dar dimensão prática ao volume pago na base.</p>
+            <div id="cidadao-equiv-list" class="equiv-list"></div>
+          </div>
+        </div>
+        <div id="cidadao-quick-grid" class="quick-grid"></div>
+      </div>
+
       <div id="fluxo-panel" class="fluxo-panel">
         <div class="fluxo-grid">
           <div class="sankey-box" id="sankey-container">Carregando fluxo financeiro...</div>
           <div class="fluxo-sidebar">
             <div class="fluxo-sidebar-head">Top Fornecedores (Clique p/ Dossiê)</div>
             <div id="fluxo-top-list"></div>
+          </div>
+        </div>
+      </div>
+
+      <div id="rede-panel" class="fluxo-panel">
+        <div class="fluxo-grid">
+          <div class="sankey-box" id="rede-svg-container">
+            <div class="state-msg">Mapeando rede de conexões entre órgãos, empresas, sócios e endereços...</div>
+          </div>
+          <div class="fluxo-sidebar">
+            <div class="fluxo-sidebar-head">Vínculos &amp; Clusters Detectados</div>
+            <div id="rede-clusters-list"></div>
           </div>
         </div>
       </div>
@@ -1311,7 +1660,8 @@
 
   <!-- Floating Pill Dock Contextual -->
   <nav class="floating-pill-dock" aria-label="Atalhos rápidos de auditoria">
-    <button class="dock-pill-btn active" data-dock-tab="contratos" type="button">Contratos</button>
+    <button class="dock-pill-btn active" data-dock-tab="cidadao" type="button">Início</button>
+    <button class="dock-pill-btn" data-dock-tab="contratos" type="button">Contratos</button>
     <button class="dock-pill-btn" data-dock-tab="alertas" type="button">Alertas</button>
     <button class="dock-pill-btn" data-dock-tab="emendas" type="button">Emendas</button>
     <button class="dock-pill-btn" data-dock-tab="destino" type="button">Impostos</button>
@@ -1612,6 +1962,7 @@
 
     async function loadTab(tabKey) {
       currentTab = tabKey;
+      renderLimit = 300;
       sortState = { key: null, dir: "asc" };
       document.querySelectorAll(".nav-tab").forEach(btn => {
         btn.classList.toggle("active", btn.dataset.tab === tabKey);
@@ -1624,18 +1975,42 @@
       const showsBanner = document.getElementById("shows-banner");
       const tableWrap = document.getElementById("table-wrap");
       const fluxoPanel = document.getElementById("fluxo-panel");
+      const redePanel = document.getElementById("rede-panel");
+      const cidadaoPanel = document.getElementById("cidadao-panel");
+      const toolbarEl = document.querySelector(".toolbar");
 
       if (btnRefreshShows) btnRefreshShows.style.display = (tabKey === "shows" || tabKey === "artistas") ? "inline-flex" : "none";
       if (showsBanner) showsBanner.style.display = (tabKey === "shows" || tabKey === "artistas") ? "block" : "none";
 
+      if (tabKey === "cidadao") {
+        if (toolbarEl) toolbarEl.style.display = "none";
+        if (tableWrap) tableWrap.style.display = "none";
+        if (fluxoPanel) fluxoPanel.style.display = "none";
+        if (redePanel) redePanel.style.display = "none";
+        if (cidadaoPanel) cidadaoPanel.style.display = "block";
+        await loadCapaCidadao();
+        return;
+      }
+      if (toolbarEl) toolbarEl.style.display = "flex";
+      if (cidadaoPanel) cidadaoPanel.style.display = "none";
+
       if (tabKey === "fluxo") {
         if (tableWrap) tableWrap.style.display = "none";
+        if (redePanel) redePanel.style.display = "none";
         if (fluxoPanel) fluxoPanel.style.display = "block";
         await loadFluxoDinheiro();
         return;
       }
+      if (tabKey === "rede") {
+        if (tableWrap) tableWrap.style.display = "none";
+        if (fluxoPanel) fluxoPanel.style.display = "none";
+        if (redePanel) redePanel.style.display = "block";
+        await loadRedeConexoes();
+        return;
+      }
       if (tableWrap) tableWrap.style.display = "block";
       if (fluxoPanel) fluxoPanel.style.display = "none";
+      if (redePanel) redePanel.style.display = "none";
 
       const body = document.getElementById("table-body");
       body.innerHTML = '<tr><td class="state-msg" colspan="10">Carregando registros...</td></tr>';
@@ -1674,23 +2049,65 @@
       renderTable();
     }
 
+    function parseDateSortable(val) {
+      const s = String(val ?? "").trim();
+      if (!s || s === "—" || s === "-") return null;
+
+      // DD/MM/YYYY [HH:MM[:SS]]
+      let m = s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})(?:\s+(\d{1,2}):(\d{2})(?::(\d{2}))?)?/);
+      if (m) {
+        return Date.UTC(Number(m[3]), Number(m[2]) - 1, Number(m[1]), Number(m[4] || 0), Number(m[5] || 0), Number(m[6] || 0));
+      }
+
+      // YYYY-MM-DD [HH:MM[:SS]]
+      m = s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})(?:[T\s](\d{1,2}):(\d{2})(?::(\d{2}))?)?/);
+      if (m) {
+        return Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3]), Number(m[4] || 0), Number(m[5] || 0), Number(m[6] || 0));
+      }
+
+      // MM/YYYY ou YYYY-MM
+      m = s.match(/^(\d{1,2})\/(\d{4})$/);
+      if (m) return Date.UTC(Number(m[2]), Number(m[1]) - 1, 1);
+      m = s.match(/^(\d{4})-(\d{1,2})$/);
+      if (m) return Date.UTC(Number(m[1]), Number(m[2]) - 1, 1);
+
+      return null;
+    }
+
+    let renderLimit = 300;
+
     function sortBy(key) {
       if (sortState.key === key) {
         sortState.dir = sortState.dir === "asc" ? "desc" : "asc";
       } else {
         sortState.key = key;
-        sortState.dir = "asc";
+        const isDateCol = /date|data|dt|periodo|published|admissao|assinatura/i.test(key);
+        sortState.dir = isDateCol ? "desc" : "asc";
       }
       const mult = sortState.dir === "asc" ? 1 : -1;
       filteredRows.sort((a, b) => {
         const va = a[key] ?? "";
         const vb = b[key] ?? "";
+        const sa = String(va).trim();
+        const sb = String(vb).trim();
+        if (!sa && !sb) return 0;
+        if (!sa) return 1;
+        if (!sb) return -1;
+
+        const da = parseDateSortable(sa);
+        const db = parseDateSortable(sb);
+        if (da !== null && db !== null) {
+          return (da - db) * mult;
+        }
+        if (da !== null) return -1;
+        if (db !== null) return 1;
+
         const na = Number(va);
         const nb = Number(vb);
-        if (!isNaN(na) && !isNaN(nb) && va !== "" && vb !== "") {
+        if (!isNaN(na) && !isNaN(nb) && sa !== "" && sb !== "") {
           return (na - nb) * mult;
         }
-        return String(va).localeCompare(String(vb), "pt-BR", { sensitivity: "base" }) * mult;
+        return sa.localeCompare(sb, "pt-BR", { sensitivity: "base" }) * mult;
       });
       renderTable();
     }
@@ -1717,8 +2134,8 @@
         return;
       }
 
-      const slice = filteredRows.slice(0, 500);
-      body.innerHTML = slice.map((row, idx) => {
+      const slice = filteredRows.slice(0, renderLimit);
+      let rowsHtml = slice.map((row, idx) => {
         const cells = cfg.cols.map(col => {
           const raw = row[col.key];
           if (col.type === "money") {
@@ -1736,6 +2153,19 @@
         }).join("");
         return `<tr onclick="openDetail(${idx})">${cells}</tr>`;
       }).join("");
+
+      if (filteredRows.length > renderLimit) {
+        rowsHtml += `<tr><td class="state-msg" colspan="${cfg.cols.length}">
+          Exibindo ${fmtNum(slice.length)} de ${fmtNum(filteredRows.length)} registros.
+          <button class="btn-primary" type="button" style="margin-left:10px;" onclick="showAllRows()">Mostrar todos (${fmtNum(filteredRows.length)})</button>
+        </td></tr>`;
+      }
+      body.innerHTML = rowsHtml;
+    }
+
+    function showAllRows() {
+      renderLimit = Math.max(filteredRows.length, 10000);
+      renderTable();
     }
 
     function escapeHtml(str) {
@@ -1795,10 +2225,7 @@
 
       let html = "";
       if (entityName || entityDoc) {
-        html += `<div class="dossier-actions">
-          <button class="btn-primary" type="button" onclick="loadEntityDossier('${escapeHtml(entityName).replace(/'/g, "\\'")}', '${escapeHtml(entityDoc).replace(/'/g, "\\'")}')">Rastrear Entidade / CNPJ</button>
-        </div>
-        <div id="entity-dossier-box"></div>`;
+        html += renderForensicToolbar(entityName, entityDoc);
       }
 
       html += Object.entries(row).map(([k, v]) => {
@@ -1891,6 +2318,9 @@
       if (e.key === "Escape") {
         closeCmdK();
         closeModal();
+        if (document.body.classList.contains("presentation-mode")) {
+          togglePresentationMode(false);
+        }
       }
       if (e.key === "/" && document.activeElement?.tagName !== "INPUT") {
         e.preventDefault();
@@ -1942,9 +2372,172 @@
       const modal = document.getElementById("detail-modal");
       const body = document.getElementById("modal-body");
       document.getElementById("modal-title").textContent = name || doc || "Dossiê da Entidade";
-      body.innerHTML = `<div id="entity-dossier-box"></div>`;
+      body.innerHTML = renderForensicToolbar(name, doc);
       modal.classList.add("open");
       loadEntityDossier(name, doc);
+    }
+
+    /* --- Etapa 2: Radar Forense (Raio-X CNPJ, Linha do Tempo e Estúdio de Boletim) --- */
+    function renderForensicToolbar(entityName, entityDoc) {
+      const safeName = escapeHtml(entityName || "").replace(/'/g, "\\'");
+      const safeDoc = escapeHtml(entityDoc || "").replace(/'/g, "\\'");
+      return `
+        <div class="dossier-actions">
+          <button class="btn-primary" type="button" onclick="loadEntityDossier('${safeName}', '${safeDoc}')">Dossiê Cruzado</button>
+          <button class="btn-ghost" type="button" onclick="loadRaioXCnpj('${safeName}', '${safeDoc}')">Raio-X CNPJ &amp; Sócios</button>
+          <button class="btn-ghost" type="button" onclick="loadForensicTimeline('${safeName}', '${safeDoc}')">Linha do Tempo</button>
+          <button class="btn-ghost" type="button" onclick="downloadCivicBulletin('${safeName}', '${safeDoc}', 'png', this)">Card PNG (WhatsApp)</button>
+          <button class="btn-ghost" type="button" onclick="downloadCivicBulletin('${safeName}', '${safeDoc}', 'pdf', this)">Boletim PDF</button>
+        </div>
+        <div id="entity-dossier-box"></div>
+        <div id="forensic-raiox-box"></div>
+        <div id="forensic-timeline-box"></div>
+      `;
+    }
+
+    async function loadRaioXCnpj(entidade, doc, forceRefresh = false) {
+      const box = document.getElementById("forensic-raiox-box");
+      if (!box) return;
+      box.innerHTML = `<div class="dossier-card">Consultando Receita Federal (BrasilAPI / ReceitaWS) e cruzando sócios no banco local...</div>`;
+      try {
+        const url = `/api/raio-x-cnpj?entidade=${encodeURIComponent(entidade || "")}&doc=${encodeURIComponent(doc || "")}${forceRefresh ? "&refresh=1" : ""}`;
+        const res = await fetch(url);
+        const data = await res.json();
+        if (!data.found || !data.profile) {
+          box.innerHTML = `<div class="dossier-card"><strong>Raio-X CNPJ:</strong> ${escapeHtml(data.message || "CNPJ não localizado para esta entidade.")}</div>`;
+          return;
+        }
+        const p = data.profile;
+        const age = data.age_info || {};
+        const situacao = (p.situacao_cadastral || "N/D").toUpperCase();
+        const sitClass = situacao === "ATIVA" ? "is-ok" : "is-danger";
+        const ageBadge = age.alerta_recem_aberta
+          ? `<span class="forensic-badge is-danger">Recém-aberta: ${fmtNum(age.dias_ate_primeiro_contrato)} dias antes do 1º contrato</span>`
+          : (age.idade_atual_anos != null ? `<span class="forensic-badge">Tempo de atividade: ${String(age.idade_atual_anos).replace(".", ",")} anos</span>` : "");
+
+        const qsaHtml = (p.qsa || []).map(s => `
+          <div class="qsa-item">
+            <strong>${escapeHtml(s.nome || "")}</strong>
+            <span style="color:var(--ink-secondary);">${escapeHtml(s.qualificacao || "Sócio")}</span>
+          </div>
+        `).join("") || `<div style="font-size:0.82rem;color:var(--ink-secondary);margin-top:6px;">Nenhum sócio retornado na consulta pública.</div>`;
+
+        const sharedHtml = (data.shared_partners || []).length
+          ? `<div style="margin-top:10px;">
+              <span class="forensic-badge is-danger">Sócios em comum detectados (${data.shared_partners.length})</span>
+              ${data.shared_partners.map(sp => `
+                <div style="padding:6px 0;border-bottom:1px solid var(--border);font-size:0.82rem;">
+                  <strong>${escapeHtml(sp.socio)}</strong> também consta em
+                  <a href="#" onclick="openEntityInDrawer('${escapeHtml(sp.outra_empresa).replace(/'/g, "\\'")}', '${escapeHtml(sp.outro_cnpj).replace(/'/g, "\\'")}');return false;">${escapeHtml(sp.outra_empresa)}</a>
+                  (${escapeHtml(sp.outro_cnpj)})
+                </div>
+              `).join("")}
+            </div>`
+          : "";
+
+        const risksHtml = (data.risks || []).length
+          ? `<div style="margin-top:10px;">
+              <div style="font-size:0.76rem;font-weight:700;text-transform:uppercase;color:var(--danger);margin-bottom:4px;">Sinais automáticos de auditoria</div>
+              ${data.risks.map(r => `
+                <div style="padding:6px 0;border-bottom:1px solid var(--border);font-size:0.82rem;">
+                  <strong>[${escapeHtml(r.level || "ATENÇÃO")}] ${escapeHtml(r.alert_type || r.rule || "")}</strong><br>
+                  <span style="color:var(--ink-secondary);">${escapeHtml(r.reason || "")}</span>
+                </div>
+              `).join("")}
+            </div>`
+          : "";
+
+        box.innerHTML = `
+          <div class="dossier-card">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+              <strong>Raio-X CNPJ ${escapeHtml(p.cnpj || "")}</strong>
+              <span class="forensic-badge ${sitClass}">${escapeHtml(p.situacao_cadastral || "N/D")}</span>
+            </div>
+            <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px;">
+              <span class="forensic-badge">Abertura: ${escapeHtml(p.data_inicio_atividade || "N/D")}</span>
+              <span class="forensic-badge">Capital: ${fmtBRL(p.capital_social || 0)}</span>
+              ${ageBadge}
+            </div>
+            <div style="font-size:0.82rem;color:var(--ink-secondary);margin-bottom:8px;">
+              <strong>CNAE:</strong> ${escapeHtml(p.cnae_principal_codigo || "")} — ${escapeHtml(p.cnae_principal_descricao || "Não informado")}<br>
+              <strong>Endereço:</strong> ${escapeHtml(p.logradouro || "N/D")} · ${escapeHtml(p.municipio || "")}/${escapeHtml(p.uf || "")} (CEP ${escapeHtml(p.cep || "N/D")})<br>
+              <strong>Fonte:</strong> ${escapeHtml(p.provider || "Receita Federal")} ${p.source_url ? `· <a href="${escapeHtml(p.source_url)}" target="_blank" rel="noopener noreferrer">Abrir JSON oficial</a>` : ""}
+            </div>
+            <div style="font-size:0.78rem;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;color:var(--ink-secondary);">Quadro Societário (QSA)</div>
+            <div class="qsa-list">${qsaHtml}</div>
+            ${sharedHtml}
+            ${risksHtml}
+          </div>`;
+      } catch (e) {
+        box.innerHTML = `<div class="dossier-card">Não foi possível consultar o Raio-X CNPJ agora.</div>`;
+      }
+    }
+
+    async function loadForensicTimeline(entidade, doc) {
+      const box = document.getElementById("forensic-timeline-box");
+      if (!box) return;
+      box.innerHTML = `<div class="dossier-card">Montando linha do tempo cronológica de <strong>${escapeHtml(entidade || doc)}</strong>...</div>`;
+      try {
+        const res = await fetch(`/api/linha-tempo?entidade=${encodeURIComponent(entidade || "")}&doc=${encodeURIComponent(doc || "")}`);
+        const data = await res.json();
+        const events = data.events || [];
+        if (!events.length) {
+          box.innerHTML = `<div class="dossier-card">Nenhum evento cronológico encontrado para esta entidade.</div>`;
+          return;
+        }
+        box.innerHTML = `
+          <div class="dossier-card">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+              <strong>Linha do Tempo Forense (${fmtNum(events.length)} eventos)</strong>
+              <span style="font-size:0.76rem;color:var(--ink-secondary);">Ordem cronológica</span>
+            </div>
+            <div class="timeline-list">
+              ${events.slice(0, 35).map(ev => `
+                <div class="timeline-item tipo-${escapeHtml(ev.tipo || "contrato")}">
+                  <div class="timeline-head">
+                    <span><strong>${escapeHtml(ev.data || "S/D")}</strong> · <span class="forensic-badge">${escapeHtml(ev.tipo_label || ev.tipo || "")}</span></span>
+                    <span class="col-money">${Number(ev.valor || 0) > 0 ? fmtBRL(ev.valor) : ""}</span>
+                  </div>
+                  <div style="font-weight:600;color:var(--ink);">${escapeHtml(ev.titulo || "")}</div>
+                  ${ev.detalhe ? `<div style="color:var(--ink-secondary);margin-top:2px;">${escapeHtml(ev.detalhe)}</div>` : ""}
+                  <div style="font-size:0.76rem;color:var(--ink-muted);margin-top:4px;">
+                    Fonte: ${escapeHtml(ev.fonte || "Portal Oficial")}
+                    ${ev.url ? ` · <a href="${escapeHtml(ev.url)}" target="_blank" rel="noopener noreferrer">Abrir fonte oficial</a>` : ""}
+                  </div>
+                </div>
+              `).join("")}
+            </div>
+          </div>`;
+      } catch (e) {
+        box.innerHTML = `<div class="dossier-card">Não foi possível montar a linha do tempo forense.</div>`;
+      }
+    }
+
+    async function downloadCivicBulletin(entidade, doc, formato, btnEl) {
+      const prev = btnEl ? btnEl.textContent : "";
+      if (btnEl) { btnEl.disabled = true; btnEl.textContent = "Gerando..."; }
+      try {
+        const res = await fetch("/api/boletim-civico", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ entidade: entidade || "", doc: doc || "", formato: formato || "png" }),
+        });
+        if (!res.ok) throw new Error("Falha ao gerar boletim");
+        const blob = await res.blob();
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        const safeSlug = String(entidade || doc || "boletim").toLowerCase().replace(/[^a-z0-9]+/g, "_").slice(0, 32) || "entidade";
+        a.href = url;
+        a.download = formato === "pdf" ? `boletim_sdp_${safeSlug}.pdf` : `card_sdp_${safeSlug}.png`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+      } catch (e) {
+        alert("Não foi possível gerar o Boletim Cívico agora.");
+      } finally {
+        if (btnEl) { btnEl.disabled = false; btnEl.textContent = prev; }
+      }
     }
 
     /* --- Command Palette (Ctrl+K) --- */
@@ -2182,9 +2775,270 @@
       }
     }
 
+    /* --- Modo Audiência Pública & Capa Cidadã --- */
+    function togglePresentationMode(force) {
+      const active = typeof force === "boolean" ? force : !document.body.classList.contains("presentation-mode");
+      document.body.classList.toggle("presentation-mode", active);
+    }
+
+    function triggerCidadaoSearch() {
+      const inp = document.getElementById("cidadao-search-input");
+      const q = (inp?.value || "").trim();
+      openCmdK();
+      const cmdInput = document.getElementById("cmdk-input");
+      if (cmdInput && q) {
+        cmdInput.value = q;
+        runCmdKSearch(q);
+      }
+    }
+
+    async function openAreaExpensesInDrawer(area) {
+      const modal = document.getElementById("detail-modal");
+      const body = document.getElementById("modal-body");
+      document.getElementById("modal-title").textContent = `Pagamentos — ${area}`;
+      body.innerHTML = `<div class="state-msg">Carregando pagamentos detalhados de ${escapeHtml(area)}...</div>`;
+      modal.classList.add("open");
+      try {
+        const res = await fetch(`/api/destino-impostos/detalhes?area=${encodeURIComponent(area)}`);
+        const det = await res.json();
+        const list = det.items || [];
+        if (!list.length) {
+          body.innerHTML = `<div class="state-msg">Nenhum pagamento detalhado encontrado para esta área.</div>`;
+          return;
+        }
+        body.innerHTML = list.slice(0, 50).map(it => {
+          const link = it.url ? `<a href="${escapeHtml(it.url)}" target="_blank" rel="noopener noreferrer">Abrir fonte oficial</a>` : "";
+          return `<div class="detail-row">
+            <div class="detail-key">${fmtBRL(it.amount_pago)}</div>
+            <div class="detail-val">
+              <strong>${escapeHtml(it.creditor || "Não informado")}</strong><br>
+              <span style="color:var(--ink-secondary);font-size:0.82rem;">${escapeHtml(it.descricao || it.historico || it.orgao || "")}</span><br>
+              <span style="font-size:0.8rem;">Empenho ${escapeHtml(it.number || "S/N")} (${escapeHtml(it.date_text || "")}) ${link ? "· " + link : ""}</span>
+            </div>
+          </div>`;
+        }).join("");
+      } catch (e) {
+        body.innerHTML = `<div class="state-msg">Não foi possível carregar os pagamentos desta área.</div>`;
+      }
+    }
+
+    async function loadCapaCidadao() {
+      const listEl = document.getElementById("cidadao-por100-list");
+      const equivEl = document.getElementById("cidadao-equiv-list");
+      const quickEl = document.getElementById("cidadao-quick-grid");
+      try {
+        const res = await fetch("/api/capa-cidadao");
+        const data = await res.json();
+        const items = data.breakdown || [];
+        if (listEl) {
+          listEl.innerHTML = items.length ? items.map(it => `
+            <div class="por100-row" onclick="openAreaExpensesInDrawer('${escapeHtml(it.area).replace(/'/g, "\\'")}')">
+              <div class="por100-head">
+                <strong>${escapeHtml(it.area)}</strong>
+                <span class="col-money">R$ ${Number(it.por_100 || 0).toFixed(1).replace(".", ",")} / R$ 100 · ${fmtBRL(it.valor)}</span>
+              </div>
+              <div class="por100-bar-track"><div class="por100-bar-fill" style="width:${Math.min(100, Math.max(2, Number(it.por_100 || 0)))}%"></div></div>
+            </div>
+          `).join("") : '<div class="state-msg">Ainda não há pagamentos classificados na base.</div>';
+        }
+        if (equivEl) {
+          const eqs = data.equivalencias || [];
+          equivEl.innerHTML = eqs.length ? eqs.map(e => `
+            <div class="equiv-item">
+              <span class="equiv-lbl">${escapeHtml(e.label)}</span>
+              <span class="equiv-num">${fmtNum(e.qtd)}</span>
+            </div>
+          `).join("") : '<div class="state-msg">Sem volume pago calculado.</div>';
+        }
+        if (quickEl) {
+          const h = data.highlights || {};
+          const mc = h.maior_contrato;
+          quickEl.innerHTML = `
+            <button class="quick-card" type="button" onclick="loadTab('contratos')">
+              <span class="quick-card-kicker">Maior contrato na base</span>
+              <span class="quick-card-val">${mc ? fmtBRL(mc.amount) : "Ver contratos"}</span>
+              <span class="equiv-lbl">${mc ? escapeHtml((mc.supplier || "").slice(0, 32)) : fmtNum(h.contratos_qtd || 0) + " registros"}</span>
+            </button>
+            <button class="quick-card" type="button" onclick="loadTab('alertas')">
+              <span class="quick-card-kicker">Sinais de atenção</span>
+              <span class="quick-card-val">${fmtNum(h.alertas_qtd || 0)} alertas</span>
+              <span class="equiv-lbl">Conferência automatizada</span>
+            </button>
+            <button class="quick-card" type="button" onclick="loadTab('diarias')">
+              <span class="quick-card-kicker">Diárias e viagens</span>
+              <span class="quick-card-val">${fmtBRL(h.diarias_total || 0)}</span>
+              <span class="equiv-lbl">${fmtNum(h.diarias_qtd || 0)} registros</span>
+            </button>
+            <button class="quick-card" type="button" onclick="loadTab('fluxo')">
+              <span class="quick-card-kicker">Mapa do dinheiro</span>
+              <span class="quick-card-val">Abrir Diagrama Sankey</span>
+              <span class="equiv-lbl">Órgão → Modalidade → Empresa</span>
+            </button>
+          `;
+        }
+      } catch (e) {
+        if (listEl) listEl.innerHTML = '<div class="state-msg">Não foi possível carregar a visão do cidadão.</div>';
+      }
+    }
+
+    /* --- Etapa 3: Rede de Conexões & Seletor Multi-Cidade --- */
+    async function loadRedeConexoes() {
+      const container = document.getElementById("rede-svg-container");
+      const listEl = document.getElementById("rede-clusters-list");
+      const countEl = document.getElementById("record-count");
+      if (container) container.innerHTML = '<div class="state-msg">Mapeando rede de conexões...</div>';
+      try {
+        const res = await fetch("/api/rede-conexoes");
+        const data = await res.json();
+        const st = data.stats || {};
+        if (countEl) {
+          countEl.textContent = `${fmtNum(st.nodes || 0)} nós · ${fmtNum(st.edges || 0)} conexões · ${fmtNum(st.socios_em_comum || 0)} sócio(s) em comum`;
+        }
+        const clusters = data.clusters || [];
+        if (listEl) {
+          listEl.innerHTML = clusters.length ? clusters.map(cl => `
+            <div style="padding:10px 12px;border-bottom:1px solid var(--border);font-size:0.82rem;">
+              <span class="forensic-badge is-danger">${escapeHtml(cl.tipo)}</span>
+              <div style="font-weight:700;margin-top:4px;">${escapeHtml(cl.chave)}</div>
+              <div style="margin-top:4px;display:flex;flex-direction:column;gap:3px;">
+                ${(cl.empresas || []).map(emp => `
+                  <a href="#" onclick="openEntityInDrawer('${escapeHtml(emp.nome).replace(/'/g, "\\'")}', '${escapeHtml(emp.cnpj).replace(/'/g, "\\'")}');return false;">• ${escapeHtml(emp.nome)}</a>
+                `).join("")}
+              </div>
+            </div>
+          `).join("") : '<div class="state-msg" style="padding:18px;">Use "Raio-X CNPJ &amp; Sócios" nas empresas para enriquecer a rede de sócios e CEPs compartilhados. Por enquanto, o grafo exibe as principais concentrações Órgão ↔ Empresa.</div>';
+        }
+        renderRedeSVG(data, container);
+      } catch (e) {
+        if (container) container.innerHTML = '<div class="state-msg">Não foi possível carregar a rede de conexões.</div>';
+      }
+    }
+
+    function renderRedeSVG(data, container) {
+      if (!container) return;
+      const nodes = data.nodes || [];
+      const edges = data.edges || [];
+      if (!nodes.length) {
+        container.innerHTML = '<div class="state-msg">Nenhum vínculo encontrado na base atual.</div>';
+        return;
+      }
+      const W = 820, H = 480, cx = W / 2, cy = H / 2;
+      const hubs = nodes.filter(n => n.kind !== "empresa");
+      const emps = nodes.filter(n => n.kind === "empresa");
+      const pos = {};
+      hubs.forEach((n, i) => {
+        const ang = (i / Math.max(1, hubs.length)) * Math.PI * 2 - Math.PI / 2;
+        const r = hubs.length === 1 ? 0 : 95;
+        pos[n.id] = { x: cx + Math.cos(ang) * r, y: cy + Math.sin(ang) * r, n };
+      });
+      emps.forEach((n, i) => {
+        const ang = (i / Math.max(1, emps.length)) * Math.PI * 2 - Math.PI / 2;
+        const rx = 310, ry = 195;
+        pos[n.id] = { x: cx + Math.cos(ang) * rx, y: cy + Math.sin(ang) * ry, n };
+      });
+
+      const linesSvg = edges.map(e => {
+        const a = pos[e.source], b = pos[e.target];
+        if (!a || !b) return "";
+        return `<line x1="${a.x.toFixed(1)}" y1="${a.y.toFixed(1)}" x2="${b.x.toFixed(1)}" y2="${b.y.toFixed(1)}" stroke="var(--ink-muted)" stroke-opacity="0.45" stroke-width="1.6"><title>${escapeHtml(e.label || "")}</title></line>`;
+      }).join("");
+
+      const nodesSvg = Object.values(pos).map(({ x, y, n }) => {
+        const isEmp = n.kind === "empresa";
+        const fill = n.kind === "socio" ? "var(--danger)" : (n.kind === "endereco" ? "var(--warning)" : (isEmp ? "var(--ink)" : "var(--positive)"));
+        const rad = isEmp ? 7 : 10;
+        const click = isEmp ? `onclick="openEntityInDrawer('${escapeHtml(n.label).replace(/'/g, "\\'")}', '${escapeHtml(n.doc || "").replace(/'/g, "\\'")}')"` : "";
+        const shortLbl = n.label.length > 22 ? n.label.slice(0, 20) + "…" : n.label;
+        return `<g style="cursor:${isEmp ? "pointer" : "default"};" ${click}>
+          <circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${rad}" fill="${fill}" stroke="var(--surface)" stroke-width="2" />
+          <text x="${x.toFixed(1)}" y="${(y + rad + 13).toFixed(1)}" text-anchor="middle" fill="var(--ink)" font-size="10.5" font-family="var(--font-sans)" font-weight="${isEmp ? "500" : "700"}">${escapeHtml(shortLbl)}<title>${escapeHtml(n.label)}</title></text>
+        </g>`;
+      }).join("");
+
+      container.innerHTML = `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;min-width:640px;display:block;">
+        ${linesSvg}
+        ${nodesSvg}
+      </svg>`;
+    }
+
+    async function openCityConfigModal() {
+      const modal = document.getElementById("detail-modal");
+      const body = document.getElementById("modal-body");
+      document.getElementById("modal-title").textContent = "Configurar Município (Multi-Cidade)";
+      body.innerHTML = '<div class="state-msg">Carregando configuração da cidade...</div>';
+      modal.classList.add("open");
+      try {
+        const res = await fetch("/api/cidade-config");
+        const data = await res.json();
+        const c = data.config || {};
+        body.innerHTML = `
+          <form onsubmit="saveCityConfig(event)" style="display:flex;flex-direction:column;gap:12px;">
+            <p style="font-size:0.84rem;color:var(--ink-secondary);">
+              O S.D.P funciona em qualquer cidade do Brasil. Altere os dados abaixo para apontar o painel e os boletins para o seu município.
+            </p>
+            <label style="display:flex;flex-direction:column;gap:4px;font-size:0.82rem;font-weight:600;">
+              Nome da Cidade
+              <input id="cfg-city-name" class="search-input" value="${escapeHtml(c.city_name || "")}" required>
+            </label>
+            <label style="display:flex;flex-direction:column;gap:4px;font-size:0.82rem;font-weight:600;">
+              Estado (UF)
+              <input id="cfg-city-uf" class="search-input" maxlength="2" value="${escapeHtml(c.city_uf || "")}" required>
+            </label>
+            <label style="display:flex;flex-direction:column;gap:4px;font-size:0.82rem;font-weight:600;">
+              Código IBGE (7 dígitos)
+              <input id="cfg-city-ibge" class="search-input" value="${escapeHtml(c.city_ibge || "")}">
+            </label>
+            <label style="display:flex;flex-direction:column;gap:4px;font-size:0.82rem;font-weight:600;">
+              Portal da Transparência da Prefeitura (URL)
+              <input id="cfg-portal-pref" class="search-input" value="${escapeHtml(c.portal_prefeitura_base || "")}">
+            </label>
+            <label style="display:flex;flex-direction:column;gap:4px;font-size:0.82rem;font-weight:600;">
+              Portal da Transparência da Câmara (URL)
+              <input id="cfg-portal-cam" class="search-input" value="${escapeHtml(c.portal_camara_base || "")}">
+            </label>
+            <div style="display:flex;gap:8px;margin-top:6px;">
+              <button class="btn-primary" type="submit">Salvar Cidade</button>
+              <button class="btn-ghost" type="button" onclick="closeModal()">Cancelar</button>
+            </div>
+            <div id="cfg-city-msg" style="font-size:0.82rem;color:var(--positive);"></div>
+          </form>
+        `;
+      } catch (e) {
+        body.innerHTML = '<div class="state-msg">Não foi possível carregar a configuração da cidade.</div>';
+      }
+    }
+
+    async function saveCityConfig(ev) {
+      ev.preventDefault();
+      const msg = document.getElementById("cfg-city-msg");
+      const payload = {
+        city_name: document.getElementById("cfg-city-name")?.value || "",
+        city_uf: document.getElementById("cfg-city-uf")?.value || "",
+        city_ibge: document.getElementById("cfg-city-ibge")?.value || "",
+        portal_prefeitura_base: document.getElementById("cfg-portal-pref")?.value || "",
+        portal_camara_base: document.getElementById("cfg-portal-cam")?.value || "",
+      };
+      try {
+        const res = await fetch("/api/cidade-config", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload),
+        });
+        const data = await res.json();
+        if (data.ok) {
+          if (msg) msg.textContent = "Configuração salva com sucesso! Atualizando painel...";
+          await loadSummary();
+          await loadCapaCidadao();
+          setTimeout(() => closeModal(), 700);
+        }
+      } catch (e) {
+        if (msg) msg.textContent = "Erro ao salvar configuração.";
+      }
+    }
+
     loadSummary();
     loadImpostometro();
-    loadTab("contratos");
+    loadTab("cidadao");
   </script>
 </body>
 </html>
