@@ -11,6 +11,7 @@ import os
 import re
 import sqlite3
 import sys
+import uuid
 from datetime import datetime
 from pathlib import Path
 from flask import Flask, jsonify, render_template, request, send_file
@@ -26,6 +27,7 @@ else:
 DB_PATH = BASE_DIR / "fiscal_povo.db"
 CONFIG_PATH = BASE_DIR / "config_cidade.json" if (BASE_DIR / "config_cidade.json").exists() else RESOURCE_DIR / "config_cidade.json"
 ICON_PATH = RESOURCE_DIR / "app_icon.png"
+ZELADORIA_MEDIA_DIR = BASE_DIR / "zeladoria_midia"
 
 app = Flask(__name__, template_folder=str(RESOURCE_DIR / "templates"))
 app.config["JSON_AS_ASCII"] = False
@@ -1362,6 +1364,643 @@ def api_cidade_config():
     target_path = BASE_DIR / "config_cidade.json"
     target_path.write_text(json.dumps(current, ensure_ascii=False, indent=2), encoding="utf-8")
     return jsonify({"ok": True, "config": current, "saved_to": str(target_path)})
+
+
+def _extract_location_hint(text: str) -> str:
+    """Extrai indicação de bairro, vila, distrito ou logradouro do texto do objeto de uma obra."""
+    raw = str(text or "")
+    m = re.search(
+        r"\b(?:bairro|distrito|vila|conjunto|residencial|setor|loteamento|rua|avenida|av\.|praça|praca)\s+([A-ZÀ-Úa-zà-ú0-9][A-ZÀ-Úa-zà-ú0-9\s\-]{2,34})",
+        raw,
+        flags=re.IGNORECASE,
+    )
+    if not m:
+        return ""
+    hint = re.split(r"[,.;/\(\)\-\n]|(?:\s+(?:no|na|em|do|da|de|neste|nesta|município|municipio|para|com)\s+)", m.group(1), maxsplit=1)[0]
+    return hint.strip()
+
+
+@app.route("/api/mapa-obras")
+def api_mapa_obras():
+    """Retorna obras, convênios e contratos de infraestrutura (CEMEI, creche, PSF, UBS, reformas) para o Mapa."""
+    city = load_city_info()
+    city_query = f"{city.get('city_name', 'Pirapora')}, {city.get('city_uf', 'MG')}, Brasil"
+    items = []
+    seen_keys = set()
+
+    work_keywords = (
+        "obra", "cemei", "creche", "psf", "ubs", "unidade básica", "unidade basica",
+        "pavimenta", "reforma", "constru", "amplia", "escola", "posto", "asfalt",
+        "drenagem", "praça", "praca", "quadra", "engenharia", "infraestrutura", "edifica",
+    )
+
+    if DB_PATH.exists():
+        conn = get_db()
+        try:
+            if _table_exists(conn, "obras"):
+                for r in conn.execute("SELECT * FROM obras ORDER BY COALESCE(valor, 0) DESC LIMIT 150").fetchall():
+                    d = dict(r)
+                    titulo = d.get("objeto") or d.get("descricao") or "Obra pública municipal"
+                    local = d.get("local") or d.get("bairro") or d.get("endereco") or _extract_location_hint(titulo)
+                    key = ("obra", str(d.get("numeroobra") or d.get("id") or titulo[:40]))
+                    seen_keys.add(key)
+                    items.append({
+                        "origem": "obra",
+                        "id": d.get("id"),
+                        "numero": d.get("numeroobra") or d.get("numero") or "S/N",
+                        "titulo": titulo,
+                        "empresa": d.get("contratado") or d.get("empresa") or "Não informado",
+                        "cnpj": d.get("cnpj") or "",
+                        "valor": float(d.get("valor") or 0.0),
+                        "situacao": d.get("situacao") or d.get("status") or "Em acompanhamento",
+                        "local": local,
+                        "data": d.get("datainicio") or d.get("date_text") or d.get("year") or "",
+                        "url": d.get("url") or "",
+                        "lat": d.get("lat"),
+                        "lon": d.get("lon"),
+                    })
+
+            if _table_exists(conn, "contracts"):
+                like_sql = " OR ".join("LOWER(COALESCE(object_text, '')) LIKE ?" for _ in work_keywords)
+                rows = conn.execute(
+                    f"SELECT * FROM contracts WHERE {like_sql} ORDER BY COALESCE(amount, 0) DESC LIMIT 120",
+                    [f"%{kw}%" for kw in work_keywords],
+                ).fetchall()
+                for r in rows:
+                    d = dict(r)
+                    titulo = d.get("object_text") or "Contrato de obra/infraestrutura"
+                    key = ("contrato", str(d.get("number") or d.get("id") or titulo[:40]))
+                    if key in seen_keys:
+                        continue
+                    seen_keys.add(key)
+                    local = _extract_location_hint(titulo)
+                    items.append({
+                        "origem": "contrato_obra",
+                        "id": d.get("id"),
+                        "numero": d.get("number") or "S/N",
+                        "titulo": titulo,
+                        "empresa": d.get("supplier") or "Não informado",
+                        "cnpj": d.get("cnpj") or "",
+                        "valor": float(d.get("amount") or 0.0),
+                        "situacao": d.get("modality") or "Contrato vigente",
+                        "local": local,
+                        "data": d.get("date_text") or d.get("year") or "",
+                        "url": d.get("url") or d.get("source_url") or "",
+                        "lat": None,
+                        "lon": None,
+                    })
+
+            if _table_exists(conn, "convenios"):
+                like_sql = " OR ".join("LOWER(COALESCE(objeto, '')) LIKE ?" for _ in work_keywords)
+                rows = conn.execute(
+                    f"SELECT * FROM convenios WHERE {like_sql} ORDER BY COALESCE(valor, 0) DESC LIMIT 60",
+                    [f"%{kw}%" for kw in work_keywords],
+                ).fetchall()
+                for r in rows:
+                    d = dict(r)
+                    titulo = d.get("objeto") or "Convênio de obra/equipamento público"
+                    local = _extract_location_hint(titulo)
+                    items.append({
+                        "origem": "convenio_obra",
+                        "id": d.get("id"),
+                        "numero": d.get("numeroconvenio") or "S/N",
+                        "titulo": titulo,
+                        "empresa": d.get("beneficiario") or d.get("instit") or "Convênio Público",
+                        "cnpj": "",
+                        "valor": float(d.get("valor") or 0.0),
+                        "situacao": d.get("situacao") or "Convênio",
+                        "local": local,
+                        "data": d.get("year") or "",
+                        "url": d.get("url") or "",
+                        "lat": None,
+                        "lon": None,
+                    })
+        finally:
+            conn.close()
+
+    total_valor = sum(float(it.get("valor") or 0.0) for it in items)
+    return jsonify({
+        "ok": True,
+        "city": city,
+        "city_query": city_query,
+        "total": len(items),
+        "total_valor": total_valor,
+        "items": items,
+    })
+
+
+@app.route("/api/obra-dossie")
+def api_obra_dossie():
+    """Conecta uma obra ponta a ponta: Origem do dinheiro (emendas/convênios), empenhos, pagamentos, diário e notícias."""
+    from urllib.parse import quote_plus
+
+    titulo = (request.args.get("titulo") or "").strip()
+    empresa = (request.args.get("empresa") or "").strip()
+    cnpj = (request.args.get("cnpj") or "").strip()
+    local = (request.args.get("local") or "").strip()
+    valor_obra = float(request.args.get("valor") or 0.0)
+    situacao = (request.args.get("situacao") or "Em acompanhamento").strip()
+
+    city = load_city_info()
+    city_name = city.get("city_name") or "Município"
+    city_uf = city.get("city_uf") or ""
+    stopwords = {"obra", "obras", "construcao", "construção", "reforma", "municipio", "município", "prefeitura", "para", "com", "dos", "das", "bairro"}
+    tokens = [
+        t for t in re.findall(r"[A-Za-zÀ-ÖØ-öø-ÿ0-9]{4,}", f"{titulo} {local}")
+        if t.lower() not in stopwords
+    ][:4]
+
+    emendas_rel = []
+    convenios_rel = []
+    despesas_rel = []
+    contratos_rel = []
+    diarios_rel = []
+
+    if DB_PATH.exists():
+        conn = get_db()
+        try:
+            if empresa or cnpj:
+                rec = _collect_entity_records(conn, empresa, cnpj)
+                despesas_rel = rec["despesas"][:20]
+                contratos_rel = rec["contratos"][:10]
+
+            if tokens and _table_exists(conn, "emendas"):
+                clauses = ["(COALESCE(objeto, '') LIKE ? OR COALESCE(beneficiario, '') LIKE ?)" for _ in tokens]
+                params = []
+                for tok in tokens:
+                    params.extend([f"%{tok}%", f"%{tok}%"])
+                emendas_rel = [dict(r) for r in conn.execute(
+                    f"SELECT * FROM emendas WHERE {' OR '.join(clauses)} ORDER BY COALESCE(valor, 0) DESC LIMIT 12",
+                    params,
+                ).fetchall()]
+
+            if tokens and _table_exists(conn, "convenios"):
+                clauses = ["(COALESCE(objeto, '') LIKE ? OR COALESCE(emendas_resumo, '') LIKE ?)" for _ in tokens]
+                params = []
+                for tok in tokens:
+                    params.extend([f"%{tok}%", f"%{tok}%"])
+                convenios_rel = [dict(r) for r in conn.execute(
+                    f"SELECT * FROM convenios WHERE {' OR '.join(clauses)} ORDER BY COALESCE(valor, 0) DESC LIMIT 10",
+                    params,
+                ).fetchall()]
+
+            if (tokens or empresa) and _table_exists(conn, "gazettes"):
+                search_terms = tokens[:2] + ([empresa] if empresa else [])
+                clauses = ["(COALESCE(title, '') LIKE ? OR COALESCE(excerpt, '') LIKE ?)" for _ in search_terms]
+                params = []
+                for tok in search_terms:
+                    params.extend([f"%{tok}%", f"%{tok}%"])
+                diarios_rel = [dict(r) for r in conn.execute(
+                    f"SELECT published, title, organ, excerpt, url FROM gazettes WHERE {' OR '.join(clauses)} ORDER BY published DESC LIMIT 8",
+                    params,
+                ).fetchall()]
+        finally:
+            conn.close()
+
+    total_empenhado = sum(float(d.get("amount_empenhado") or 0.0) for d in despesas_rel)
+    total_pago = sum(float(d.get("amount_pago") or 0.0) for d in despesas_rel)
+    total_emendas = sum(float(e.get("valor") or 0.0) for e in emendas_rel)
+    pct_pago = round((total_pago / valor_obra * 100.0), 1) if valor_obra > 0 else 0.0
+
+    q_news = quote_plus(f"{titulo[:70]} {local} {city_name} {city_uf}".strip())
+    portal_base = (city.get("portal_prefeitura_base") or "").strip()
+    news_links = [
+        {"label": f"Buscar notícias sobre esta obra em {city_name}", "url": f"https://www.google.com/search?q={q_news}&tbm=nws"},
+        {"label": "Buscar no Google (site oficial da Prefeitura / web)", "url": f"https://www.google.com/search?q={q_news}"},
+    ]
+    if portal_base:
+        news_links.append({"label": "Abrir Portal da Transparência da Prefeitura", "url": portal_base})
+
+    return jsonify({
+        "ok": True,
+        "obra": {
+            "titulo": titulo,
+            "empresa": empresa,
+            "cnpj": cnpj,
+            "local": local,
+            "valor": valor_obra,
+            "situacao": situacao,
+        },
+        "financeiro": {
+            "valor_obra": valor_obra,
+            "total_empenhado": total_empenhado,
+            "total_pago": total_pago,
+            "saldo_a_pagar": max(0.0, valor_obra - total_pago) if valor_obra > 0 else 0.0,
+            "pct_pago": min(100.0, pct_pago),
+            "total_emendas": total_emendas,
+        },
+        "emendas": emendas_rel,
+        "convenios": convenios_rel,
+        "despesas": despesas_rel,
+        "contratos": contratos_rel,
+        "diarios": diarios_rel,
+        "news_links": news_links,
+    })
+
+
+@app.route("/api/gerar-pedido-lai", methods=["POST"])
+def api_gerar_pedido_lai():
+    """Gera minuta formal de Pedido de Informação (LAI 12.527/2011), Ouvidoria ou Representação MP/TCE."""
+    import civic_studio
+
+    data = request.get_json(silent=True) or {}
+    entidade = (data.get("entidade") or "").strip() or "Entidade/Contrato não especificado"
+    doc = (data.get("doc") or "").strip()
+    tipo = (data.get("tipo") or "lai").strip().lower()
+    if tipo not in ("lai", "ouvidoria", "mp_tce"):
+        tipo = "lai"
+
+    city = load_city_info()
+    cidade_uf = f"{city.get('city_name', 'Município')}/{city.get('city_uf', '')}".strip("/")
+    prefeitura = city.get("prefeitura_nome") or f"Prefeitura Municipal de {city.get('city_name', 'Município')}"
+    hoje = datetime.now().strftime("%d/%m/%Y")
+
+    tot_contratos = 0
+    val_contratos = 0.0
+    tot_pago = 0.0
+    fontes = []
+    resumo_itens = []
+
+    if DB_PATH.exists():
+        conn = get_db()
+        try:
+            records = _collect_entity_records(conn, entidade, doc)
+            tot_contratos = records["totals"]["contratos_qtd"]
+            val_contratos = records["totals"]["contratos_valor"]
+            tot_pago = records["totals"]["despesas_valor"]
+            for c in records["contratos"][:5]:
+                resumo_itens.append(
+                    f"- Contrato {c.get('number') or 'S/N'} ({c.get('date_text') or c.get('year') or 'S/D'}): "
+                    f"{civic_studio.format_brl(c.get('amount', 0))} — {str(c.get('object_text') or '')[:120]}"
+                )
+                if c.get("url") or c.get("source_url"):
+                    fontes.append(c.get("url") or c.get("source_url"))
+            for a in records["alertas"][:4]:
+                resumo_itens.append(f"- Sinal de atenção [{a.get('level') or 'ATENÇÃO'}]: {a.get('rule') or ''} — {a.get('reason') or ''}")
+        finally:
+            conn.close()
+
+    bloco_itens = "\n".join(resumo_itens) if resumo_itens else f"- Registro consultado: {entidade}" + (f" (CNPJ/Doc: {doc})" if doc else "")
+    bloco_fontes = "\n".join(f"- {u}" for u in dict.fromkeys(fontes) if u) or f"- Portal da Transparência: {city.get('portal_prefeitura_base') or 'Portal Oficial do Município'}"
+
+    if tipo == "ouvidoria":
+        titulo = f"Manifestação à Ouvidoria Municipal — {entidade}"
+        texto = (
+            f"À OUVIDORIA MUNICIPAL DE {cidade_uf.upper()}\n"
+            f"Data: {hoje}\n\n"
+            f"Assunto: Solicitação de esclarecimentos e fiscalização — {entidade}" + (f" (CNPJ/CPF: {doc})" if doc else "") + "\n\n"
+            f"Prezados(as),\n\n"
+            f"No exercício do controle social assegurado pela Constituição Federal (art. 37) e pela Lei nº 13.460/2017, "
+            f"solicito esclarecimentos sobre a execução, medições e comprovação da entrega dos serviços/obras vinculados a:\n\n"
+            f"Entidade / Alvo: {entidade}\n"
+            f"Documento: {doc or 'Não informado'}\n"
+            f"Volume mapeado: {tot_contratos} contrato(s) ({civic_studio.format_brl(val_contratos)}) | Pago: {civic_studio.format_brl(tot_pago)}\n\n"
+            f"REGISTROS DE REFERÊNCIA:\n{bloco_itens}\n\n"
+            f"PEDIDOS OBJETIVOS:\n"
+            f"1. Confirmação do andamento físico atual e fiscal responsável pela fiscalização do contrato/obra;\n"
+            f"2. Disponibilização das notas fiscais, boletins de medição e eventuais termos aditivos;\n"
+            f"3. Prazo previsto para conclusão ou justificativa formal em caso de atraso.\n\n"
+            f"FONTES OFICIAIS CONSULTADAS:\n{bloco_fontes}\n\n"
+            f"Atenciosamente,\n[SEU NOME COMPLETO]\n[SEU E-MAIL OU TELEFONE PARA RESPOSTA]\n"
+        )
+    elif tipo == "mp_tce":
+        titulo = f"Notícia de Fato / Representação Cidadã (MP / TCE) — {entidade}"
+        texto = (
+            f"AO MINISTÉRIO PÚBLICO / TRIBUNAL DE CONTAS DO ESTADO ({city.get('city_uf', 'UF')})\n"
+            f"Município de referência: {cidade_uf} | Data: {hoje}\n\n"
+            f"Assunto: Encaminhamento de evidências públicas para verificação preliminar — {entidade}\n\n"
+            f"Excelentíssimo(a) Senhor(a) Promotor(a) / Conselheiro(a),\n\n"
+            f"Com fundamento no art. 5º, inciso XXXIV, alínea 'a', e art. 74, § 2º, da Constituição Federal, encaminho "
+            f"para análise e eventual apuração preliminar os seguintes registros públicos coletados em fontes oficiais de {cidade_uf}:\n\n"
+            f"Entidade / Fornecedor: {entidade}\n"
+            f"CNPJ / Documento: {doc or 'Não informado'}\n"
+            f"Totais consolidados: {tot_contratos} contrato(s) somando {civic_studio.format_brl(val_contratos)} | Pagamentos: {civic_studio.format_brl(tot_pago)}\n\n"
+            f"EVIDÊNCIAS E SINAIS IDENTIFICADOS:\n{bloco_itens}\n\n"
+            f"FONTES PRIMÁRIAS VERIFICÁVEIS:\n{bloco_fontes}\n\n"
+            f"Ressalta-se que os dados acima são públicos e encaminhados para conferência técnica pelos órgãos de controle.\n\n"
+            f"Respeitosamente,\n[SEU NOME COMPLETO / OU PROTOCOLO ANÔNIMO SE PERMITIDO PELO CANAL]\n"
+        )
+    else:
+        titulo = f"Pedido de Acesso à Informação (LAI — Lei 12.527/2011) — {entidade}"
+        texto = (
+            f"PEDIDO DE ACESSO À INFORMAÇÃO (e-SIC / LEI Nº 12.527/2011)\n"
+            f"Órgão destinatário: {prefeitura} ({cidade_uf})\n"
+            f"Data: {hoje}\n\n"
+            f"Com fundamento no art. 5º, inciso XXXIII, da Constituição Federal e nos arts. 10 e 11 da Lei nº 12.527/2011 "
+            f"(Lei de Acesso à Informação), solicito, em formato aberto/digital, os documentos abaixo referentes a:\n\n"
+            f"Entidade / Contratado: {entidade}\n"
+            f"CNPJ / Documento: {doc or 'Não informado'}\n"
+            f"Resumo na base pública: {tot_contratos} contrato(s) ({civic_studio.format_brl(val_contratos)}) | Pago: {civic_studio.format_brl(tot_pago)}\n\n"
+            f"REGISTROS DE REFERÊNCIA:\n{bloco_itens}\n\n"
+            f"DOCUMENTOS SOLICITADOS:\n"
+            f"1. Cópia integral do processo licitatório ou justificativa de dispensa/inexigibilidade;\n"
+            f"2. Cópia do contrato original e de todos os termos aditivos firmados;\n"
+            f"3. Relação completa de empenhos, liquidações, notas fiscais e boletins de medição pagos;\n"
+            f"4. Nome do fiscal do contrato e relatório de comprovação da entrega do objeto.\n\n"
+            f"FONTES OFICIAIS CONSULTADAS:\n{bloco_fontes}\n\n"
+            f"Prazo legal de resposta: até 20 (vinte) dias (art. 11, § 1º, Lei 12.527/2011).\n\n"
+            f"Atenciosamente,\n[SEU NOME COMPLETO]\n[SEU E-MAIL PARA RECEBER A RESPOSTA]\n"
+        )
+
+    return jsonify({"ok": True, "tipo": tipo, "titulo": titulo, "texto": texto})
+
+
+# ============================================================
+# VOZ DA RUA (ZELADORIA CIDADÃ) & FILA DE MODERAÇÃO EDITORIAL
+# ============================================================
+
+ZELADORIA_CATEGORIES = {
+    "buraco_asfalto": ("Buraco / Asfalto", ["asfalto", "pavimenta", "tapa-buraco", "tapa buraco", "recapeamento", "via", "rua"]),
+    "mato_poda": ("Mato alto / Poda", ["limpeza", "roçagem", "rocagem", "poda", "capina", "lote", "urbana"]),
+    "alagamento": ("Alagamento / Drenagem", ["drenagem", "bueiro", "galeria", "chuva", "alagamento", "esgoto"]),
+    "plantio_arvore": ("Plantio de árvore / Praça", ["arboriza", "árvore", "arvore", "praça", "praca", "jardim", "meio ambiente"]),
+    "iluminacao": ("Iluminação pública", ["ilumina", "poste", "lâmpada", "lampada", "led", "energia"]),
+    "obra_parada": ("Obra parada / Reforma", ["obra", "constru", "reforma", "creche", "cemei", "psf", "ubs", "escola"]),
+    "outros": ("Outros serviços urbanos", ["manuten", "zeladoria", "serviço", "servico"]),
+}
+
+ZELADORIA_VALID_STATUS = ("pendente", "aprovado", "publicado", "resolvido", "rejeitado")
+_ZELADORIA_IMG_EXTS = {".jpg", ".jpeg", ".png", ".webp"}
+_ZELADORIA_VID_EXTS = {".mp4", ".mov", ".webm"}
+_ZELADORIA_MAX_BYTES = 25 * 1024 * 1024
+
+
+def _ensure_zeladoria_schema(conn: sqlite3.Connection) -> None:
+    conn.execute("""
+        CREATE TABLE IF NOT EXISTS zeladoria_relatos (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            protocolo TEXT UNIQUE NOT NULL,
+            categoria TEXT NOT NULL,
+            bairro TEXT NOT NULL,
+            endereco TEXT,
+            descricao TEXT NOT NULL,
+            media_filename TEXT,
+            media_type TEXT,
+            status TEXT NOT NULL DEFAULT 'pendente',
+            legenda_editorial TEXT,
+            gasto_relacionado_valor REAL DEFAULT 0,
+            gasto_relacionado_resumo TEXT,
+            notas_moderacao TEXT,
+            created_at TEXT NOT NULL,
+            updated_at TEXT NOT NULL
+        )
+    """)
+    conn.commit()
+
+
+def _save_zeladoria_media(file_storage) -> tuple[str, str]:
+    """Salva foto (removendo EXIF/GPS via Pillow) ou vídeo curto em ZELADORIA_MEDIA_DIR."""
+    if not file_storage or not getattr(file_storage, "filename", ""):
+        return "", ""
+    ext = Path(file_storage.filename).suffix.lower()
+    if ext not in _ZELADORIA_IMG_EXTS and ext not in _ZELADORIA_VID_EXTS:
+        raise ValueError("Formato de mídia não suportado. Envie JPG, PNG, WEBP, MP4, MOV ou WEBM.")
+
+    raw_bytes = file_storage.read(_ZELADORIA_MAX_BYTES + 1)
+    if len(raw_bytes) > _ZELADORIA_MAX_BYTES:
+        raise ValueError("Arquivo excede o limite de 25 MB.")
+    if not raw_bytes:
+        return "", ""
+
+    ZELADORIA_MEDIA_DIR.mkdir(parents=True, exist_ok=True)
+    safe_name = f"{uuid.uuid4().hex}{ext}"
+    dest = ZELADORIA_MEDIA_DIR / safe_name
+
+    if ext in _ZELADORIA_IMG_EXTS:
+        from PIL import Image
+
+        with Image.open(io.BytesIO(raw_bytes)) as img:
+            # Re-salva sem metadados EXIF/GPS para proteger o anonimato do cidadão
+            clean_img = img.convert("RGB") if ext in (".jpg", ".jpeg") and img.mode != "RGB" else img.copy()
+            fmt = "JPEG" if ext in (".jpg", ".jpeg") else ("PNG" if ext == ".png" else "WEBP")
+            clean_img.save(dest, format=fmt, optimize=True)
+        return safe_name, "image"
+
+    dest.write_bytes(raw_bytes)
+    return safe_name, "video"
+
+
+def _cross_zeladoria_with_budget(conn: sqlite3.Connection, categoria: str, bairro: str) -> tuple[float, str]:
+    """Cruza a categoria/bairro do relato com contratos públicos na base local."""
+    import civic_studio
+
+    _, keywords = ZELADORIA_CATEGORIES.get(categoria, ZELADORIA_CATEGORIES["outros"])
+    if not _table_exists(conn, "contracts"):
+        return 0.0, "Sem tabela de contratos carregada na base local."
+
+    clauses = ["LOWER(COALESCE(object_text, '')) LIKE ?" for _ in keywords]
+    params = [f"%{kw}%" for kw in keywords]
+    if bairro and len(bairro.strip()) >= 4:
+        clauses.append("LOWER(COALESCE(object_text, '')) LIKE ?")
+        params.append(f"%{bairro.strip().lower()}%")
+
+    rows = conn.execute(
+        f"SELECT number, supplier, amount, object_text FROM contracts WHERE {' OR '.join(clauses)} ORDER BY COALESCE(amount, 0) DESC LIMIT 20",
+        params,
+    ).fetchall()
+    if not rows:
+        return 0.0, "Nenhum contrato específico localizado com essas palavras-chave na base."
+
+    total = sum(float(r["amount"] or 0.0) for r in rows)
+    top = rows[0]
+    resumo = (
+        f"{len(rows)} contrato(s) relacionado(s) somando {civic_studio.format_brl(total)}. "
+        f"Maior: {top['number'] or 'S/N'} ({top['supplier'] or 'Fornecedor'}) — {civic_studio.format_brl(top['amount'] or 0)}."
+    )
+    return total, resumo
+
+
+def _build_zeladoria_caption(
+    city: dict,
+    protocolo: str,
+    categoria_label: str,
+    bairro: str,
+    endereco: str,
+    descricao: str,
+    gasto_val: float,
+    gasto_resumo: str,
+) -> str:
+    import civic_studio
+
+    cidade = city.get("city_name") or "Município"
+    uf = city.get("city_uf") or ""
+    tag_cidade = re.sub(r"[^A-Za-z0-9]", "", cidade)
+    local_str = f"Bairro {bairro}" + (f" ({endereco})" if endereco else "")
+    bloco_gasto = (
+        f"No Portal da Transparência constam {civic_studio.format_brl(gasto_val)} em contratos ligados à área ({gasto_resumo})"
+        if gasto_val > 0
+        else "Aguardando esclarecimentos e previsão de atendimento no Portal da Transparência."
+    )
+    return (
+        f"[{categoria_label.upper()}] {local_str} — {cidade}/{uf}\n\n"
+        f"Relato anônimo recebido pela comunidade ({protocolo}):\n"
+        f"\"{descricao.strip()}\"\n\n"
+        f"Cruzamento S.D.P.: {bloco_gasto}\n\n"
+        f"Utilidade pública: registro encaminhado para revisão editorial antes da publicação.\n"
+        f"#SeguindoDinheiroPublico #{tag_cidade} #ZeladoriaUrbana #TransparenciaCidada"
+    )
+
+
+def _serialize_zeladoria_row(row: sqlite3.Row) -> dict:
+    d = dict(row)
+    cat_key = d.get("categoria") or "outros"
+    d["categoria_label"] = ZELADORIA_CATEGORIES.get(cat_key, ZELADORIA_CATEGORIES["outros"])[0]
+    fname = d.get("media_filename") or ""
+    d["media_url"] = f"/api/zeladoria/midia/{fname}" if fname else ""
+    return d
+
+
+@app.route("/api/zeladoria", methods=["GET", "POST"])
+def api_zeladoria():
+    """Lista relatos de zeladoria (GET) ou registra novo relato anônimo sempre em status 'pendente' (POST)."""
+    if request.method == "GET":
+        status_filter = (request.args.get("status") or "").strip().lower()
+        cat_filter = (request.args.get("categoria") or "").strip().lower()
+        if not DB_PATH.exists():
+            return jsonify({"ok": True, "items": [], "counts": {"total": 0, "pendente": 0, "aprovado": 0, "publicado": 0, "resolvido": 0, "rejeitado": 0}})
+
+        conn = get_db()
+        try:
+            _ensure_zeladoria_schema(conn)
+            where, params = [], []
+            if status_filter and status_filter in ZELADORIA_VALID_STATUS:
+                where.append("status = ?")
+                params.append(status_filter)
+            if cat_filter and cat_filter in ZELADORIA_CATEGORIES:
+                where.append("categoria = ?")
+                params.append(cat_filter)
+            where_sql = ("WHERE " + " AND ".join(where)) if where else ""
+            rows = conn.execute(f"SELECT * FROM zeladoria_relatos {where_sql} ORDER BY id DESC LIMIT 100", params).fetchall()
+            counts = {st: 0 for st in ZELADORIA_VALID_STATUS}
+            for r in conn.execute("SELECT status, COUNT(*) AS qtd FROM zeladoria_relatos GROUP BY status").fetchall():
+                if r["status"] in counts:
+                    counts[r["status"]] = int(r["qtd"] or 0)
+            counts["total"] = sum(counts.values())
+            return jsonify({
+                "ok": True,
+                "items": [_serialize_zeladoria_row(r) for r in rows],
+                "counts": counts,
+                "categories": [{"key": k, "label": v[0]} for k, v in ZELADORIA_CATEGORIES.items()],
+            })
+        finally:
+            conn.close()
+
+    # POST: aceita multipart/form-data (com foto/vídeo) ou JSON
+    is_multipart = bool(request.content_type and "multipart/form-data" in request.content_type.lower())
+    payload = request.form if is_multipart else (request.get_json(silent=True) or {})
+    categoria = (payload.get("categoria") or "outros").strip().lower()
+    if categoria not in ZELADORIA_CATEGORIES:
+        categoria = "outros"
+    bairro = (payload.get("bairro") or "").strip()
+    endereco = (payload.get("endereco") or "").strip()
+    descricao = (payload.get("descricao") or "").strip()
+
+    if len(bairro) < 2 or len(descricao) < 5:
+        return jsonify({"ok": False, "error": "Informe o bairro e uma descrição curta do problema (mín. 5 caracteres)."}), 400
+
+    media_filename, media_type = "", ""
+    if is_multipart and "media" in request.files:
+        try:
+            media_filename, media_type = _save_zeladoria_media(request.files["media"])
+        except ValueError as exc:
+            return jsonify({"ok": False, "error": str(exc)}), 400
+
+    conn = get_db()
+    try:
+        _ensure_zeladoria_schema(conn)
+        gasto_val, gasto_resumo = _cross_zeladoria_with_budget(conn, categoria, bairro)
+        city = load_city_info()
+        cat_label = ZELADORIA_CATEGORIES[categoria][0]
+        protocolo = f"RUA-{datetime.now().year}-{uuid.uuid4().hex[:4].upper()}"
+        legenda = _build_zeladoria_caption(city, protocolo, cat_label, bairro, endereco, descricao, gasto_val, gasto_resumo)
+        now_iso = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+
+        cur = conn.execute(
+            """
+            INSERT INTO zeladoria_relatos (
+                protocolo, categoria, bairro, endereco, descricao,
+                media_filename, media_type, status, legenda_editorial,
+                gasto_relacionado_valor, gasto_relacionado_resumo, notas_moderacao,
+                created_at, updated_at
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, 'pendente', ?, ?, ?, '', ?, ?)
+            """,
+            (protocolo, categoria, bairro, endereco, descricao, media_filename, media_type, legenda, gasto_val, gasto_resumo, now_iso, now_iso),
+        )
+        conn.commit()
+        row = conn.execute("SELECT * FROM zeladoria_relatos WHERE id = ?", (cur.lastrowid,)).fetchone()
+        return jsonify({"ok": True, "item": _serialize_zeladoria_row(row)}), 201
+    finally:
+        conn.close()
+
+
+@app.route("/api/zeladoria/<int:relato_id>/moderar", methods=["POST", "PATCH"])
+def api_zeladoria_moderar(relato_id: int):
+    """Atualiza status, legenda editorial e notas de moderação (revisão humana obrigatória)."""
+    data = request.get_json(silent=True) or {}
+    new_status = (data.get("status") or "").strip().lower()
+    if new_status and new_status not in ZELADORIA_VALID_STATUS:
+        return jsonify({"ok": False, "error": "Status de moderação inválido."}), 400
+
+    conn = get_db()
+    try:
+        _ensure_zeladoria_schema(conn)
+        row = conn.execute("SELECT * FROM zeladoria_relatos WHERE id = ?", (relato_id,)).fetchone()
+        if not row:
+            return jsonify({"ok": False, "error": "Relato não encontrado."}), 404
+
+        status_final = new_status or row["status"]
+        legenda_final = data["legenda_editorial"] if "legenda_editorial" in data else row["legenda_editorial"]
+        notas_final = data["notas_moderacao"] if "notas_moderacao" in data else row["notas_moderacao"]
+        now_iso = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+
+        conn.execute(
+            "UPDATE zeladoria_relatos SET status = ?, legenda_editorial = ?, notas_moderacao = ?, updated_at = ? WHERE id = ?",
+            (status_final, legenda_final, notas_final, now_iso, relato_id),
+        )
+        conn.commit()
+        updated = conn.execute("SELECT * FROM zeladoria_relatos WHERE id = ?", (relato_id,)).fetchone()
+        return jsonify({"ok": True, "item": _serialize_zeladoria_row(updated)})
+    finally:
+        conn.close()
+
+
+@app.route("/api/zeladoria/midia/<path:filename>")
+def api_zeladoria_midia(filename: str):
+    """Serve foto ou vídeo anexado a um relato de zeladoria com sanitização de caminho."""
+    safe_name = Path(filename).name
+    target = (ZELADORIA_MEDIA_DIR / safe_name).resolve()
+    if not safe_name or target.parent != ZELADORIA_MEDIA_DIR.resolve() or not target.exists():
+        return jsonify({"ok": False, "error": "Mídia não encontrada."}), 404
+    return send_file(target)
+
+
+@app.route("/api/zeladoria/<int:relato_id>/card")
+def api_zeladoria_card(relato_id: int):
+    """Gera Card PNG 1080x1350 pronto para Instagram/WhatsApp a partir de um relato revisado."""
+    import civic_studio
+
+    if not DB_PATH.exists():
+        return jsonify({"ok": False, "error": "Banco não encontrado."}), 404
+    conn = get_db()
+    try:
+        _ensure_zeladoria_schema(conn)
+        row = conn.execute("SELECT * FROM zeladoria_relatos WHERE id = ?", (relato_id,)).fetchone()
+        if not row:
+            return jsonify({"ok": False, "error": "Relato não encontrado."}), 404
+        relato = _serialize_zeladoria_row(row)
+    finally:
+        conn.close()
+
+    city = load_city_info()
+    city_label = f"{city.get('city_name', 'Município')} / {city.get('city_uf', '')}".strip(" /")
+    png_bytes = civic_studio.build_zeladoria_card_png(relato, city_label=city_label)
+    slug = re.sub(r"[^A-Za-z0-9_-]+", "_", relato.get("protocolo") or "relato")
+    return send_file(
+        io.BytesIO(png_bytes),
+        mimetype="image/png",
+        as_attachment=True,
+        download_name=f"card_voz_rua_{slug}.png",
+    )
 
 
 if __name__ == "__main__":

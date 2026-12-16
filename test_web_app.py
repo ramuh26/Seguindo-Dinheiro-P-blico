@@ -1,6 +1,7 @@
 # -*- coding: utf-8 -*-
 """Testes dos novos endpoints da Sala de Guerra Editorial no Portal Web (web_app.py)."""
 
+import io
 import json
 import sqlite3
 import tempfile
@@ -64,11 +65,14 @@ class TestWebAppSalaDeGuerra(unittest.TestCase):
         conn.close()
 
         self._orig_db = web_app.DB_PATH
+        self._orig_zel_dir = web_app.ZELADORIA_MEDIA_DIR
         web_app.DB_PATH = self.db_path
+        web_app.ZELADORIA_MEDIA_DIR = Path(self.tmpdir.name) / "zeladoria_midia"
         self.client = web_app.app.test_client()
 
     def tearDown(self):
         web_app.DB_PATH = self._orig_db
+        web_app.ZELADORIA_MEDIA_DIR = self._orig_zel_dir
         self.tmpdir.cleanup()
 
     def test_index_contem_recursos_sala_de_guerra(self):
@@ -85,6 +89,10 @@ class TestWebAppSalaDeGuerra(unittest.TestCase):
         self.assertIn("downloadCivicBulletin", html)
         self.assertIn("rede-panel", html)
         self.assertIn("openCityConfigModal", html)
+        self.assertIn("mapa-panel", html)
+        self.assertIn("loadLaiGenerator", html)
+        self.assertIn("zeladoria-panel", html)
+        self.assertIn("submitZeladoriaForm", html)
 
     def test_busca_global(self):
         resp = self.client.get("/api/busca-global?q=Construtora")
@@ -209,6 +217,67 @@ class TestWebAppSalaDeGuerra(unittest.TestCase):
         r_cfg = self.client.get("/api/cidade-config")
         self.assertEqual(r_cfg.status_code, 200)
         self.assertTrue(r_cfg.get_json()["ok"])
+
+    def test_mapa_obras_e_gerar_pedido_lai(self):
+        r_mapa = self.client.get("/api/mapa-obras")
+        self.assertEqual(r_mapa.status_code, 200)
+        d_mapa = r_mapa.get_json()
+        self.assertTrue(d_mapa["ok"])
+        self.assertGreaterEqual(d_mapa["total"], 1)
+
+        for tipo, esperado in (("lai", "12.527/2011"), ("ouvidoria", "OUVIDORIA"), ("mp_tce", "MINISTÉRIO PÚBLICO")):
+            r_lai = self.client.post("/api/gerar-pedido-lai", json={"entidade": "Construtora Alfa", "tipo": tipo})
+            self.assertEqual(r_lai.status_code, 200)
+            d_lai = r_lai.get_json()
+            self.assertTrue(d_lai["ok"])
+            self.assertIn(esperado, d_lai["texto"])
+
+    def test_zeladoria_envio_cruzamento_moderacao_e_card(self):
+        from PIL import Image
+
+        buf = io.BytesIO()
+        Image.new("RGB", (32, 32), "#264D3E").save(buf, format="PNG")
+        buf.seek(0)
+
+        r_post = self.client.post(
+            "/api/zeladoria",
+            data={
+                "categoria": "buraco_asfalto",
+                "bairro": "Santa Mariana",
+                "endereco": "Rua Principal, 100",
+                "descricao": "Buraco grande acumulando água na via após a chuva.",
+                "media": (buf, "buraco.png"),
+            },
+            content_type="multipart/form-data",
+        )
+        self.assertEqual(r_post.status_code, 201)
+        d_post = r_post.get_json()
+        self.assertTrue(d_post["ok"])
+        item = d_post["item"]
+        self.assertEqual(item["status"], "pendente")
+        self.assertTrue(item["protocolo"].startswith("RUA-"))
+        self.assertGreaterEqual(item["gasto_relacionado_valor"], 250000.0)
+        self.assertTrue(item["media_filename"].endswith(".png"))
+
+        r_media = self.client.get(item["media_url"])
+        self.assertEqual(r_media.status_code, 200)
+        self.assertTrue(r_media.data.startswith(b"\x89PNG"))
+
+        r_mod = self.client.post(
+            f"/api/zeladoria/{item['id']}/moderar",
+            json={"status": "aprovado", "legenda_editorial": "Legenda revisada pelo moderador."},
+        )
+        self.assertEqual(r_mod.status_code, 200)
+        self.assertEqual(r_mod.get_json()["item"]["status"], "aprovado")
+
+        r_res = self.client.post(f"/api/zeladoria/{item['id']}/moderar", json={"status": "resolvido"})
+        self.assertEqual(r_res.status_code, 200)
+        self.assertEqual(r_res.get_json()["item"]["status"], "resolvido")
+
+        r_card = self.client.get(f"/api/zeladoria/{item['id']}/card")
+        self.assertEqual(r_card.status_code, 200)
+        self.assertEqual(r_card.mimetype, "image/png")
+        self.assertTrue(r_card.data.startswith(b"\x89PNG"))
 
 
 if __name__ == "__main__":

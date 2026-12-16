@@ -844,3 +844,83 @@ def build_dossier_pdf(dossier: Dict[str, Any], city_label: str = "Município Mon
 
     doc.build(story)
     return buf.getvalue()
+
+
+def build_zeladoria_card_png(relato: Dict[str, Any], city_label: str = "Município Monitorado") -> bytes:
+    """
+    Gera em memória um Card Editorial PNG 1080x1350 (4:5 para Instagram/WhatsApp)
+    para um relato da Voz da Rua (Zeladoria Cidadã) com cruzamento de gastos públicos.
+    """
+    from io import BytesIO
+    from PIL import Image, ImageDraw
+
+    W, H = 1080, 1350
+    img = Image.new("RGB", (W, H), "#0F221B")
+    draw = ImageDraw.Draw(img)
+
+    draw.rectangle([28, 28, W - 28, H - 28], outline="#DFB460", width=2)
+    draw.rectangle([42, 42, W - 42, H - 42], outline="#284A3D", width=1)
+
+    f_eyebrow = _load_pil_font(22, bold=True)
+    f_title = _load_pil_font(42, bold=True)
+    f_sub = _load_pil_font(24, bold=False)
+    f_lbl = _load_pil_font(19, bold=True)
+    f_val = _load_pil_font(34, bold=True)
+    f_body = _load_pil_font(23, bold=False)
+    f_body_b = _load_pil_font(23, bold=True)
+    f_foot = _load_pil_font(19, bold=False)
+
+    protocolo = str(relato.get("protocolo") or "RUA-0000").strip()
+    cat_label = str(relato.get("categoria_label") or relato.get("categoria") or "ZELADORIA").upper()
+    status_label = str(relato.get("status") or "PENDENTE").upper()
+    bairro = str(relato.get("bairro") or "Bairro não informado").strip()
+    endereco = str(relato.get("endereco") or "").strip()
+    descricao = str(relato.get("descricao") or "").strip()
+    gasto_val = float(relato.get("gasto_relacionado_valor") or 0.0)
+    gasto_resumo = str(relato.get("gasto_relacionado_resumo") or "Consulte os contratos da área no S.D.P.").strip()
+
+    draw.text((76, 72), f"S.D.P · VOZ DA RUA · {city_label.upper()}", fill="#DFB460", font=f_eyebrow)
+    draw.text((76, 108), f"PROTOCOLO ANÔNIMO: {protocolo}", fill="#9BB3A8", font=f_lbl)
+
+    # Selos de Categoria e Status
+    draw.rounded_rectangle([76, 152, 540, 204], radius=10, fill="#1E4638", outline="#DFB460", width=2)
+    draw.text((96, 165), cat_label[:28], fill="#F5F1E8", font=f_lbl)
+
+    st_fill = "#204E37" if status_label == "RESOLVIDO" else ("#4E3A18" if status_label == "APROVADO" else "#3C251E")
+    draw.rounded_rectangle([560, 152, W - 76, 204], radius=10, fill=st_fill, outline="#DFB460", width=1)
+    draw.text((582, 165), f"STATUS: {status_label}", fill="#F6DC97", font=f_lbl)
+
+    y = 236
+    for line in _wrap_text(f"Bairro {bairro}", max_chars=32, max_lines=2):
+        draw.text((76, y), line, fill="#F5F1E8", font=f_title)
+        y += 50
+    if endereco:
+        for line in _wrap_text(f"Local: {endereco}", max_chars=52, max_lines=2):
+            draw.text((76, y + 4), line, fill="#DFB460", font=f_sub)
+            y += 34
+
+    y += 22
+    draw.rounded_rectangle([76, y, W - 76, y + 320], radius=12, fill="#142B22", outline="#284A3D", width=1)
+    draw.text((98, y + 20), "RELATO REGISTRADO PELA COMUNIDADE", fill="#9BB3A8", font=f_lbl)
+    dy = y + 58
+    for line in _wrap_text(descricao or "Solicitação de zeladoria urbana.", max_chars=60, max_lines=6):
+        draw.text((98, dy), line, fill="#F5F1E8", font=f_body)
+        dy += 36
+
+    y += 350
+    draw.rounded_rectangle([76, y, W - 76, y + 260], radius=12, fill="#163026", outline="#DFB460", width=2)
+    draw.text((98, y + 20), "CRUZAMENTO COM O DINHEIRO PÚBLICO", fill="#DFB460", font=f_lbl)
+    draw.text((98, y + 56), format_brl(gasto_val) if gasto_val > 0 else "Sem contrato específico localizado", fill="#F6DC97", font=f_val)
+    ry = y + 114
+    for line in _wrap_text(gasto_resumo, max_chars=62, max_lines=3):
+        draw.text((98, ry), line, fill="#C8D6CE", font=f_body_b if ry == y + 114 else f_body)
+        ry += 34
+
+    draw.line([(76, H - 108), (W - 76, H - 108)], fill="#2E5647", width=2)
+    gen_at = datetime.now().strftime("%d/%m/%Y %H:%M")
+    draw.text((76, H - 90), "S.D.P. · Utilidade Pública & Controle Social · Revisado antes da publicação", fill="#AFC2B8", font=f_foot)
+    draw.text((76, H - 62), f"Gerado em {gen_at} · Dados anônimos (LGPD) · Fonte: Portal da Transparência", fill="#8DA89C", font=f_foot)
+
+    buf = BytesIO()
+    img.save(buf, format="PNG", optimize=True)
+    return buf.getvalue()

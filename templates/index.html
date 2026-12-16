@@ -1568,6 +1568,8 @@
       <button class="nav-tab" data-tab="diarias" type="button">Diárias</button>
       <button class="nav-tab" data-tab="publicidade" type="button">Publicidade</button>
       <button class="nav-tab" data-tab="obras" type="button">Obras</button>
+      <button class="nav-tab" data-tab="mapa" type="button">Mapa de Obras</button>
+      <button class="nav-tab" data-tab="zeladoria" type="button">Voz da Rua</button>
       <button class="nav-tab" data-tab="veiculos" type="button">Frota</button>
       <button class="nav-tab" data-tab="diarios" type="button">Diário Oficial</button>
       <button class="nav-tab" data-tab="fluxo" type="button">Fluxo do Dinheiro</button>
@@ -1635,6 +1637,72 @@
           <div class="fluxo-sidebar">
             <div class="fluxo-sidebar-head">Vínculos &amp; Clusters Detectados</div>
             <div id="rede-clusters-list"></div>
+          </div>
+        </div>
+      </div>
+
+      <div id="mapa-panel" class="fluxo-panel">
+        <div class="fluxo-grid">
+          <div class="sankey-box" style="padding:0;overflow:hidden;">
+            <div id="leaflet-map" style="width:100%;height:480px;background:var(--surface-elevated);display:flex;align-items:center;justify-content:center;color:var(--ink-secondary);font-size:0.9rem;">
+              Carregando mapa interativo da cidade (OpenStreetMap)...
+            </div>
+          </div>
+          <div class="fluxo-sidebar">
+            <div class="fluxo-sidebar-head">Obras &amp; Intervenções no Município</div>
+            <div id="mapa-obras-list" style="max-height:440px;overflow-y:auto;"></div>
+          </div>
+        </div>
+      </div>
+
+      <div id="zeladoria-panel" class="fluxo-panel">
+        <div class="cidadao-grid" style="grid-template-columns:1fr 1.35fr;margin-bottom:0;">
+          <div class="cidadao-card">
+            <h3 class="cidadao-card-title">Enviar Relato Anônimo da Rua</h3>
+            <p class="cidadao-card-sub">Sem nome, sem CPF e sem telefone. Fotos têm metadados EXIF/GPS removidos automaticamente. Tudo passa por revisão antes de ir para o Instagram.</p>
+            <form id="zeladoria-form" onsubmit="submitZeladoriaForm(event)" style="display:flex;flex-direction:column;gap:10px;">
+              <label style="display:flex;flex-direction:column;gap:4px;font-size:0.82rem;font-weight:600;">
+                Categoria do problema
+                <select id="zel-categoria" class="search-input" required>
+                  <option value="buraco_asfalto">Buraco / Asfalto</option>
+                  <option value="mato_poda">Mato alto / Poda</option>
+                  <option value="alagamento">Alagamento / Drenagem</option>
+                  <option value="plantio_arvore">Plantio de árvore / Praça</option>
+                  <option value="iluminacao">Iluminação pública</option>
+                  <option value="obra_parada">Obra parada / Reforma</option>
+                  <option value="outros">Outros serviços urbanos</option>
+                </select>
+              </label>
+              <label style="display:flex;flex-direction:column;gap:4px;font-size:0.82rem;font-weight:600;">
+                Bairro *
+                <input id="zel-bairro" class="search-input" placeholder="Ex.: Santa Mariana" required>
+              </label>
+              <label style="display:flex;flex-direction:column;gap:4px;font-size:0.82rem;font-weight:600;">
+                Rua / Ponto de referência
+                <input id="zel-endereco" class="search-input" placeholder="Ex.: Rua das Flores, em frente ao nº 120">
+              </label>
+              <label style="display:flex;flex-direction:column;gap:4px;font-size:0.82rem;font-weight:600;">
+                O que está acontecendo? *
+                <textarea id="zel-descricao" class="search-input" rows="3" placeholder="Descreva brevemente o problema..." required></textarea>
+              </label>
+              <label style="display:flex;flex-direction:column;gap:4px;font-size:0.82rem;font-weight:600;">
+                Foto ou vídeo curto (opcional, até 25 MB)
+                <input id="zel-media" type="file" accept="image/jpeg,image/png,image/webp,video/mp4,video/webm,video/quicktime" class="search-input" style="padding:7px;">
+              </label>
+              <button class="btn-primary" id="zel-submit-btn" type="submit">Enviar para Fila de Revisão</button>
+              <div id="zel-form-msg" style="font-size:0.82rem;color:var(--positive);"></div>
+            </form>
+          </div>
+
+          <div class="cidadao-card">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
+              <div>
+                <h3 class="cidadao-card-title">Fila de Moderação Editorial (Instagram)</h3>
+                <p class="cidadao-card-sub" style="margin-bottom:0;">Nada é publicado automaticamente. Revise a mídia, edite a legenda e aprove item por item.</p>
+              </div>
+              <div id="zel-filter-bar" style="display:flex;gap:6px;flex-wrap:wrap;"></div>
+            </div>
+            <div id="zel-queue-list" style="display:flex;flex-direction:column;gap:12px;max-height:620px;overflow-y:auto;"></div>
           </div>
         </div>
       </div>
@@ -1976,6 +2044,8 @@
       const tableWrap = document.getElementById("table-wrap");
       const fluxoPanel = document.getElementById("fluxo-panel");
       const redePanel = document.getElementById("rede-panel");
+      const mapaPanel = document.getElementById("mapa-panel");
+      const zeladoriaPanel = document.getElementById("zeladoria-panel");
       const cidadaoPanel = document.getElementById("cidadao-panel");
       const toolbarEl = document.querySelector(".toolbar");
 
@@ -1987,6 +2057,8 @@
         if (tableWrap) tableWrap.style.display = "none";
         if (fluxoPanel) fluxoPanel.style.display = "none";
         if (redePanel) redePanel.style.display = "none";
+        if (mapaPanel) mapaPanel.style.display = "none";
+        if (zeladoriaPanel) zeladoriaPanel.style.display = "none";
         if (cidadaoPanel) cidadaoPanel.style.display = "block";
         await loadCapaCidadao();
         return;
@@ -1997,6 +2069,8 @@
       if (tabKey === "fluxo") {
         if (tableWrap) tableWrap.style.display = "none";
         if (redePanel) redePanel.style.display = "none";
+        if (mapaPanel) mapaPanel.style.display = "none";
+        if (zeladoriaPanel) zeladoriaPanel.style.display = "none";
         if (fluxoPanel) fluxoPanel.style.display = "block";
         await loadFluxoDinheiro();
         return;
@@ -2004,13 +2078,36 @@
       if (tabKey === "rede") {
         if (tableWrap) tableWrap.style.display = "none";
         if (fluxoPanel) fluxoPanel.style.display = "none";
+        if (mapaPanel) mapaPanel.style.display = "none";
+        if (zeladoriaPanel) zeladoriaPanel.style.display = "none";
         if (redePanel) redePanel.style.display = "block";
         await loadRedeConexoes();
+        return;
+      }
+      if (tabKey === "mapa") {
+        if (tableWrap) tableWrap.style.display = "none";
+        if (fluxoPanel) fluxoPanel.style.display = "none";
+        if (redePanel) redePanel.style.display = "none";
+        if (zeladoriaPanel) zeladoriaPanel.style.display = "none";
+        if (mapaPanel) mapaPanel.style.display = "block";
+        await loadMapaObras();
+        return;
+      }
+      if (tabKey === "zeladoria") {
+        if (toolbarEl) toolbarEl.style.display = "none";
+        if (tableWrap) tableWrap.style.display = "none";
+        if (fluxoPanel) fluxoPanel.style.display = "none";
+        if (redePanel) redePanel.style.display = "none";
+        if (mapaPanel) mapaPanel.style.display = "none";
+        if (zeladoriaPanel) zeladoriaPanel.style.display = "block";
+        await loadZeladoria(zeladoriaFilterStatus);
         return;
       }
       if (tableWrap) tableWrap.style.display = "block";
       if (fluxoPanel) fluxoPanel.style.display = "none";
       if (redePanel) redePanel.style.display = "none";
+      if (mapaPanel) mapaPanel.style.display = "none";
+      if (zeladoriaPanel) zeladoriaPanel.style.display = "none";
 
       const body = document.getElementById("table-body");
       body.innerHTML = '<tr><td class="state-msg" colspan="10">Carregando registros...</td></tr>';
@@ -2388,10 +2485,12 @@
           <button class="btn-ghost" type="button" onclick="loadForensicTimeline('${safeName}', '${safeDoc}')">Linha do Tempo</button>
           <button class="btn-ghost" type="button" onclick="downloadCivicBulletin('${safeName}', '${safeDoc}', 'png', this)">Card PNG (WhatsApp)</button>
           <button class="btn-ghost" type="button" onclick="downloadCivicBulletin('${safeName}', '${safeDoc}', 'pdf', this)">Boletim PDF</button>
+          <button class="btn-ghost" type="button" onclick="loadLaiGenerator('${safeName}', '${safeDoc}', 'lai')">Pedido LAI / Denúncia</button>
         </div>
         <div id="entity-dossier-box"></div>
         <div id="forensic-raiox-box"></div>
         <div id="forensic-timeline-box"></div>
+        <div id="forensic-lai-box"></div>
       `;
     }
 
@@ -3034,6 +3133,430 @@
       } catch (e) {
         if (msg) msg.textContent = "Erro ao salvar configuração.";
       }
+    }
+
+    /* --- Mapa Interativo do Bairro (Leaflet/OSM) & Gerador de Pedido LAI / Denúncia --- */
+    let leafletLoaded = false;
+    let sdpMapInstance = null;
+    let mapaObrasCache = [];
+
+    function ensureLeaflet() {
+      return new Promise((resolve) => {
+        if (window.L) { leafletLoaded = true; resolve(true); return; }
+        if (!document.getElementById("leaflet-css")) {
+          const link = document.createElement("link");
+          link.id = "leaflet-css";
+          link.rel = "stylesheet";
+          link.href = "https://unpkg.com/leaflet@1.9.4/dist/leaflet.css";
+          document.head.appendChild(link);
+        }
+        const script = document.createElement("script");
+        script.src = "https://unpkg.com/leaflet@1.9.4/dist/leaflet.js";
+        script.onload = () => { leafletLoaded = true; resolve(true); };
+        script.onerror = () => resolve(false);
+        document.head.appendChild(script);
+      });
+    }
+
+    async function loadMapaObras() {
+      const listEl = document.getElementById("mapa-obras-list");
+      const mapEl = document.getElementById("leaflet-map");
+      const countEl = document.getElementById("record-count");
+      if (listEl) listEl.innerHTML = '<div class="state-msg">Carregando obras e intervenções...</div>';
+      try {
+        const res = await fetch("/api/mapa-obras");
+        const data = await res.json();
+        const items = data.items || [];
+        mapaObrasCache = items;
+        if (countEl) countEl.textContent = `${fmtNum(items.length)} obra(s)/intervenções · ${fmtBRL(data.total_valor || 0)}`;
+        if (listEl) {
+          listEl.innerHTML = items.length ? items.map((it, idx) => `
+            <div class="fluxo-sup-item" style="flex-direction:column;gap:4px;" onclick="openObraDossier(${idx})">
+              <div style="display:flex;justify-content:space-between;gap:8px;width:100%;">
+                <strong>${escapeHtml((it.titulo || "").slice(0, 56))}</strong>
+                <span class="col-money">${fmtBRL(it.valor || 0)}</span>
+              </div>
+              <span style="font-size:0.76rem;color:var(--ink-secondary);">${escapeHtml(it.empresa)} · ${escapeHtml(it.situacao || "")}${it.local ? " · " + escapeHtml(it.local) : ""}</span>
+            </div>
+          `).join("") : '<div class="state-msg" style="padding:18px;">Nenhuma obra ou contrato de engenharia encontrado na base.</div>';
+        }
+
+        const okLeaflet = await ensureLeaflet();
+        if (!okLeaflet || !window.L || !mapEl) {
+          if (mapEl) mapEl.innerHTML = '<div class="state-msg">Mapa offline (sem conexão com OpenStreetMap). Use a lista ao lado para fiscalizar cada obra.</div>';
+          return;
+        }
+
+        let centerLat = -17.345, centerLon = -44.9419;
+        let cityViewbox = "";
+        try {
+          const geoRes = await fetch(`https://nominatim.openstreetmap.org/search?format=json&limit=1&q=${encodeURIComponent(data.city_query || "Pirapora, MG, Brasil")}`);
+          const geo = await geoRes.json();
+          if (Array.isArray(geo) && geo[0]) {
+            centerLat = parseFloat(geo[0].lat);
+            centerLon = parseFloat(geo[0].lon);
+            if (Array.isArray(geo[0].boundingbox) && geo[0].boundingbox.length === 4) {
+              const [sLat, nLat, wLon, eLon] = geo[0].boundingbox;
+              cityViewbox = `&viewbox=${wLon},${nLat},${eLon},${sLat}&bounded=1`;
+            }
+          }
+        } catch (e) {}
+
+        mapEl.innerHTML = "";
+        if (sdpMapInstance) {
+          sdpMapInstance.remove();
+          sdpMapInstance = null;
+        }
+        sdpMapInstance = window.L.map("leaflet-map").setView([centerLat, centerLon], 13);
+        window.L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+          attribution: "&copy; OpenStreetMap"
+        }).addTo(sdpMapInstance);
+
+        const unlocated = [];
+        const localCache = {};
+
+        for (let idx = 0; idx < Math.min(items.length, 60); idx++) {
+          const it = items[idx];
+          let lat = it.lat ? Number(it.lat) : null;
+          let lon = it.lon ? Number(it.lon) : null;
+
+          if ((lat === null || lon === null) && it.local && it.local.length >= 3) {
+            const cacheKey = it.local.toLowerCase();
+            if (!(cacheKey in localCache) && Object.keys(localCache).length < 8) {
+              try {
+                const qLoc = `${it.local}, ${data.city_query || ""}`;
+                const rLoc = await fetch(`https://nominatim.openstreetmap.org/search?format=json&limit=1&q=${encodeURIComponent(qLoc)}${cityViewbox}`);
+                const gLoc = await rLoc.json();
+                localCache[cacheKey] = (Array.isArray(gLoc) && gLoc[0])
+                  ? { lat: parseFloat(gLoc[0].lat), lon: parseFloat(gLoc[0].lon) }
+                  : null;
+              } catch (e) {
+                localCache[cacheKey] = null;
+              }
+            }
+            if (localCache[cacheKey]) {
+              lat = localCache[cacheKey].lat;
+              lon = localCache[cacheKey].lon;
+            }
+          }
+
+          if (lat !== null && lon !== null) {
+            const marker = window.L.circleMarker([lat, lon], {
+              radius: 8,
+              color: "#173329",
+              fillColor: "#DFB460",
+              fillOpacity: 0.92,
+              weight: 2,
+            }).addTo(sdpMapInstance);
+            marker.bindPopup(`
+              <strong>${escapeHtml((it.titulo || "").slice(0, 96))}</strong><br>
+              ${it.local ? `Local: <strong>${escapeHtml(it.local)}</strong><br>` : ""}
+              Empresa: ${escapeHtml(it.empresa)}<br>
+              Valor: <strong>${fmtBRL(it.valor || 0)}</strong><br>
+              Status: ${escapeHtml(it.situacao || "")}<br>
+              <a href="#" onclick="openObraDossier(${idx});return false;" style="font-weight:700;">Abrir Rastreamento Completo (Emendas, Empenhos e Notícias)</a>
+            `);
+          } else {
+            unlocated.push(it);
+          }
+        }
+
+        if (unlocated.length) {
+          const centerMarker = window.L.circleMarker([centerLat, centerLon], {
+            radius: 11,
+            color: "#173329",
+            fillColor: "#2E6F56",
+            fillOpacity: 0.85,
+            weight: 2,
+          }).addTo(sdpMapInstance);
+          centerMarker.bindPopup(`
+            <strong>${fmtNum(unlocated.length)} obra(s) sem endereço exato no portal</strong><br>
+            O portal da transparência não informou bairro ou coordenadas para esses registros.<br>
+            Use a lista ao lado para abrir o dossiê ou gerar um <strong>Pedido LAI</strong> cobrando o endereço e o andamento.
+          `);
+        }
+      } catch (e) {
+        if (listEl) listEl.innerHTML = '<div class="state-msg">Não foi possível carregar o mapa de obras.</div>';
+      }
+    }
+
+    async function openObraDossier(idx) {
+      const it = mapaObrasCache[idx];
+      if (!it) return;
+      const modal = document.getElementById("detail-modal");
+      const body = document.getElementById("modal-body");
+      document.getElementById("modal-title").textContent = (it.titulo || "Obra Pública").slice(0, 72);
+      body.innerHTML = renderForensicToolbar(it.empresa || it.titulo, it.cnpj || "") +
+        `<div id="obra-conectada-box"><div class="dossier-card">Conectando obra com emendas parlamentares, empenhos pagos, Diário Oficial e notícias...</div></div>`;
+      modal.classList.add("open");
+
+      try {
+        const qs = new URLSearchParams({
+          titulo: it.titulo || "",
+          empresa: it.empresa || "",
+          cnpj: it.cnpj || "",
+          local: it.local || "",
+          valor: String(it.valor || 0),
+          situacao: it.situacao || "",
+        });
+        const res = await fetch(`/api/obra-dossie?${qs.toString()}`);
+        const d = await res.json();
+        const f = d.financeiro || {};
+        const emendasHtml = (d.emendas || []).map(e => `
+          <div style="padding:6px 0;border-bottom:1px solid var(--border);font-size:0.82rem;">
+            <strong>${escapeHtml(e.parlamentar || "Parlamentar")}</strong> (${escapeHtml(e.tipo_emenda || e.nivel || "Emenda")}) — <strong>${fmtBRL(e.valor || 0)}</strong><br>
+            <span style="color:var(--ink-secondary);">${escapeHtml((e.objeto || "").slice(0, 120))}</span>
+          </div>
+        `).join("") || `<div style="font-size:0.82rem;color:var(--ink-secondary);">Nenhuma emenda parlamentar/Pix vinculada diretamente pelo nome na base. Use "Pedido LAI" acima para solicitar a fonte exata do recurso.</div>`;
+
+        const despesasHtml = (d.despesas || []).slice(0, 8).map(p => `
+          <div style="padding:6px 0;border-bottom:1px solid var(--border);font-size:0.82rem;">
+            <strong>Empenho ${escapeHtml(p.number || "S/N")}</strong> (${escapeHtml(p.date_text || p.year || "")}) · Pago: <strong>${fmtBRL(p.amount_pago || 0)}</strong><br>
+            <span style="color:var(--ink-secondary);">${escapeHtml((p.descricao || p.historico || p.orgao || "").slice(0, 110))}</span>
+          </div>
+        `).join("") || `<div style="font-size:0.82rem;color:var(--ink-secondary);">Nenhum empenho localizado para esta empresa na base local.</div>`;
+
+        const diariosHtml = (d.diarios || []).map(g => `
+          <div style="padding:6px 0;border-bottom:1px solid var(--border);font-size:0.82rem;">
+            <strong>${escapeHtml(g.published || "")} · ${escapeHtml(g.title || "Publicação")}</strong>
+            ${g.url ? ` · <a href="${escapeHtml(g.url)}" target="_blank" rel="noopener noreferrer">Abrir Diário</a>` : ""}
+          </div>
+        `).join("") || `<div style="font-size:0.82rem;color:var(--ink-secondary);">Nenhuma publicação encontrada no Diário Oficial local.</div>`;
+
+        const newsHtml = (d.news_links || []).map(n => `
+          <a class="btn-ghost" href="${escapeHtml(n.url)}" target="_blank" rel="noopener noreferrer" style="text-decoration:none;font-size:0.78rem;">${escapeHtml(n.label)}</a>
+        `).join("");
+
+        const box = document.getElementById("obra-conectada-box");
+        if (box) {
+          box.innerHTML = `
+            <div class="dossier-card">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+                <strong>Rastreamento Ponta a Ponta da Obra</strong>
+                <span class="forensic-badge">${escapeHtml(it.situacao || "Em acompanhamento")}</span>
+              </div>
+              <div class="dossier-kpis">
+                <div class="dossier-kpi"><span class="dossier-kpi-label">Valor da Obra</span><span class="dossier-kpi-val">${fmtBRL(f.valor_obra || 0)}</span></div>
+                <div class="dossier-kpi"><span class="dossier-kpi-label">Empenhado</span><span class="dossier-kpi-val">${fmtBRL(f.total_empenhado || 0)}</span></div>
+                <div class="dossier-kpi"><span class="dossier-kpi-label">Pago (${Number(f.pct_pago || 0).toFixed(0)}%)</span><span class="dossier-kpi-val">${fmtBRL(f.total_pago || 0)}</span></div>
+              </div>
+              <div class="por100-bar-track" style="margin-bottom:12px;"><div class="por100-bar-fill" style="width:${Math.min(100, Number(f.pct_pago || 0))}%"></div></div>
+              <div style="font-size:0.78rem;font-weight:700;text-transform:uppercase;color:var(--ink-secondary);margin-top:6px;">Quem destinou o dinheiro (Emendas / Pix)</div>
+              ${emendasHtml}
+              <div style="font-size:0.78rem;font-weight:700;text-transform:uppercase;color:var(--ink-secondary);margin-top:12px;">Empenhos e Pagamentos vinculados</div>
+              ${despesasHtml}
+              <div style="font-size:0.78rem;font-weight:700;text-transform:uppercase;color:var(--ink-secondary);margin-top:12px;">Diário Oficial</div>
+              ${diariosHtml}
+              <div style="font-size:0.78rem;font-weight:700;text-transform:uppercase;color:var(--ink-secondary);margin-top:12px;">Notícias e Transparência na Internet</div>
+              <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:6px;">${newsHtml}</div>
+            </div>`;
+        }
+      } catch (e) {
+        const box = document.getElementById("obra-conectada-box");
+        if (box) box.innerHTML = `<div class="dossier-card">Não foi possível cruzar os dados desta obra agora.</div>`;
+      }
+    }
+
+    async function loadLaiGenerator(entidade, doc, tipo = "lai") {
+      const box = document.getElementById("forensic-lai-box");
+      if (!box) return;
+      box.innerHTML = `<div class="dossier-card">Gerando minuta formal (${escapeHtml(tipo.toUpperCase())}) com base nos registros oficiais...</div>`;
+      try {
+        const res = await fetch("/api/gerar-pedido-lai", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ entidade: entidade || "", doc: doc || "", tipo }),
+        });
+        const data = await res.json();
+        const safeName = escapeHtml(entidade || "").replace(/'/g, "\\'");
+        const safeDoc = escapeHtml(doc || "").replace(/'/g, "\\'");
+        box.innerHTML = `
+          <div class="dossier-card">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+              <strong>Protocolo Cidadão (LAI / Ouvidoria / MP)</strong>
+              <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                <button class="btn-ghost" type="button" onclick="loadLaiGenerator('${safeName}', '${safeDoc}', 'lai')">LAI (e-SIC)</button>
+                <button class="btn-ghost" type="button" onclick="loadLaiGenerator('${safeName}', '${safeDoc}', 'ouvidoria')">Ouvidoria</button>
+                <button class="btn-ghost" type="button" onclick="loadLaiGenerator('${safeName}', '${safeDoc}', 'mp_tce')">MP / TCE</button>
+              </div>
+            </div>
+            <textarea id="lai-textarea" rows="12" style="width:100%;padding:10px;border:1px solid var(--border);border-radius:8px;background:var(--surface);color:var(--ink);font-family:var(--font-mono);font-size:0.78rem;line-height:1.45;">${escapeHtml(data.texto || "")}</textarea>
+            <div class="studio-bar">
+              <button class="btn-primary" type="button" onclick="copyLaiText(this)">Copiar texto pronto</button>
+              <button class="btn-ghost" type="button" onclick="downloadLaiTxt('${safeName}')">Baixar .txt</button>
+            </div>
+          </div>`;
+      } catch (e) {
+        box.innerHTML = `<div class="dossier-card">Não foi possível gerar a minuta agora.</div>`;
+      }
+    }
+
+    function copyLaiText(btn) {
+      const ta = document.getElementById("lai-textarea");
+      if (!ta) return;
+      ta.select();
+      navigator.clipboard?.writeText(ta.value).catch(() => document.execCommand("copy"));
+      if (btn) {
+        const old = btn.textContent;
+        btn.textContent = "Copiado!";
+        setTimeout(() => { btn.textContent = old; }, 1600);
+      }
+    }
+
+    function downloadLaiTxt(entidade) {
+      const ta = document.getElementById("lai-textarea");
+      if (!ta) return;
+      const blob = new Blob([ta.value], { type: "text/plain;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      const slug = String(entidade || "protocolo").toLowerCase().replace(/[^a-z0-9]+/g, "_").slice(0, 32) || "lai";
+      a.href = url;
+      a.download = `protocolo_cidadao_${slug}.txt`;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    /* --- Voz da Rua (Zeladoria Cidadã & Fila de Moderação) --- */
+    let zeladoriaFilterStatus = "pendente";
+
+    async function loadZeladoria(statusFilter = "pendente") {
+      zeladoriaFilterStatus = statusFilter;
+      const filterBar = document.getElementById("zel-filter-bar");
+      const listEl = document.getElementById("zel-queue-list");
+      const countEl = document.getElementById("record-count");
+      if (listEl) listEl.innerHTML = '<div class="state-msg">Carregando fila de moderação...</div>';
+      try {
+        const qs = statusFilter && statusFilter !== "todos" ? `?status=${encodeURIComponent(statusFilter)}` : "";
+        const res = await fetch(`/api/zeladoria${qs}`);
+        const data = await res.json();
+        const counts = data.counts || {};
+        const items = data.items || [];
+        if (countEl) countEl.textContent = `${fmtNum(items.length)} relato(s) exibido(s) · ${fmtNum(counts.pendente || 0)} pendente(s)`;
+
+        if (filterBar) {
+          const tabs = [
+            ["pendente", `Pendentes (${counts.pendente || 0})`],
+            ["aprovado", `Aprovados (${counts.aprovado || 0})`],
+            ["publicado", `Publicados (${counts.publicado || 0})`],
+            ["resolvido", `Resolvidos (${counts.resolvido || 0})`],
+            ["todos", `Todos (${counts.total || 0})`],
+          ];
+          filterBar.innerHTML = tabs.map(([k, lbl]) => `
+            <button type="button" class="${statusFilter === k ? "btn-primary" : "btn-ghost"}" style="padding:4px 10px;font-size:0.76rem;" onclick="loadZeladoria('${k}')">${lbl}</button>
+          `).join("");
+        }
+
+        if (listEl) {
+          listEl.innerHTML = items.length ? items.map(it => {
+            const st = String(it.status || "pendente").toLowerCase();
+            const stCls = st === "resolvido" ? "is-ok" : (st === "rejeitado" ? "is-danger" : (st === "aprovado" || st === "publicado" ? "is-warn" : ""));
+            const mediaHtml = it.media_url
+              ? (it.media_type === "video"
+                  ? `<video src="${escapeHtml(it.media_url)}" controls style="width:100%;max-height:220px;border-radius:8px;margin-top:8px;background:#000;"></video>`
+                  : `<img src="${escapeHtml(it.media_url)}" alt="Mídia do relato" style="width:100%;max-height:220px;object-fit:cover;border-radius:8px;margin-top:8px;">`)
+              : "";
+            return `
+              <div class="dossier-card" style="margin-top:0;">
+                <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+                  <strong>${escapeHtml(it.protocolo)} · ${escapeHtml(it.categoria_label || it.categoria)}</strong>
+                  <span class="forensic-badge ${stCls}">${escapeHtml(st.toUpperCase())}</span>
+                </div>
+                <div style="font-size:0.82rem;color:var(--ink-secondary);margin-top:4px;">
+                  <strong>Bairro:</strong> ${escapeHtml(it.bairro)}${it.endereco ? ` · ${escapeHtml(it.endereco)}` : ""} · ${escapeHtml(it.created_at || "")}
+                </div>
+                <div style="font-size:0.86rem;margin-top:6px;">${escapeHtml(it.descricao)}</div>
+                ${mediaHtml}
+                <div style="margin-top:8px;padding:8px 10px;border:1px solid var(--border);border-radius:6px;background:var(--surface);font-size:0.78rem;">
+                  <strong>Cruzamento S.D.P.:</strong> ${it.gasto_relacionado_valor > 0 ? fmtBRL(it.gasto_relacionado_valor) + " — " : ""}${escapeHtml(it.gasto_relacionado_resumo || "")}
+                </div>
+                <label style="display:block;font-size:0.76rem;font-weight:600;margin-top:8px;color:var(--ink-secondary);">
+                  Legenda para Instagram (editável pelo moderador):
+                  <textarea id="zel-cap-${it.id}" rows="4" style="width:100%;margin-top:4px;padding:8px;border:1px solid var(--border);border-radius:6px;background:var(--surface);color:var(--ink);font-family:var(--font-mono);font-size:0.76rem;">${escapeHtml(it.legenda_editorial || "")}</textarea>
+                </label>
+                <div class="studio-bar">
+                  <button class="btn-primary" type="button" onclick="moderateZeladoria(${it.id}, 'aprovado')">Aprovar p/ Instagram</button>
+                  <button class="btn-ghost" type="button" onclick="copyZeladoriaCaption(${it.id}, this)">Copiar Legenda</button>
+                  <button class="btn-ghost" type="button" onclick="downloadZeladoriaCard(${it.id}, '${escapeHtml(it.protocolo)}')">Baixar Card PNG</button>
+                  <button class="btn-ghost" type="button" onclick="moderateZeladoria(${it.id}, 'publicado')">Marcar Publicado</button>
+                  <button class="btn-ghost" type="button" onclick="moderateZeladoria(${it.id}, 'resolvido')">Marcar Resolvido</button>
+                  <button class="btn-ghost" type="button" onclick="moderateZeladoria(${it.id}, 'rejeitado')">Rejeitar</button>
+                </div>
+              </div>`;
+          }).join("") : '<div class="state-msg">Nenhum relato nesta fila.</div>';
+        }
+      } catch (e) {
+        if (listEl) listEl.innerHTML = '<div class="state-msg">Não foi possível carregar a fila de zeladoria.</div>';
+      }
+    }
+
+    async function submitZeladoriaForm(ev) {
+      ev.preventDefault();
+      const btn = document.getElementById("zel-submit-btn");
+      const msg = document.getElementById("zel-form-msg");
+      if (btn) { btn.disabled = true; btn.textContent = "Enviando..."; }
+      if (msg) msg.textContent = "";
+      try {
+        const fd = new FormData();
+        fd.append("categoria", document.getElementById("zel-categoria")?.value || "outros");
+        fd.append("bairro", document.getElementById("zel-bairro")?.value || "");
+        fd.append("endereco", document.getElementById("zel-endereco")?.value || "");
+        fd.append("descricao", document.getElementById("zel-descricao")?.value || "");
+        const fileInp = document.getElementById("zel-media");
+        if (fileInp && fileInp.files && fileInp.files[0]) {
+          fd.append("media", fileInp.files[0]);
+        }
+        const res = await fetch("/api/zeladoria", { method: "POST", body: fd });
+        const data = await res.json();
+        if (!res.ok || !data.ok) {
+          if (msg) { msg.style.color = "var(--danger)"; msg.textContent = data.error || "Erro ao enviar relato."; }
+          return;
+        }
+        document.getElementById("zeladoria-form")?.reset();
+        if (msg) {
+          msg.style.color = "var(--positive)";
+          msg.textContent = `Relato enviado! Protocolo anônimo: ${data.item?.protocolo || ""}. Aguardando revisão humana.`;
+        }
+        await loadZeladoria("pendente");
+      } catch (e) {
+        if (msg) { msg.style.color = "var(--danger)"; msg.textContent = "Falha de conexão ao enviar relato."; }
+      } finally {
+        if (btn) { btn.disabled = false; btn.textContent = "Enviar para Fila de Revisão"; }
+      }
+    }
+
+    async function moderateZeladoria(id, newStatus) {
+      const cap = document.getElementById(`zel-cap-${id}`)?.value;
+      try {
+        const res = await fetch(`/api/zeladoria/${id}/moderar`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ status: newStatus, legenda_editorial: cap }),
+        });
+        if (res.ok) {
+          await loadZeladoria(zeladoriaFilterStatus);
+        }
+      } catch (e) {}
+    }
+
+    function copyZeladoriaCaption(id, btn) {
+      const ta = document.getElementById(`zel-cap-${id}`);
+      if (!ta) return;
+      ta.select();
+      navigator.clipboard?.writeText(ta.value).catch(() => document.execCommand("copy"));
+      if (btn) {
+        const old = btn.textContent;
+        btn.textContent = "Copiado!";
+        setTimeout(() => { btn.textContent = old; }, 1600);
+      }
+    }
+
+    function downloadZeladoriaCard(id, protocolo) {
+      const a = document.createElement("a");
+      a.href = `/api/zeladoria/${id}/card`;
+      a.download = `card_voz_rua_${protocolo || id}.png`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
     }
 
     loadSummary();
