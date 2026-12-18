@@ -9,6 +9,7 @@ pronto para WhatsApp, Instagram Reels e TikTok.
 from __future__ import annotations
 
 import argparse
+import asyncio
 import json
 import shutil
 import sqlite3
@@ -111,7 +112,7 @@ def _render_scenes(summary: Dict[str, Any]) -> List[Dict[str, Any]]:
                 ("SEM CÓDIGO, SEM COMANDO", "Baixe o SDP.exe e abra com 2 cliques no computador."),
             ],
             "subtitle": "Você já tentou descobrir para onde foi o dinheiro do imposto na sua cidade e desistiu?",
-            "narration": "Você já tentou descobrir para onde foi o dinheiro do imposto na sua cidade e desistiu? O Seguindo Dinheiro Público traduz tudo com dois cliques.",
+            "narration": "Você já tentou descobrir para onde foi o dinheiro dos seus impostos e acabou desistindo porque o portal era confuso? O Seguindo Dinheiro Público resolve isso com dois cliques.",
         },
         {
             "id": "cena_02_cidadao",
@@ -124,7 +125,7 @@ def _render_scenes(summary: Dict[str, Any]) -> List[Dict[str, Any]]:
                 ("MODO AUDIÊNCIA PÚBLICA", "Tela limpa com letra grande para projetar em reuniões e transmissões."),
             ],
             "subtitle": "Na Visão do Cidadão, você entende quanto foi para saúde, educação e obras em segundos.",
-            "narration": "Na Visão do Cidadão, a primeira tela já mostra de cada cem reais gastos, quanto foi para saúde, educação e obras, com equivalências na vida real.",
+            "narration": "Logo na primeira tela, a Visão do Cidadão traduz tudo: de cada cem reais gastos pela prefeitura, você vê quanto foi para saúde, educação e obras, já comparado com cestas básicas e consultas médicas.",
         },
         {
             "id": "cena_03_raiox",
@@ -137,7 +138,7 @@ def _render_scenes(summary: Dict[str, Any]) -> List[Dict[str, Any]]:
                 ("LINHA DO TEMPO FORENSE", "Abertura do CNPJ → Contrato → Aditivos → Pagamentos com link oficial."),
             ],
             "subtitle": "Com 1 clique você vê o Raio-X do CNPJ, quem são os sócios e toda a linha do tempo.",
-            "narration": "Quer investigar uma empresa? Com um clique você vê o Raio-X do CNPJ, os sócios em comum e toda a linha do tempo dos pagamentos.",
+            "narration": "Quer conferir uma empresa ou contrato? Com um clique você abre o Raio-X do CNPJ, vê quem são os sócios, se existem sócios em comum e acompanha toda a linha do tempo dos pagamentos.",
         },
         {
             "id": "cena_04_mapa",
@@ -150,7 +151,7 @@ def _render_scenes(summary: Dict[str, Any]) -> List[Dict[str, Any]]:
                 ("NOTÍCIAS E PORTAL OFICIAL", "Links diretos para conferir notícias da prefeitura e boletins de medição."),
             ],
             "subtitle": "O Mapa de Obras conecta a obra do seu bairro às emendas, pagamentos e notícias oficiais.",
-            "narration": "No Mapa de Obras, você clica na obra do seu bairro e descobre quem destinou o recurso, quanto já foi pago e as notícias oficiais.",
+            "narration": "No Mapa de Obras, você clica na obra do seu bairro e vê tudo conectado: quem destinou o recurso, quanto já foi pago e os links para as notícias oficiais.",
         },
         {
             "id": "cena_05_voz_rua",
@@ -163,7 +164,7 @@ def _render_scenes(summary: Dict[str, Any]) -> List[Dict[str, Any]]:
                 ("CARD WHATSAPP + PEDIDO LAI", "Exporte Card PNG pronto ou gere Pedido de Informação (Lei 12.527/2011) em 1 clique."),
             ],
             "subtitle": "Envie problemas da sua rua de forma anônima, gere Cards para WhatsApp ou Pedidos pela LAI.",
-            "narration": "Na Voz da Rua, o morador envia foto ou vídeo de forma anônima, o dono da página revisa antes de postar e ainda gera pedido oficial pela Lei de Acesso à Informação.",
+            "narration": "E na aba Voz da Rua, qualquer morador envia foto ou vídeo de forma anônima. Tudo passa pela sua revisão antes de ir para o Instagram, e você ainda gera um pedido oficial pela Lei de Acesso à Informação em um clique.",
         },
         {
             "id": "cena_06_brasil",
@@ -176,7 +177,7 @@ def _render_scenes(summary: Dict[str, Any]) -> List[Dict[str, Any]]:
                 ("COMECE HOJE MESMO", "Transparência cidadã simples, visual e verificável."),
             ],
             "subtitle": "Clique em Trocar Cidade e fiscalize o seu município também. Gratuito e aberto no GitHub!",
-            "narration": "E funciona em qualquer cidade do Brasil. Clique em Trocar Cidade, baixe gratuitamente no GitHub e comece a fiscalizar hoje mesmo.",
+            "narration": "O melhor é que funciona em qualquer cidade do Brasil. Clique em Trocar Cidade, baixe gratuitamente no GitHub e comece a fiscalizar o seu município hoje mesmo.",
         },
     ]
 
@@ -278,6 +279,21 @@ def _find_ffmpeg() -> str:
         return ""
 
 
+def _synthesize_edge_tts(text: str, out_mp3: Path, voice: str = "pt-BR-AntonioNeural", rate: str = "+4%") -> bool:
+    """Gera narração neural limpa e fluida em pt-BR via edge-tts."""
+    try:
+        import edge_tts
+
+        async def _run():
+            comm = edge_tts.Communicate(text, voice=voice, rate=rate)
+            await comm.save(str(out_mp3))
+
+        asyncio.run(_run())
+        return out_mp3.exists() and out_mp3.stat().st_size > 1000
+    except Exception:
+        return False
+
+
 def _synthesize_windows_tts(text: str, out_wav: Path) -> bool:
     """Usa síntese de voz nativa do Windows (System.Speech) sem custo e offline."""
     if sys.platform != "win32":
@@ -297,18 +313,32 @@ def _synthesize_windows_tts(text: str, out_wav: Path) -> bool:
     return res.returncode == 0 and out_wav.exists() and out_wav.stat().st_size > 1000
 
 
-def _build_mp4(scenes: List[Dict[str, Any]], ffmpeg_exe: str) -> Path:
+def _build_mp4(scenes: List[Dict[str, Any]], ffmpeg_exe: str, voice: str = "pt-BR-AntonioNeural") -> Path:
     clips: List[Path] = []
     for sc in scenes:
+        mp3_path = OUT_DIR / f"{sc['id']}.mp3"
         wav_path = OUT_DIR / f"{sc['id']}.wav"
         clip_path = OUT_DIR / f"{sc['id']}.mp4"
-        has_audio = _synthesize_windows_tts(sc["narration"], wav_path)
 
-        cmd = [ffmpeg_exe, "-y", "-loop", "1", "-t", str(sc["duration"]), "-i", str(sc["png_path"])]
-        if has_audio:
-            cmd += ["-i", str(wav_path), "-c:a", "aac", "-b:a", "128k", "-shortest"]
+        audio_path: Path | None = None
+        if _synthesize_edge_tts(sc["narration"], mp3_path, voice=voice):
+            audio_path = mp3_path
+        elif _synthesize_windows_tts(sc["narration"], wav_path):
+            audio_path = wav_path
+
+        cmd = [ffmpeg_exe, "-y", "-loop", "1", "-i", str(sc["png_path"])]
+        if audio_path:
+            cmd += [
+                "-i", str(audio_path),
+                "-af", "apad=pad_dur=0.6",
+                "-c:a", "aac", "-b:a", "160k", "-shortest",
+            ]
         else:
-            cmd += ["-f", "lavfi", "-t", str(sc["duration"]), "-i", "anullsrc=channel_layout=stereo:sample_rate=44100", "-c:a", "aac"]
+            cmd += [
+                "-f", "lavfi", "-t", str(sc["duration"]),
+                "-i", "anullsrc=channel_layout=stereo:sample_rate=44100",
+                "-c:a", "aac", "-t", str(sc["duration"]),
+            ]
 
         cmd += [
             "-c:v", "libx264", "-pix_fmt", "yuv420p", "-r", "30",
@@ -332,6 +362,7 @@ def _build_mp4(scenes: List[Dict[str, Any]], ffmpeg_exe: str) -> Path:
 def main() -> int:
     parser = argparse.ArgumentParser(description="Gera vídeo vertical 9:16 de apresentação do S.D.P.")
     parser.add_argument("--preview-only", action="store_true", help="Gera apenas as 6 cenas PNG e a prévia HTML5.")
+    parser.add_argument("--voice", default="pt-BR-AntonioNeural", help="Voz neural edge-tts (ex: pt-BR-AntonioNeural ou pt-BR-FranciscaNeural).")
     args = parser.parse_args()
 
     summary = _load_city_summary()
@@ -347,7 +378,7 @@ def main() -> int:
         print("FFmpeg não encontrado. Instale com: python -m pip install imageio-ffmpeg")
         return 1
 
-    final_mp4 = _build_mp4(scenes, ffmpeg_exe)
+    final_mp4 = _build_mp4(scenes, ffmpeg_exe, voice=args.voice)
     print(f"Vídeo MP4 pronto para postar: {final_mp4}")
     return 0
 
