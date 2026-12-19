@@ -1507,6 +1507,7 @@
 
       <div class="topbar-actions">
         <span class="status-line" id="sync-status">Base local SQLite</span>
+        <a id="update-pill" class="btn-ghost" href="#" target="_blank" rel="noopener noreferrer" style="display:none;border-color:var(--positive);color:var(--positive);font-weight:700;text-decoration:none;"></a>
         <button class="btn-ghost" id="btn-city-config" type="button" onclick="openCityConfigModal()">Trocar Cidade</button>
         <button class="btn-ghost" id="btn-presentation" type="button" onclick="togglePresentationMode()">Modo Apresentação</button>
         <button class="btn-ghost" id="btn-web-settings" type="button" onclick="openWebSettings()">Configurações</button>
@@ -3559,8 +3560,24 @@
       a.remove();
     }
 
+    async function checkAppUpdate() {
+      const pill = document.getElementById("update-pill");
+      if (!pill) return;
+      try {
+        const res = await fetch("/api/check-update");
+        const data = await res.json();
+        if (data.ok && data.update_available && data.download_url) {
+          pill.textContent = `Nova versão ${data.latest_version} · Baixar`;
+          pill.href = data.download_url;
+          pill.title = data.release_name || "Baixar nova versão no GitHub";
+          pill.style.display = "inline-flex";
+        }
+      } catch (e) {}
+    }
+
     loadSummary();
     loadImpostometro();
+    checkAppUpdate();
     loadTab("cidadao");
   </script>
 </body>

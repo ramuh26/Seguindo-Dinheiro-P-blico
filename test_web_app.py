@@ -93,6 +93,8 @@ class TestWebAppSalaDeGuerra(unittest.TestCase):
         self.assertIn("loadLaiGenerator", html)
         self.assertIn("zeladoria-panel", html)
         self.assertIn("submitZeladoriaForm", html)
+        self.assertIn("update-pill", html)
+        self.assertIn("checkAppUpdate", html)
 
     def test_busca_global(self):
         resp = self.client.get("/api/busca-global?q=Construtora")
@@ -278,6 +280,36 @@ class TestWebAppSalaDeGuerra(unittest.TestCase):
         self.assertEqual(r_card.status_code, 200)
         self.assertEqual(r_card.mimetype, "image/png")
         self.assertTrue(r_card.data.startswith(b"\x89PNG"))
+
+    def test_check_update_github_release(self):
+        fake_release = json.dumps({
+            "tag_name": "v9.9.0",
+            "name": "SDP v9.9.0",
+            "html_url": "https://github.com/ramuh26/Seguindo-Dinheiro-P-blico/releases/tag/v9.9.0",
+            "assets": [
+                {
+                    "name": "SDP.exe",
+                    "browser_download_url": "https://github.com/ramuh26/Seguindo-Dinheiro-P-blico/releases/download/v9.9.0/SDP.exe",
+                }
+            ],
+        }).encode("utf-8")
+
+        class _FakeResp:
+            def __enter__(self):
+                return self
+            def __exit__(self, *args):
+                return False
+            def read(self):
+                return fake_release
+
+        with patch("urllib.request.urlopen", return_value=_FakeResp()):
+            resp = self.client.get("/api/check-update")
+        self.assertEqual(resp.status_code, 200)
+        data = resp.get_json()
+        self.assertTrue(data["ok"])
+        self.assertTrue(data["update_available"])
+        self.assertEqual(data["latest_version"], "v9.9.0")
+        self.assertTrue(data["download_url"].endswith("SDP.exe"))
 
 
 if __name__ == "__main__":

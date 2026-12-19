@@ -28,6 +28,8 @@ DB_PATH = BASE_DIR / "fiscal_povo.db"
 CONFIG_PATH = BASE_DIR / "config_cidade.json" if (BASE_DIR / "config_cidade.json").exists() else RESOURCE_DIR / "config_cidade.json"
 ICON_PATH = RESOURCE_DIR / "app_icon.png"
 ZELADORIA_MEDIA_DIR = BASE_DIR / "zeladoria_midia"
+APP_VERSION = "2.5.0"
+GITHUB_REPO = "ramuh26/Seguindo-Dinheiro-P-blico"
 
 app = Flask(__name__, template_folder=str(RESOURCE_DIR / "templates"))
 app.config["JSON_AS_ASCII"] = False
@@ -2001,6 +2003,53 @@ def api_zeladoria_card(relato_id: int):
         as_attachment=True,
         download_name=f"card_voz_rua_{slug}.png",
     )
+
+
+def _parse_semver(tag: str) -> tuple[int, ...]:
+    nums = re.findall(r"\d+", str(tag or ""))
+    return tuple(int(n) for n in nums) if nums else (0,)
+
+
+@app.route("/api/check-update")
+def api_check_update():
+    """Consulta silenciosamente o GitHub Releases para avisar sobre novas versões do SDP.exe."""
+    import urllib.request
+
+    api_url = f"https://api.github.com/repos/{GITHUB_REPO}/releases/latest"
+    req = urllib.request.Request(
+        api_url,
+        headers={"User-Agent": "SDP-App", "Accept": "application/vnd.github+json"},
+    )
+    try:
+        with urllib.request.urlopen(req, timeout=4) as resp:
+            data = json.loads(resp.read().decode("utf-8"))
+        tag_name = str(data.get("tag_name") or "").strip()
+        html_url = str(data.get("html_url") or f"https://github.com/{GITHUB_REPO}/releases/latest")
+        download_url = html_url
+        for asset in data.get("assets") or []:
+            name = str(asset.get("name") or "").lower()
+            if name.endswith(".exe") and asset.get("browser_download_url"):
+                download_url = str(asset["browser_download_url"])
+                break
+        update_available = _parse_semver(tag_name) > _parse_semver(APP_VERSION)
+        return jsonify({
+            "ok": True,
+            "update_available": update_available,
+            "current_version": APP_VERSION,
+            "latest_version": tag_name or APP_VERSION,
+            "release_name": str(data.get("name") or tag_name),
+            "published_at": str(data.get("published_at") or ""),
+            "download_url": download_url,
+            "html_url": html_url,
+        })
+    except Exception:
+        return jsonify({
+            "ok": True,
+            "update_available": False,
+            "current_version": APP_VERSION,
+            "latest_version": APP_VERSION,
+            "offline": True,
+        })
 
 
 if __name__ == "__main__":
